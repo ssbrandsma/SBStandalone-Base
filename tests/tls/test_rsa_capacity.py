@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Isolate TLS RSA key-size support from DNS, WAN, certificate trust and Jive."""
 import http.server
+import os
 import pathlib
 import ssl
 import subprocess
 import sys
 import tempfile
 import threading
+
+QEMU = os.environ.get("SB_QEMU", "qemu-arm -cpu arm926").split()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -39,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix="sb-tls-rsa-") as work:
             thread.start()
             try:
                 for index, binary in enumerate(sys.argv[1:]):
-                    result = subprocess.run(["qemu-arm", "-cpu", "arm926", binary,
+                    result = subprocess.run(QEMU + [binary,
                                              f"https://127.0.0.1:{server.server_port}/", "--head", tls],
                                             capture_output=True, text=True, timeout=15)
                     summary = result.stdout.strip().splitlines()[-1]

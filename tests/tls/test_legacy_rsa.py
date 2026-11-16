@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Validate bounded RSA/AES-GCM compatibility without enabling RSA/CBC."""
 import http.server
+import os
 import pathlib
 import ssl
 import subprocess
 import sys
 import tempfile
 import threading
+
+QEMU = os.environ.get("SB_QEMU", "qemu-arm -cpu arm926").split()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -42,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix="sb-tls-legacy-") as directory:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            result = subprocess.run(["qemu-arm", "-cpu", "arm926", sys.argv[1],
+            result = subprocess.run(QEMU + [sys.argv[1],
                                      f"https://127.0.0.1:{server.server_port}/",
                                      "--head"], capture_output=True, text=True,
                                     timeout=15)

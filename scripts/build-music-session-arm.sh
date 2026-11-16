@@ -2,13 +2,15 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 sdk=${ARM_TOOLCHAIN_DIR:-/mnt/c/Projects/SBHttpsProxy/build/toolchains/armv5-eabi--musl--stable-2020.02-2}
-cc="$sdk/bin/arm-buildroot-linux-musleabi-gcc"
+triple=${ARM_TOOLCHAIN_TRIPLE:-arm-buildroot-linux-musleabi}
+cc="$sdk/bin/$triple-gcc"
 platform=${1:-baby}
 case "$platform" in
  all) sh "$0" baby; sh "$0" fab4; exit ;;
  baby) flags='-Os -marm -march=armv5te -mtune=arm926ej-s -mfloat-abi=soft' ;;
  fab4) flags='-Os -marm -march=armv6 -mtune=arm1136jf-s -mfloat-abi=soft -DSB_TARGET_FAB4=1' ;;
- *) echo 'usage: build-music-session-arm.sh baby|fab4|all' >&2; exit 2 ;;
+ rg35xxh) flags='-Os -march=armv8-a+crc -mtune=cortex-a53 -DSB_TARGET_RG35XXH=1' ;;
+ *) echo 'usage: build-music-session-arm.sh baby|fab4|rg35xxh|all' >&2; exit 2 ;;
 esac
 sh "$root/scripts/build-music-arm.sh" "$platform"
 music="$root/build-arm/$platform/music"
@@ -34,7 +36,7 @@ libs="$music/libsbmusic-storage.a $music/libsbmusic.a $music/libsbmusic-sqlite.a
 "$cc" $flags -static -pthread -Wl,--gc-sections \
  "$root/native/sbbase/src/music_session.c" "$root/native/common/music_resource_ipc.c" -o "$out/sbmusic-session"
 for binary in sbbase_music sbwebserver_music sbmusic-session; do
- "$sdk/bin/arm-buildroot-linux-musleabi-strip" --strip-all "$out/$binary"
+ "$sdk/bin/$triple-strip" --strip-all "$out/$binary"
  file "$out/$binary"
  if readelf -l "$out/$binary" | grep -q INTERP; then exit 1; fi
  if readelf -d "$out/$binary" | grep -q NEEDED; then exit 1; fi
