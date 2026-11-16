@@ -26,10 +26,18 @@
 -- deleting the marker is an instant live rollback. Installation is
 -- idempotent and refuses unknown application revisions instead of
 -- partially patching them.
+local function runDir()
+ local ok,Platform=pcall(require,"applets.StandaloneBase.Platform")
+ if ok and Platform then
+  local ok2,paths=pcall(function() return Platform.paths(Platform.detectJive().name) end)
+  if ok2 and paths then return paths.run end
+ end
+ return "/tmp/standalonebase"
+end
 local M = {}
 M.VERSION = 5
 M.MARKER = "/var/run/standalonebase/music-fence.enabled"
-M.PIDDIR = "/tmp/standalonebase"
+M.PIDDIR = runDir()
 M.MUSIC_STREAM_MATCH = "/music/stream/"
 
 local installed = nil

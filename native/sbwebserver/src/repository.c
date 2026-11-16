@@ -10,6 +10,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 #include "repository.h"
+#include "../../common/run_dir.h"
 #include "mongoose.h"
 #include <ctype.h>
 #include <dirent.h>
@@ -1632,11 +1633,13 @@ name, but recover empty or syntactically invalid form values from the package.
 void repo_notify_catalog(void)
 {
 	const char *e = getenv("SBBASE_PID_FILE");
-	char p[512];
+	char p[512], fallback[512];
 	FILE *f;
 	long pid;
-	if (!e || !*e)
-		e = "/tmp/standalonebase/sbbase.pid";
+	if (!e || !*e) {
+		snprintf(fallback, sizeof fallback, "%s/sbbase.pid", sb_run_dir());
+		e = fallback;
+	}
 	snprintf(p, sizeof p, "%s", e);
 	f = fopen(p, "r");
 	if (!f)

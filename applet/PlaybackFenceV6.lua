@@ -45,11 +45,19 @@
 -- deleting the marker is an instant live rollback. Installation is
 -- idempotent and refuses unknown application revisions instead of
 -- partially patching them.
+local function runDir()
+ local ok,Platform=pcall(require,"applets.StandaloneBase.Platform")
+ if ok and Platform then
+  local ok2,paths=pcall(function() return Platform.paths(Platform.detectJive().name) end)
+  if ok2 and paths then return paths.run end
+ end
+ return "/tmp/standalonebase"
+end
 local M = {}
 M.VERSION = 6
 M.BUILD = 15
 M.MARKER = "/var/run/standalonebase/music-fence.enabled"
-M.PIDDIR = "/tmp/standalonebase"
+M.PIDDIR = runDir()
 M.MUSIC_STREAM_MATCH = "/music/stream/"
 
 local installed = nil
@@ -985,7 +993,7 @@ function M.install(options)
                 -- itself. Stripped in the final build.
                 pcall(function()
                     local f = io.open(
-                        "/tmp/standalonebase/fence.cometd", "w")
+                        M.PIDDIR.."/fence.cometd", "w")
                     if f then
                         f:write("id=", tostring(frame.id),
                             " err=", tostring(err), "\n")
@@ -1163,7 +1171,7 @@ function M.install(options)
     function self:writeStatus(path)
         pcall(function()
             local f = assert(io.open(path or
-                "/tmp/standalonebase/fence.status", "w"))
+                M.PIDDIR.."/fence.status", "w"))
             local s = self:statusSnapshot()
             for _, k in ipairs({ "version", "build", "musicActive",
                 "pauseHeld", "gated", "client", "active", "owner",
@@ -1548,7 +1556,7 @@ function M.install(options)
     function self:stampVersion(path)
         local ok = pcall(function()
             local f = assert(io.open(path or
-                "/tmp/standalonebase/fence.version", "w"))
+                M.PIDDIR.."/fence.version", "w"))
             f:write("version=" .. tostring(M.VERSION)
                 .. " build=" .. tostring(M.BUILD)
                 .. " installed_at=" .. tostring(self.clock()) .. "\n")

@@ -1,6 +1,7 @@
 /* Nonblocking bridge to the single privileged VPN manager. No shell execution.
  */
 #include "vpn_http.h"
+#include "../../common/run_dir.h"
 #include "auth.h"
 #include "../../sbvpn/vpn.h"
 #include <errno.h>
@@ -120,7 +121,9 @@ void vpn_http_handle(struct mg_connection *c,
 		reply(c, 503, "VPN request queue is busy");
 		return;
 	}
-	const char *socket_path = VPN_SOCKET;
+	char run_socket[256];
+	snprintf(run_socket, sizeof run_socket, "%s/vpn/control.sock", sb_run_dir());
+	const char *socket_path = run_socket;
 #ifdef SB_VPN_TESTING
 	if (getenv("SB_VPN_TEST_SOCKET"))
 		socket_path = getenv("SB_VPN_TEST_SOCKET");

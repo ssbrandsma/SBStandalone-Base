@@ -47,7 +47,7 @@ assert(caps.has_audio and caps.has_display and caps.has_wifi and caps.os=="linux
 assert(P.capabilities("baby").firmware_pinned==true and P.capabilities("fab4").has_tinysc==true)
 assert(P.capabilities("unknown").has_audio==false and P.capabilities("bogus").name==nil)
 local bp=P.paths("baby")
-assert(bp.root=="/usr/share/jive/applets/StandaloneBase" and bp.run=="/tmp/standalonebase")
+assert(bp.root=="/usr/share/jive/applets/StandaloneBase")
 assert(bp.config=="/mnt/storage/standalonebase/config.json")
 assert(bp.settings_dir=="/etc/squeezeplay/userpath/settings")
 -- rg35xxh paths resolve under JIVE_HOME_DIR when the launcher exports it.
@@ -62,4 +62,14 @@ else
  assert(rp.root=="/usr/share/jive/applets/StandaloneBase")
  print("rg35xxh fallback path resolution passed")
 end
+-- Run directory: RAM-backed on rg35xxh (SD endurance), classic elsewhere.
+local runOverride=os.getenv("SB_RUN_DIR")
+local function expectRun(platform,default)
+ if runOverride and runOverride~="" then assert(P.paths(platform).run==runOverride,platform)
+ else assert(P.paths(platform).run==default,platform) end
+end
+expectRun("baby","/tmp/standalonebase")
+expectRun("fab4","/tmp/standalonebase")
+expectRun("rg35xxh","/dev/shm/standalonebase")
+expectRun("unknown","/tmp/standalonebase")
 print("rg35xxh platform identity tests passed")

@@ -7,6 +7,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "backup.h"
+#include "../../common/run_dir.h"
 #include "auth.h"
 #include "settings.h"
 #include "radio_stations.h"
@@ -820,7 +821,9 @@ done:
 	if (restart_jive) {
 		/* Only the applet's own sbbase is stopped; never an arbitrary
 		 * PID. */
-		FILE *f = fopen("/tmp/standalonebase/sbbase.pid", "r");
+		char pid_path[512];
+		snprintf(pid_path, sizeof pid_path, "%s/sbbase.pid", sb_run_dir());
+		FILE *f = fopen(pid_path, "r");
 		long pid = 0;
 		if (f) {
 			if (fscanf(f, "%ld", &pid) != 1)
@@ -867,7 +870,9 @@ static int launch(const char *directory)
 			_exit(1);
 		if (second > 0)
 			_exit(0);
-		int fd = open("/tmp/standalonebase/backup-restore.log",
+		char log_path[512];
+		snprintf(log_path, sizeof log_path, "%s/backup-restore.log", sb_run_dir());
+		int fd = open(log_path,
 			      O_WRONLY | O_CREAT | O_APPEND,
 			      0600);
 		if (fd >= 0) {

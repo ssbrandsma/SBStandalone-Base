@@ -49,7 +49,7 @@ if(LUA_EXECUTABLE)
   add_test(NAME touch_bridge_lua COMMAND ${LUA_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/remote/test_touch_bridge.lua ${CMAKE_SOURCE_DIR})
   add_test(NAME platform_identity COMMAND ${LUA_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_platform.lua ${CMAKE_SOURCE_DIR})
   add_test(NAME platform_identity_jive_home COMMAND ${LUA_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_platform.lua ${CMAKE_SOURCE_DIR})
-  set_tests_properties(platform_identity_jive_home PROPERTIES ENVIRONMENT "JIVE_HOME_DIR=/opt/squeezebox-go/config/jive-home")
+  set_tests_properties(platform_identity_jive_home PROPERTIES ENVIRONMENT "JIVE_HOME_DIR=/opt/squeezebox-go/config/jive-home;SB_RUN_DIR=/tmp/sb-test-run")
   add_test(NAME alarm_playback_lua COMMAND ${LUA_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/alarms/test_playback.lua ${CMAKE_SOURCE_DIR})
   add_test(NAME firmware_physical_input COMMAND ${LUA_EXECUTABLE}
@@ -242,6 +242,8 @@ if(NOT WIN32)
 endif()
 
 # WP0 pure contracts and typed command boundary tests; no local music runtime.
+add_executable(test_run_dir common/test_run_dir.c)
+add_test(NAME common_run_dir COMMAND test_run_dir)
 add_executable(test_music_transport music/test_transport.c)
 target_compile_options(test_music_transport PRIVATE -UNDEBUG)
 target_link_libraries(test_music_transport PRIVATE sbtransport)

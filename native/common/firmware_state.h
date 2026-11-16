@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#include "run_dir.h"
 
 /** Read an unexpired descriptor using the same clock selection as Mongoose.
  * url/installed receive bounded, NUL-terminated values; returns 0 if untrusted.
@@ -18,8 +19,11 @@
 static int sb_firmware_state(char url[256], char installed[64])
 {
 	const char *path = getenv("SB_FIRMWARE_STATE");
-	if (!path)
-		path = "/tmp/standalonebase/firmware.state";
+	char fallback[512];
+	if (!path) {
+		snprintf(fallback, sizeof fallback, "%s/firmware.state", sb_run_dir());
+		path = fallback;
+	}
 	url[0] = installed[0] = 0;
 	int flags = O_RDONLY;
 #ifdef O_NOFOLLOW

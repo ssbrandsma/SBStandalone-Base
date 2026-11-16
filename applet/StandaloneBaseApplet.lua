@@ -35,14 +35,17 @@ oo.class(_M, Applet)
 local ROOT = paths.root
 local RUN = paths.run
 local CONFIG = paths.config
+-- rg35xxh keeps the artwork cache RAM-backed; baby/fab4 keep sbdata.
+local imageCacheEnv=platform.name=="rg35xxh" and "SB_IMAGE_CACHE_ROOT="..RUN.."/image-cache" or nil
 local function defaultServices()
  local services={
     { name="HTTPS Proxy", exe="sbproxy", args="--listen 127.0.0.1:8765" },
     { name="Bootstrap service", exe="sbbase", args="--config "..CONFIG },
-    { name="Webserver", exe="sbwebserver", args="--web-root "..ROOT.." --config-dir "..paths.config_dir },
+    { name="Webserver", exe="sbwebserver", args="--web-root "..ROOT.." --config-dir "..paths.config_dir, env=imageCacheEnv },
  }
  local vpn=io.open(ROOT.."/sbvpn","rb")
- if vpn then vpn:close();services[#services+1]={name="VPN Manager",exe="sbvpn",args=""} end
+ if vpn then vpn:close();services[#services+1]={name="VPN Manager",exe="sbvpn",
+    args="--config "..paths.config_dir.."/vpn --runtime "..RUN.."/vpn"} end
  return services
 end
 local SERVICES=defaultServices()
@@ -180,7 +183,8 @@ local function launch(s)
     if alive(s) then return true end
     os.remove(pidPath(s))
     os.execute("chmod 755 "..ROOT.."/"..s.exe.." >/dev/null 2>&1")
-    local cmd="( "..ROOT.."/"..s.exe.." "..s.args.." >>"..RUN.."/"..s.exe..".log 2>&1 & pid=$!; "..
+    local env="SB_RUN_DIR="..RUN.." "..(s.env and (s.env.." ") or "")
+    local cmd="( "..env..ROOT.."/"..s.exe.." "..s.args.." >>"..RUN.."/"..s.exe..".log 2>&1 & pid=$!; "..
         (s.once and ("echo $pid >"..pidPath(s).." )") or
         ("sleep 1; if kill -0 $pid >/dev/null 2>&1; then echo $pid >"..pidPath(s).."; else rm -f "..pidPath(s).."; fi )"))
     os.execute(cmd)
@@ -274,7 +278,8 @@ function init(self)
                     self.networkFence=fence
                     self.networkFenceMarker=not previousMarker
                     SERVICES[2]={name="Bootstrap and music",exe="sbbase-network",args="--music-network --ownership-token /var/run/sb-music-owner/token --music-http-port 80 --config "..CONFIG..(arbitration and " --tinysc-arbitration" or "")}
-                    SERVICES[3]={name="Webserver",exe="sbwebserver-network",args="--web-root "..ROOT.." --config-dir "..paths.config_dir}
+                    SERVICES[3]={name="Webserver",exe="sbwebserver-network",args="--web-root "..ROOT.." --config-dir "..paths.config_dir,
+                        env=imageCacheEnv}
                 else
                     if not previousMarker then os.remove("/var/run/standalonebase/music-fence.enabled") end
                     migrationLog:error("Network decoder fence unavailable: ",reason)

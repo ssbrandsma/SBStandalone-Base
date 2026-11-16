@@ -7,6 +7,7 @@
  * filesystems.
  */
 #include "firmware.h"
+#include "../../common/run_dir.h"
 #include "firmware_image.h"
 #include "image_render.h"
 #include "auth.h"
@@ -327,7 +328,7 @@ void firmware_init(int port)
 	const char *config = getenv("SBWEBSERVER_CONFIG_DIR");
 	if (!config)
 		config = "/mnt/storage/sbwebserver";
-	const char *run = "/tmp/standalonebase";
+	const char *run = sb_run_dir();
 #ifdef SB_FIRMWARE_TESTING
 	if (getenv("SB_FIRMWARE_TEST_RUN"))
 		run = getenv("SB_FIRMWARE_TEST_RUN");

@@ -24,6 +24,7 @@ scp -q "$root/build-arm/rg35xxh/sbbase" "$root/build-arm/rg35xxh/sbwebserver" \
   "$host:$remote/bin/"
 scp -q "$root/native/sbwebserver/web/index.html" "$host:$remote/web/"
 ssh -o BatchMode=yes "$host" "cd $remote && {
+  trap 'kill \$(cat logs/*.pid) 2>/dev/null || true' EXIT; set -e;
   echo '== identity ==';
   if command -v file >/dev/null; then file bin/* | sed 's/, with.*//'; else ls -l bin; fi;
   echo '== versions ==';
@@ -54,7 +55,9 @@ print('STAGE 2 DEVICE PASS')
 PYEOF
   kill \$(cat logs/proxy.pid logs/web.pid logs/base.pid);
   sleep 1;
-  pgrep -f '$remote/bin' && { echo 'ORPHANED DAEMONS'; exit 1; } || echo 'no orphans';
+  orphans=0; for p in \$(cat logs/proxy.pid logs/web.pid logs/base.pid); do
+    if kill -0 \$p 2>/dev/null; then echo "ORPHANED DAEMON \$p"; orphans=1; fi
+  done; test \$orphans = 0 || exit 1; echo 'no orphans';
 }"
 if [ -z "$keep" ]; then
   ssh -o BatchMode=yes "$host" "rm -rf $remote && echo 'stage 2 test dir removed'"

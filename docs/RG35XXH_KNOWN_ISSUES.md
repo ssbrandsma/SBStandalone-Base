@@ -30,9 +30,11 @@
 
 - `sbproxy` reports version 0.7.3 (stale vs package 0.7.5);
   pre-existing, cosmetic, shared with baby/fab4 — not changed.
-- Ephemeral state stays in `/tmp/standalonebase` until a RAM-backed
-  dir's writability is proven on device; then move pidfiles, logs,
-  sockets and short-lived caches (SD endurance).
+- RESOLVED (Stage 3): `/tmp` is SD-backed on StockOS, so the
+  rg35xxh run dir moved to `/dev/shm/standalonebase` (487M tmpfs,
+  verified writable) via `SB_RUN_DIR`, consumed by all daemons;
+  fence diagnostics follow. A 60s loaded sample showed no
+  daemon-attributable SD writes with RAM-backed logs/state.
 - Host regression runs with `SB_WEB_TLS=OFF -DBUILD_SBPROXY=OFF`
   (host lacks OpenSSL/curl dev headers); shipped TLS is covered by
   the qemu wolfSSL/curl probes instead.

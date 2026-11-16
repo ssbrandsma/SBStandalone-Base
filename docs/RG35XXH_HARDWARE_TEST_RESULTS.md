@@ -55,6 +55,52 @@ Led to two host fixes (committed): device-tree backstop now keys
 on `sun50iw9` with injectable model text; rg35xxh path defaults
 use the observed `userpath/` layout.
 
+## Stage 2 — Isolated deployment: PASS (2026-11-16, lock-held)
+
+All 10 static AArch64 binaries execute natively (`file` confirms
+ELF64 static). Observed on device: sbbase `--version`/`--self-test`
+OK, sbupnp/sbvpn/sbproxy versions OK, svgpngrenderer 32x32 render
+(~1.3ms, ~900 KiB peak RSS), loopback proxy health 200, webserver
+snapshot-gate 401, sbbase Now Playing idle JSON. No orphans after
+SIGTERM; test dir removed. Re-run after the SB_RUN_DIR rebuild:
+same PASS output. Procedural note: the re-run briefly overlapped
+the sibling's newly started Jive session (their processes appeared
+mid-run); the run used only loopback ports and an isolated /tmp
+dir, touched no fb/input/ALSA/system state, and cleaned up fully.
+Lock released afterwards; further stages paused for coordination.
+A harness EXIT-trap bug that masked the true exit code was fixed
+in the committed script.
+
+## Stage 3 — Functional service integration: PASS (2026-11-16)
+
+Same window, before the sibling session started. Observed on
+device: Comet `target:rg35xxh` discovery returns exactly the 0.7.5
+fixture entry; Now Playing claim/update/GET roundtrip
+(`playing`/`Stage3 Tone`/1252ms); proxy HTTPS egress 200/577B
+(real DNS+TLS); artwork SVG sniff → 302 → `/api/image/render` →
+200 PNG (1529B, valid magic); web UI 200 + app.js 200; idle RSS
+proxy 372 KiB / web 596 KiB / base 316 KiB; no orphans; cleaned.
+Notes: proxy drops redirect-class (3xx) upstream responses by
+design (shared code, observed with a 300 test URL); the SVG
+sanitizer rejects `class` attributes and some path decimals
+(shared allowlist, 415) — both pre-existing shared behaviors,
+unchanged. SD finding: `/tmp` is SD-backed, so the rg35xxh run
+dir moved to `/dev/shm` via `SB_RUN_DIR` (committed + tested);
+60s loaded sample showed no daemon-attributable SD writes.
+
+## Stage 4 — Real Applet Installer: BLOCKED
+
+Needs Jive running + install into the sibling's root-owned
+jive-home + fixture repo. Prepared (package, fixture, procedure)
+but requires their explicit window. No action taken.
+
+## Stage 5 — SqueezeboxGo integration: BLOCKED (same reason)
+
+## Stage 6 — Regression and resilience: BLOCKED (same reason)
+
+Partial host-independent evidence only: idle RSS above;
+reboot/persistence/orphan-after-exit/gaming-intact need the window.
+
 ## Stage 2 — Isolated deployment: NOT RUN
 
 Upload ARM64 set to an isolated dir; loading, libraries,

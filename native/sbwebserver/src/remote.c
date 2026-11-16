@@ -1,4 +1,5 @@
 #include "auth.h"
+#include "../../common/run_dir.h"
 /*
  * Virtual Radio sessions, remote input queues and capture coordination.
  *
@@ -306,8 +307,8 @@ void remote_init(const char *dir)
 	memset(&R, 0, sizeof R);
 	remote_fb_init(&R.fb);
 	snprintf(
-		R.marker, sizeof R.marker, "/tmp/standalonebase/remote-active");
-	snprintf(R.bmp, sizeof R.bmp, "/tmp/standalonebase/remote-screen.bmp");
+		R.marker, sizeof R.marker, "%s/remote-active", sb_run_dir());
+	snprintf(R.bmp, sizeof R.bmp, "%s/remote-screen.bmp", sb_run_dir());
 	snprintf(path,
 		 sizeof path,
 		 "%s/remote.capability",
@@ -685,7 +686,7 @@ static void status(struct mg_connection *c)
 	int bridge;
 	snprintf(heartbeat,
 		 sizeof heartbeat,
-		 "/tmp/standalonebase/remote-bridge-heartbeat");
+		 "%s/remote-bridge-heartbeat", sb_run_dir());
 	bridge = !stat(heartbeat, &st) && time(NULL) - st.st_mtime < 4;
 	snprintf(b,
 		 sizeof b,

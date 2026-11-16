@@ -85,7 +85,9 @@ function M.paths(name)
         return classic
     end
     local root=pick("SB_APPLET_DIR","/userpath/applets/StandaloneBase","/usr/share/jive/applets/StandaloneBase")
-    local run=override("SB_RUN_DIR") or "/tmp/standalonebase"
+    -- SD endurance: all daemon pidfiles, logs, sockets and transient state
+    -- live RAM-backed on rg35xxh (native code resolves the same SB_RUN_DIR).
+    local run=override("SB_RUN_DIR") or (name=="rg35xxh" and "/dev/shm/standalonebase" or "/tmp/standalonebase")
     local config_dir=pick("SB_CONFIG_DIR","/standalonebase","/mnt/storage/standalonebase")
     local settings_dir=pick("SB_SETTINGS_DIR","/userpath/settings","/etc/squeezeplay/userpath/settings")
     return {root=root,run=run,config_dir=config_dir,config=config_dir.."/config.json",settings_dir=settings_dir}
