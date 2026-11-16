@@ -28,9 +28,10 @@ def verify_lua_dependencies(members):
 def verify(root, directory, target):
     version = (root / "VERSION").read_text().strip()
     archive = directory / f"StandaloneBase-{version}-{target}.zip"
-    binaries = {name: f"build-arm/{target}/{name}" for name in (
+    core = ("sbbase", "sbwebserver", "sbproxy", "sbvpn", "svgpngrenderer") if target == "rg35xxh" else (
         "sbbase", "sbwebserver", "sbproxy", "sbvpn", "sb-tinysc-control",
-        "sb-storage-helper", "sb-storage-updater", "svgpngrenderer")}
+        "sb-storage-helper", "sb-storage-updater", "svgpngrenderer")
+    binaries = {name: f"build-arm/{target}/{name}" for name in core}
     binaries.update({"sbupnp": f"build-upnp/{target}/sbupnp",
                      "sbbase-network": f"build-arm/{target}/music-session/sbbase_music",
                      "sbwebserver-network": f"build-arm/{target}/music-session/sbwebserver_music"})
@@ -55,12 +56,15 @@ def verify(root, directory, target):
             path = Path(temporary) / name
             path.write_bytes(data)
             header = subprocess.check_output(["readelf", "-h", str(path)], text=True)
-            attrs = subprocess.check_output(["readelf", "-A", str(path)], text=True)
-            assert "ARM" in header and "Version5 EABI" in header
-            arches = ("v5TE", "v5TEJ") if target == "baby" else ("v6",)
-            assert any(line.strip() == "Tag_CPU_arch: " + arch
-                       for line in attrs.splitlines() for arch in arches)
-            assert "VFP registers" not in attrs
+            if target == "rg35xxh":
+                assert "ELF64" in header and "AArch64" in header
+            else:
+                attrs = subprocess.check_output(["readelf", "-A", str(path)], text=True)
+                assert "ARM" in header and "Version5 EABI" in header
+                arches = ("v5TE", "v5TEJ") if target == "baby" else ("v6",)
+                assert any(line.strip() == "Tag_CPU_arch: " + arch
+                           for line in attrs.splitlines() for arch in arches)
+                assert "VFP registers" not in attrs
             assert "INTERP" not in subprocess.check_output(["readelf", "-l", str(path)], text=True)
             assert "NEEDED" not in subprocess.check_output(["readelf", "-d", str(path)], text=True)
         assert version.encode() in members["sbbase"]
@@ -88,11 +92,11 @@ def verify(root, directory, target):
         applet = ET.parse(archive.with_suffix(".xml")).find("./applets/applet")
         assert applet.attrib["version"] == version and applet.attrib["target"] == target
         assert applet.findtext("sha") == hashlib.sha1(archive.read_bytes()).hexdigest()
-    cpu = "arm926" if target == "baby" else "arm1136"
     component = root / "build-upnp" / target
-    component_version = subprocess.check_output(["qemu-arm", "-cpu", cpu, str(component / "sbupnp"), "--version"], text=True, timeout=20)
+    qemu = ["qemu-aarch64"] if target == "rg35xxh" else ["qemu-arm", "-cpu", "arm926" if target == "baby" else "arm1136"]
+    component_version = subprocess.check_output(qemu + [str(component / "sbupnp"), "--version"], text=True, timeout=20)
     assert component_version.startswith("sbupnp 0.3.1;")
-    subprocess.run(["qemu-arm", "-cpu", cpu, str(component / "test_sbupnp_core")], check=True, timeout=60)
+    subprocess.run(qemu + [str(component / "test_sbupnp_core")], check=True, timeout=60)
     return dict(target=target, version=version, file=archive.name,
                 bytes=archive.stat().st_size, members=len(names), executables=len(binaries),
                 sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
@@ -102,7 +106,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("packages", type=Path)
-    parser.add_argument("target", choices=("baby", "fab4", "all"), nargs="?", default="all")
+    parser.add_argument("target", choices=("baby", "fab4", "rg35xxh", "all"), nargs="?", default="all")
     args = parser.parse_args()
     targets = ("baby", "fab4") if args.target == "all" else (args.target,)
     result = [verify(args.source, args.packages, target) for target in targets]

@@ -25,7 +25,9 @@ with tempfile.TemporaryDirectory() as directory:
     entries = [
         {"name": "StandaloneRadio", "target": "baby", "version": "0.9.18"},
         {"name": "StandaloneRadio", "target": "fab4", "version": "0.9.18"},
+        {"name": "StandaloneRadio", "target": "rg35xxh", "version": "0.9.18"},
         {"name": "StandaloneBase", "target": "baby"},
+        {"name": "StandaloneBase", "target": "rg35xxh"},
         {"name": "Shared", "target": "*", "desc": 'braces { } and "quotes"'},
         {"name": "Untargeted"},
     ]
@@ -42,7 +44,7 @@ with tempfile.TemporaryDirectory() as directory:
                 time.sleep(0.05)
         else:
             raise AssertionError("sbbase did not start")
-        for target in ["baby", "fab4", "unknown", None, "baby", "fab4"]:
+        for target in ["baby", "fab4", "rg35xxh", "unknown", None, "baby", "fab4", "rg35xxh"]:
             command = ["jiveapplets", "version:7.7.3"]
             if target is not None:
                 command.append("target:" + target)

@@ -4,7 +4,7 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 platform=$1
 stage=$2
-case "$platform" in baby|fab4) ;; *) exit 2;; esac
+case "$platform" in baby|fab4|rg35xxh) ;; *) exit 2;; esac
 test -d "$stage"
 build="$root/build-upnp/$platform"
 service="$build/sbupnp"
@@ -16,7 +16,11 @@ grep -qx 'pupnp=fac0494691434c35243131f66a0b27ea0c29f700' "$build/manifest.txt"
 expected=$(sed -n 's/^sha256=//p' "$build/manifest.txt")
 test "$(sha256sum "$service" | cut -d' ' -f1)" = "$expected" || { echo 'Stale UPnP build manifest' >&2; exit 1; }
 for binary in "$service" "$runtime/sbbase_music" "$runtime/sbwebserver_music"; do
- readelf -h "$binary" | grep -q 'Machine:.*ARM'
+ if [ "$platform" = rg35xxh ]; then
+  readelf -h "$binary" | grep -q 'Machine:.*AArch64'
+ else
+  readelf -h "$binary" | grep -q 'Machine:.*ARM'
+ fi
  if readelf -l "$binary" | grep -q INTERP; then echo "Dynamic binary: $binary" >&2; exit 1; fi
  if readelf -d "$binary" | grep -q NEEDED; then echo "Shared dependency: $binary" >&2; exit 1; fi
 done

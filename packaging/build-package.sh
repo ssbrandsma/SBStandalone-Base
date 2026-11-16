@@ -20,11 +20,16 @@ esac
 platform=${1:-baby}
 case "$platform" in
  all) sh "$0" baby; sh "$0" fab4; exit ;;
- baby|fab4) ;;
- *) echo "Usage: $0 [baby|fab4|all]" >&2; exit 2 ;;
+ baby|fab4|rg35xxh) ;;
+ *) echo "Usage: $0 [baby|fab4|rg35xxh|all]" >&2; exit 2 ;;
 esac
-test -x "$root/build-arm/$platform/sbvpn" || { echo "Build scripts/build-vpn-arm.sh first" >&2; exit 1; }
-sh "$root/scripts/verify-arm.sh" "$platform" "$root/build-arm/$platform"
+if [ "$platform" = rg35xxh ]; then
+ test -x "$root/build-arm/$platform/sbvpn" || { echo "Build scripts/build-rg35xxh.sh first" >&2; exit 1; }
+ sh "$root/scripts/verify-rg35xxh.sh" "$root/build-arm/$platform"
+else
+ test -x "$root/build-arm/$platform/sbvpn" || { echo "Build scripts/build-vpn-arm.sh first" >&2; exit 1; }
+ sh "$root/scripts/verify-arm.sh" "$platform" "$root/build-arm/$platform"
+fi
 config=${SB_PACKAGE_CONFIG:-$root/config.json}
 test -f "$config" || { echo "missing package catalog: $config" >&2; exit 1; }
 module="$root/artifacts/sbubifs-authorized.ko"
@@ -49,7 +54,10 @@ zipfile="$output/StandaloneBase-$version-$platform.zip"
 rm -rf "$stage"
 mkdir -p "$stage"
 cp "$root/applet/Platform.lua" "$root/applet/StandaloneBaseMeta.lua" "$root/applet/StandaloneBaseApplet.lua" "$root/applet/StorageManager.lua" "$root/applet/ExtendedStorageState.lua" "$root/applet/TimeSync.lua" "$root/applet/TimeResolver.lua" "$root/applet/RemoteBridge.lua" "$root/applet/ServerMigration.lua" "$root/applet/NetworkAddress.lua" "$root/applet/strings.txt" "$stage/"
-cp "$root/build-arm/$platform/sbbase" "$root/build-arm/$platform/sbwebserver" "$root/build-arm/$platform/sbproxy" "$root/build-arm/$platform/sb-storage-helper" "$root/build-arm/$platform/sb-storage-updater" "$stage/"
+cp "$root/build-arm/$platform/sbbase" "$root/build-arm/$platform/sbwebserver" "$root/build-arm/$platform/sbproxy" "$stage/"
+if [ "$platform" != rg35xxh ]; then
+ cp "$root/build-arm/$platform/sb-storage-helper" "$root/build-arm/$platform/sb-storage-updater" "$stage/"
+fi
 cp "$root/build-arm/$platform/svgpngrenderer" "$stage/"
 cp "$root/applet/ImageRender.lua" "$root/applet/ArtworkUrlNormalizer.lua" "$stage/"
 cp "$root/applet/Artwork.lua" "$stage/"
@@ -59,11 +67,15 @@ cp "$root/applet/HttpTrace.lua" "$stage/"
 cp "$root/applet/FirmwareUpdates.lua" "$stage/"
 cp "$root/applet/AlarmPlayback.lua" "$stage/"
 cp "$root/applet/LifecycleHeartbeat.lua" "$stage/"
-cp "$root/build-arm/$platform/sb-tinysc-control" "$stage/"
-chmod 0755 "$stage/sb-tinysc-control"
+if [ "$platform" != rg35xxh ]; then
+ cp "$root/build-arm/$platform/sb-tinysc-control" "$stage/"
+ chmod 0755 "$stage/sb-tinysc-control"
+fi
 cp "$root/native/svgpngrenderer/THIRD_PARTY.md" "$stage/SVG-THIRD-PARTY-NOTICES"
 chmod 0755 "$stage/svgpngrenderer"
-cp "$root/scripts/storage-setup.sh" "$root/scripts/storage-boot.sh" "$stage/"
+if [ "$platform" != rg35xxh ]; then
+ cp "$root/scripts/storage-setup.sh" "$root/scripts/storage-boot.sh" "$stage/"
+fi
 cp "$root/scripts/patch-squeezeplay-artwork.sh" "$stage/"
 if [ "$platform" = baby ]; then
  cp "$module" "$stage/sbubifs-authorized.ko"
@@ -72,7 +84,11 @@ fi
 cp "$root/native/sbwebserver/web/index.html" "$stage/index.html"
 cp "$root/native/sbwebserver/web/css/style.css" "$stage/style.css"
 cp "$root/native/sbwebserver/third_party/yxml/COPYING" "$stage/YXML-LICENSE"
-portal_tls_prefix=${ARM_PORTAL_TLS_PREFIX:-$root/build-portal-tls/prefix}
+if [ "$platform" = rg35xxh ] && [ -z "${ARM_PORTAL_TLS_PREFIX:-}" ]; then
+ portal_tls_prefix=$root/build-rg35xxh-deps/portal-tls/prefix
+else
+ portal_tls_prefix=${ARM_PORTAL_TLS_PREFIX:-$root/build-portal-tls/prefix}
+fi
 cp "$portal_tls_prefix/PORTAL-TLS-LICENSE" "$stage/PORTAL-TLS-LICENSE"
 cp "$portal_tls_prefix/portal-tls-manifest.txt" "$stage/portal-tls-manifest.txt"
 cp "$root/build-arm/$platform/sbvpn" "$stage/sbvpn"
@@ -95,7 +111,10 @@ cp "$root/native/sbwebserver/web/assets/virtual-radio/touch-front.webp" "$stage/
 cp "$config" "$stage/config.json"
 cp "$root/config/catalog.example.json" "$stage/catalog.json"
 cp "$root/native/sbproxy/cacert.pem" "$stage/cacert.pem"
-chmod 0755 "$stage/sbvpn" "$stage/sbbase" "$stage/sbwebserver" "$stage/sbproxy" "$stage/sb-storage-helper" "$stage/sb-storage-updater" "$stage/storage-setup.sh" "$stage/storage-boot.sh" "$stage/patch-squeezeplay-artwork.sh"
+chmod 0755 "$stage/sbvpn" "$stage/sbbase" "$stage/sbwebserver" "$stage/sbproxy" "$stage/patch-squeezeplay-artwork.sh"
+if [ "$platform" != rg35xxh ]; then
+ chmod 0755 "$stage/sb-storage-helper" "$stage/sb-storage-updater" "$stage/storage-setup.sh" "$stage/storage-boot.sh"
+fi
 cp "$root/build-arm/$platform/build-manifest.txt" "$stage/"
 printf '%s\n' "$platform" > "$stage/build-target"
 printf '%s\n' "$version" > "$stage/build-version"
@@ -103,12 +122,14 @@ if [ "${SB_PACKAGE_UPNP:-0}" = 1 ]; then
   sh "$root/packaging/stage-upnp.sh" "$platform" "$stage"
 fi
 rm -f "$zipfile"
-python3 - "$stage" "$zipfile" <<'PYZIP'
+python3 - "$stage" "$zipfile" "$platform" <<'PYZIP'
 import sys, zipfile, stat
 from pathlib import Path
 stage=Path(sys.argv[1])
+shared={'sbvpn','sbbase','sbproxy','sbwebserver','svgpngrenderer','patch-squeezeplay-artwork.sh','sbupnp','sbbase-network','sbwebserver-network'}
+squeezeos_only={'sb-tinysc-control','sb-storage-helper','sb-storage-updater','storage-setup.sh','storage-boot.sh'}
+executables=shared if sys.argv[3]=='rg35xxh' else shared|squeezeos_only
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as z:
-    executables={'sb-tinysc-control','sbvpn','sbbase','sbproxy','sbwebserver','svgpngrenderer','sb-storage-helper','sb-storage-updater','storage-setup.sh','storage-boot.sh','patch-squeezeplay-artwork.sh','sbupnp','sbbase-network','sbwebserver-network'}
     for f in sorted(stage.iterdir()):
         info=zipfile.ZipInfo.from_file(f,f.name)
         info.create_system=3

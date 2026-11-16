@@ -86,7 +86,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--preserve-config", action="store_true", help="keep the existing persistent Base configuration")
     parser.add_argument("--dry-run", action="store_true", help="validate locally without connecting")
     parser.add_argument("--applet-only", action="store_true", help="copy only qualified Lua/data files; requires --no-restart and --backup-dir")
-    parser.add_argument("--applet-only-target",choices=("fab4","baby"),default="fab4",help="explicit board profile for applet-only staging; default remains Fab4")
+    parser.add_argument("--applet-only-target",choices=("fab4","baby","rg35xxh"),default="fab4",help="explicit board profile for applet-only staging; default remains Fab4")
     parser.add_argument("--backup-dir", type=Path, help="new local directory for verified original applet files")
     parser.add_argument("--restore-backup", type=Path, help="restore a matching applet-only backup without loading/restarting Jive")
     return parser.parse_args()
@@ -96,7 +96,7 @@ def validate_package(path: Path, applet_only=False, applet_target="fab4") -> tup
     path = path.resolve()
     if not path.is_file():
         raise ValueError(f"package not found: {path}")
-    match = re.fullmatch(r"StandaloneBase-([0-9]+\.[0-9]+\.[0-9]+(?:-rc[0-9]+)?)(?:-(baby|fab4))?\.zip", path.name)
+    match = re.fullmatch(r"StandaloneBase-([0-9]+\.[0-9]+\.[0-9]+(?:-rc[0-9]+)?)(?:-(baby|fab4|rg35xxh))?\.zip", path.name)
     if not match:
         raise ValueError("package name must be StandaloneBase-X.Y.Z.zip")
     if path.parent.name.lower() != "dist":
@@ -118,7 +118,7 @@ def validate_package(path: Path, applet_only=False, applet_target="fab4") -> tup
             raise ValueError("package must not contain directories")
         if archive.testzip() is not None:
             raise ValueError("package CRC validation failed")
-        if applet_only and (applet_target not in ("baby","fab4") or archive.read("build-target").strip().decode()!=applet_target):
+        if applet_only and (applet_target not in ("baby","fab4","rg35xxh") or archive.read("build-target").strip().decode()!=applet_target):
             raise ValueError("applet-only package does not match its explicit board profile")
     return sorted(APPLET_FILES) if applet_only else names, match.group(1)
 

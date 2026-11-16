@@ -51,6 +51,13 @@ def main():
    code,body,_=upload(xml(sha='b'*40,target='*'));assert code==201
    conflict=json.loads(request(base,'/api/applets',cookie)[1])['applets'];assert all(x['blocked'] and x['conflict'] for x in conflict)
    second=json.loads(body)['id'];assert call('/'+second,'DELETE')[0]==200
+   code,body,_=upload(xml('RG',sha='c'*40,target='rg35xxh'));assert code==201
+   code,body,_=upload(xml('Combo',sha='d'*40,target='baby|rg35xxh'));assert code==201
+   view=json.loads(request(base,'/api/applets',cookie)[1])
+   assert any(x['name']=='RG' and not x['blocked'] for x in view['applets'])
+   assert any(x['name']=='Combo' and not x['blocked'] for x in view['applets'])
+   for row in json.loads(call()[1])['repositories']:
+    if row['name']=='Static' and row['id']!=ident:assert call('/'+row['id'],'DELETE')[0]==200
    assert call('/'+ident,'PUT',{'name':'Renamed'})[0]==200
    code,body,_=call('', 'POST',{'name':'Remote','url':'https://example.com/extensions.xml'});assert code==201;remote=json.loads(body)['id']
    def wait(state):

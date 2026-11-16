@@ -47,14 +47,19 @@ def prepare(args):
     with zipfile.ZipFile(radio) as z:
         if z.testzip() or any(z.read(n)[:4]==b'\x7fELF' for n in z.namelist()):
             raise ValueError('Expected validated Lua-only Radio package')
-    for target in ('baby','fab4'):
+    for target in ('baby','fab4','rg35xxh'):
         archive=args.output/f'StandaloneBase-{version}-{target}.zip'
         with zipfile.ZipFile(archive) as z:
             assert z.testzip() is None
             assert z.read('build-target').decode().strip()==target
-            for binary in ('sbbase','sbproxy','sbwebserver','svgpngrenderer','sb-storage-helper','sb-storage-updater'):
-                assert z.read(binary)[:4]==b'\x7fELF'
-        device='Radio' if target=='baby' else 'Touch'
+            binaries=('sbbase','sbproxy','sbwebserver','svgpngrenderer') if target=='rg35xxh' else \
+                ('sbbase','sbproxy','sbwebserver','svgpngrenderer','sb-storage-helper','sb-storage-updater')
+            for binary in binaries:
+                data=z.read(binary)
+                assert data[:4]==b'\x7fELF'
+                assert (data[4]==2 and int.from_bytes(data[18:20],'little')==183) if target=='rg35xxh' else \
+                    (data[4]==1 and int.from_bytes(data[18:20],'little')==40)
+        device={'baby':'Radio','fab4':'Touch'}.get(target,'RG35XX H')
         a=dict(name='StandaloneBase',title='Standalone Base',version=version,target=target,min_target_version='7.7.2',
                url=args.base_url.rstrip('/')+'/'+archive.name,sha=hashlib.sha1(archive.read_bytes()).hexdigest(),
                desc=f'Local LMS-compatible infrastructure for Squeezebox {device}.',
