@@ -76,12 +76,15 @@ static void device(char target[16],char firmware[64]){strcpy(target,"baby");strc
 #ifdef SB_TARGET_FAB4
  strcpy(target,"fab4");
 #endif
+#ifdef SB_TARGET_RG35XXH
+ strcpy(target,"rg35xxh");
+#endif
  FILE *f=fopen("/etc/squeezeos.version","r");if(f){if(fgets(firmware,64,f)){char *s=strstr(firmware," r");if(s){*s='.';memmove(s+1,s+2,strlen(s+2)+1);}firmware[strcspn(firmware,"\r\n ")]=0;}fclose(f);}
 #ifdef SB_REPOSITORY_TESTING
  if(getenv("SB_XML_TEST_TARGET"))snprintf(target,16,"%s",getenv("SB_XML_TEST_TARGET"));if(getenv("SB_XML_TEST_FIRMWARE"))snprintf(firmware,64,"%s",getenv("SB_XML_TEST_FIRMWARE"));
 #endif
 }
-static int same_identity(const RepoApplet *a,const RepoApplet *b){return !strcmp(a->name,b->name)&&((sb_applet_compatible(a->target,"baby","","","")&&sb_applet_compatible(b->target,"baby","","",""))||(sb_applet_compatible(a->target,"fab4","","","")&&sb_applet_compatible(b->target,"fab4","","","")));}
+static int same_identity(const RepoApplet *a,const RepoApplet *b){return !strcmp(a->name,b->name)&&((sb_applet_compatible(a->target,"baby","","","")&&sb_applet_compatible(b->target,"baby","","",""))||(sb_applet_compatible(a->target,"fab4","","","")&&sb_applet_compatible(b->target,"fab4","","",""))||(sb_applet_compatible(a->target,"rg35xxh","","","")&&sb_applet_compatible(b->target,"rg35xxh","","","")));}
 static int build_view(RepoApplet *base,int count,FILE *f,size_t *bytes){long start=ftell(f);int comma=0;fputc('[',f);
  for(int i=0;i<count;i++){RepoApplet item=base[i];if(!item.source_kind[0])snprintf(item.source_kind,sizeof item.source_kind,"%s",repo_is_local_url(item.url)?"zip":"catalog");snprintf(item.source_label,sizeof item.source_label,"%s",repo_is_local_url(item.url)?"Manual ZIP":"GitHub / local catalog");if(comma++)fputc(',',f);repo_write_applet(f,&item);}
  for(int i=0;i<SOURCES;i++)for(int j=0;j<sources[i].count;j++){

@@ -4,12 +4,20 @@ local M = {}
 -- Logging is optional so the URL helper remains usable in standalone fixtures.
 local haveLog, Log = pcall(require, "jive.utils.log")
 local log = haveLog and Log.logger("StandaloneBase")
+local function settingsPath()
+    local ok, Platform = pcall(require, "applets.StandaloneBase.Platform")
+    if ok and Platform then
+        local ok2, paths = pcall(function() return Platform.paths(Platform.detectJive().name) end)
+        if ok2 and paths then return paths.config_dir .. "/settings.conf" end
+    end
+    return "/mnt/storage/standalonebase/settings.conf"
+end
 local function diagnosticUrl(url)
     return (url:gsub("[?#].*", "?[redacted]")):sub(1, 512)
 end
 
 local function webPort()
-    local f = io.open("/mnt/storage/standalonebase/settings.conf", "r")
+    local f = io.open(settingsPath(), "r")
     if not f then return 80 end
     local port = 80
     for line in f:lines() do

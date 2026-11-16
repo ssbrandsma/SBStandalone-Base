@@ -260,6 +260,9 @@ static void detect(void)
 #ifdef SB_TARGET_FAB4
 	strcpy(g.device, "fab4");
 #endif
+#ifdef SB_TARGET_RG35XXH
+	strcpy(g.device, "rg35xxh");
+#endif
 #if defined(__arm__)
 	char cpu[8192], board[128] = "";
 	if (read_file("/proc/cpuinfo", cpu, sizeof cpu)) {
@@ -286,7 +289,23 @@ static void detect(void)
 		snprintf(g.device, sizeof g.device, "%s", detected);
 		error("VPN_NOT_AVAILABLE",
 		      "Board identity does not match this VPN binary; install "
-		      "the correct Baby or Fab4 package");
+		      "the correct platform package");
+		return;
+	}
+#elif defined(__aarch64__)
+	char model[128] = "";
+	FILE *mf = fopen("/proc/device-tree/model", "r");
+	if (mf) {
+		size_t n = fread(model, 1, sizeof model - 1, mf);
+		model[n] = 0;
+		fclose(mf);
+	}
+	const char *detected64 = strstr(model, "RG35XX") ? "rg35xxh" : "unknown";
+	if (strcmp(detected64, g.device)) {
+		snprintf(g.device, sizeof g.device, "%s", detected64);
+		error("VPN_NOT_AVAILABLE",
+		      "Board identity does not match this VPN binary; install "
+		      "the correct platform package");
 		return;
 	}
 #else

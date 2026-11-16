@@ -99,7 +99,7 @@ int repo_xml_parse(const char *xml,size_t length,const char *base,RepoApplet *ou
     char resolved[513],why[160]="Invalid or oversized applet metadata";trim(item.title);if(!item.title[0])snprintf(item.title,sizeof item.title,"%s",item.name);
     for(char *s=item.sha;*s;s++)*s=(char)tolower((unsigned char)*s);
     if(!bad&&repo_xml_resolve(base,item.url,resolved,sizeof resolved))snprintf(why,sizeof why,"Package URL is unsafe or relative URL needs a base");
-    else if(!bad){snprintf(item.url,sizeof item.url,"%s",resolved);if(!valid_bound(item.min_target_version)||!valid_bound(item.max_target_version)||(strcmp(item.target,"*")&&strcmp(item.target,"baby")&&strcmp(item.target,"fab4")&&strcmp(item.target,"baby|fab4")&&strcmp(item.target,"fab4|baby")))bad=1;
+    else if(!bad){snprintf(item.url,sizeof item.url,"%s",resolved);if(!valid_bound(item.min_target_version)||!valid_bound(item.max_target_version)||(strcmp(item.target,"*")&&strcmp(item.target,"baby")&&strcmp(item.target,"fab4")&&strcmp(item.target,"baby|fab4")&&strcmp(item.target,"fab4|baby")&&strcmp(item.target,"rg35xxh")&&strcmp(item.target,"baby|rg35xxh")&&strcmp(item.target,"rg35xxh|baby")&&strcmp(item.target,"fab4|rg35xxh")&&strcmp(item.target,"rg35xxh|fab4")&&strcmp(item.target,"baby|fab4|rg35xxh")&&strcmp(item.target,"baby|rg35xxh|fab4")&&strcmp(item.target,"fab4|baby|rg35xxh")&&strcmp(item.target,"fab4|rg35xxh|baby")&&strcmp(item.target,"rg35xxh|baby|fab4")&&strcmp(item.target,"rg35xxh|fab4|baby")))bad=1;
      else if(repo_validate_metadata(&item,1,why,sizeof why)==0){out[(*count)++]=item;applet_depth=0;depth--;continue;}}
     stats->skipped++;if(!stats->diagnostic[0])snprintf(stats->diagnostic,sizeof stats->diagnostic,"%s",why);applet_depth=0;
    }

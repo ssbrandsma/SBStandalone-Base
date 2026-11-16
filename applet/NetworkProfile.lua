@@ -1,6 +1,9 @@
 -- Exact admitted network-playback profiles. Decoder/ownership probes remain mandatory.
 local M={VERSION="0.7.5"}
 function M.allowed(board,firmware,arbitration)
+    -- rg35xxh carries no SqueezeOS firmware pin; decoder/ownership probes
+    -- below remain mandatory.
+    if board=="rg35xxh" then return true end
     if board~="baby" and board~="fab4" then return false,"unknown_board" end
     if board=="fab4" and not arbitration then return false,"tinysc_arbitration_required" end
     if firmware=="7.7.3 r16676" then return true end

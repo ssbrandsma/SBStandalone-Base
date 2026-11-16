@@ -141,7 +141,10 @@ static np_manager *nowplaying;
 static sb_alarms *alarms;
 
 static char player_id[18];
-#ifdef SB_TARGET_FAB4
+#if defined(SB_TARGET_RG35XXH)
+static const char *player_model = "rg35xxh",
+		  *player_modelname = "Squeezebox RG35XX H";
+#elif defined(SB_TARGET_FAB4)
 static const char *player_model = "fab4",
 		  *player_modelname = "Squeezebox Touch";
 #else
@@ -2207,11 +2210,15 @@ static void handle_slim(client *c)
 					       ? "fab4"
 				       : !strcmp(event.hello.model, "baby")
 					       ? "baby"
+				       : !strcmp(event.hello.model, "rg35xxh")
+					       ? "rg35xxh"
 					       : "unknown";
 			player_modelname = !strcmp(player_model, "fab4")
 						   ? "Squeezebox Touch"
 					   : !strcmp(player_model, "baby")
 						   ? "Squeezebox Radio"
+					   : !strcmp(player_model, "rg35xxh")
+						   ? "Squeezebox RG35XX H"
 						   : "SqueezePlay";
 			player_connected = 1;
 			strcpy(c->slim_player, player_id);

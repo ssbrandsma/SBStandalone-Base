@@ -386,15 +386,19 @@ static int runtime_open_check(void)
 
 static int music_safety_allowed(void)
 {
-#ifndef SB_TARGET_FAB4
+#if !defined(SB_TARGET_FAB4) && !defined(SB_TARGET_RG35XXH)
  if(music_runtime.network_only)return music_runtime.baby_verified;
+#endif
+#ifdef SB_TARGET_RG35XXH
+ /* No on-device TinySC to arbitrate with; decoder/ownership admission stays mandatory. */
+ if(music_runtime.network_only)return 1;
 #endif
  return sb_ts_music_allowed(tinysc_lifecycle);
 }
 static int network_runtime_start(void)
 {
  if(!ownership_bridge.enabled||music_runtime.root||music_runtime.database||music_runtime.store||music_runtime.scan||music_runtime.initialize||music_browse_only||!music_runtime.port)return 0;
-#ifndef SB_TARGET_FAB4
+#if !defined(SB_TARGET_FAB4) && !defined(SB_TARGET_RG35XXH)
  char board[8192],firmware[128];FILE *f=fopen("/proc/cpuinfo","r");size_t n=f?fread(board,1,sizeof board-1,f):0;if(f)fclose(f);board[n]=0;
  f=fopen("/etc/squeezeos.version","r");char *line=f?fgets(firmware,sizeof firmware,f):NULL;if(f)fclose(f);
  music_runtime.baby_verified=strstr(board,"Logitech MX25 Baby Board")&&line&&!strncmp(firmware,"7.7.3 r16676",12)&&(firmware[12]==0||firmware[12]=='\n'||firmware[12]=='\r');

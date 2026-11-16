@@ -9,7 +9,8 @@ local SlimServer = require("jive.slim.SlimServer")
 local Player = require("jive.slim.Player")
 local migrationLog = require("jive.utils.log").logger("StandaloneBase")
 local Platform = require("applets.StandaloneBase.Platform")
-local platform = Platform.detect()
+local platform = Platform.detectJive()
+local paths = Platform.paths(platform.name)
 local StorageManager = require("applets.StandaloneBase.StorageManager")
 local ExtendedStorageState = require("applets.StandaloneBase.ExtendedStorageState")
 local TimeSync = require("applets.StandaloneBase.TimeSync")
@@ -31,14 +32,14 @@ local jnt = jnt
 module(..., Framework.constants)
 oo.class(_M, Applet)
 
-local ROOT = "/usr/share/jive/applets/StandaloneBase"
-local RUN = "/tmp/standalonebase"
-local CONFIG = "/mnt/storage/standalonebase/config.json"
+local ROOT = paths.root
+local RUN = paths.run
+local CONFIG = paths.config
 local function defaultServices()
  local services={
     { name="HTTPS Proxy", exe="sbproxy", args="--listen 127.0.0.1:8765" },
     { name="Bootstrap service", exe="sbbase", args="--config "..CONFIG },
-    { name="Webserver", exe="sbwebserver", args="--web-root "..ROOT.." --config-dir /mnt/storage/standalonebase" },
+    { name="Webserver", exe="sbwebserver", args="--web-root "..ROOT.." --config-dir "..paths.config_dir },
  }
  local vpn=io.open(ROOT.."/sbvpn","rb")
  if vpn then vpn:close();services[#services+1]={name="VPN Manager",exe="sbvpn",args=""} end
@@ -57,7 +58,7 @@ function getStandaloneArtworkURL(self, url, width, height)
 end
 
 local storage = StorageManager:new(ROOT)
-local SETTINGS_DIR = "/etc/squeezeplay/userpath/settings"
+local SETTINGS_DIR = paths.settings_dir
 local SERVER_SETTINGS = {
     "ChooseMusicSource.lua",
     "Playback.lua",
@@ -204,14 +205,17 @@ function init(self)
     end
     local arbitration=false
     if platform.name == "fab4" then
-        local policy=io.open("/mnt/storage/standalonebase/tinysc-arbitration.enabled","r")
+        local policy=io.open(paths.config_dir.."/tinysc-arbitration.enabled","r")
         if policy then policy:close(); arbitration=true end
     end
-    if platform.name == "fab4" and not arbitration then
+    local preflight=platform.port_preflight=="always"
+        or (platform.port_preflight=="tinysc" and not arbitration)
+    if preflight then
         local conflicts=Platform.portConflicts()
         if #conflicts > 0 then
             migrationLog:error("StandaloneBase: ports occupied: ", table.concat(conflicts,", "),
-                "; inspect TinySC via Settings > Advanced > Squeezebox Server, then retry")
+                platform.name=="rg35xxh" and "; stop the other local server, then retry"
+                or "; inspect TinySC via Settings > Advanced > Squeezebox Server, then retry")
             return
         end
     end
@@ -243,7 +247,7 @@ function init(self)
         SERVICES={SERVICES[1],{name="Music qualification session",exe="sbmusic-session",once=true,
             args="--base "..ROOT.."/sbbase-music --web "..ROOT.."/sbwebserver-music --helper "..ROOT.."/sbmusic-metadata-helper "..
             "--root '/media/sda1/mp3/Fleetwood Mac - Rumors-1977-FAF' --database /dev/standalone-music-test/library-wp4a3b.db "..
-            "--token /var/run/sb-music-owner/token --catalog "..CONFIG.." --web-config /mnt/storage/standalonebase --web-root "..ROOT.." --port 80"}}
+            "--token /var/run/sb-music-owner/token --catalog "..CONFIG.." --web-config "..paths.config_dir.." --web-root "..ROOT.." --port 80"}}
     end
     local upnp=io.open(ROOT.."/sbupnp","rb")
     if upnp then
@@ -270,7 +274,7 @@ function init(self)
                     self.networkFence=fence
                     self.networkFenceMarker=not previousMarker
                     SERVICES[2]={name="Bootstrap and music",exe="sbbase-network",args="--music-network --ownership-token /var/run/sb-music-owner/token --music-http-port 80 --config "..CONFIG..(arbitration and " --tinysc-arbitration" or "")}
-                    SERVICES[3]={name="Webserver",exe="sbwebserver-network",args="--web-root "..ROOT.." --config-dir /mnt/storage/standalonebase"}
+                    SERVICES[3]={name="Webserver",exe="sbwebserver-network",args="--web-root "..ROOT.." --config-dir "..paths.config_dir}
                 else
                     if not previousMarker then os.remove("/var/run/standalonebase/music-fence.enabled") end
                     migrationLog:error("Network decoder fence unavailable: ",reason)
@@ -287,7 +291,7 @@ function init(self)
         os.execute("mkdir -m 700 /var/run/standalonebase >/dev/null 2>&1")
         os.remove("/var/run/standalonebase/heartbeat.stop")
     end
-    os.execute("mkdir -p "..RUN.." /mnt/storage/standalonebase")
+    os.execute("mkdir -p "..RUN.." "..paths.config_dir)
     os.execute("chmod 755 "..ROOT.."/svgpngrenderer "..ROOT.."/sb-storage-helper "..ROOT.."/storage-setup.sh "..ROOT.."/storage-boot.sh >/dev/null 2>&1")
     redirectBootstrapServer()
     patchArtworkRouting()

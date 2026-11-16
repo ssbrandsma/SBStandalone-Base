@@ -22,7 +22,9 @@
 #include <time.h>
 #include <unistd.h>
 
-#ifdef SB_TARGET_FAB4
+#if defined(SB_TARGET_RG35XXH)
+#define REMOTE_PLATFORM "rg35xxh"
+#elif defined(SB_TARGET_FAB4)
 #define REMOTE_PLATFORM "fab4"
 #else
 #define REMOTE_PLATFORM "baby"

@@ -7,16 +7,18 @@ local Framework=require("jive.ui.Framework")
 local SocketHttp=require("jive.net.SocketHttp")
 local RequestHttp=require("jive.net.RequestHttp")
 local json=require("json")
+local Platform=require("applets.StandaloneBase.Platform")
+local paths=Platform.paths(Platform.detectJive().name)
 local M={};M.__index=M
 local function one(path)local f=io.open(path,"r");if not f then return nil end;local s=f:read("*l");f:close();return s end
 function M.new(applet)
- local port=80;local f=io.open("/mnt/storage/standalonebase/settings.conf","r")
+ local port=80;local f=io.open(paths.config_dir.."/settings.conf","r")
  if f then for line in f:lines() do local p=line:match("^port=(%d+)$");if p then port=tonumber(p) end end;f:close() end
  return setmetatable({applet=applet,http=SocketHttp(jnt,"127.0.0.1",port,"StandaloneVPN"),pending=false},M)
 end
 function M:text(key)return tostring(self.applet:string(key)) end
 function M:request(method,path,body,callback)
- local token=one("/mnt/storage/standalonebase/remote.capability")
+ local token=one(paths.config_dir.."/remote.capability")
  if not token then callback(nil,self:text("VPN_UNAVAILABLE"));return end
  local encoded=body and json.encode(body) or "";local delivered=false;local sent=false
  local request=RequestHttp(function(data,err)

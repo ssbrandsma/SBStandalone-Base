@@ -12,13 +12,14 @@ local jnt = jnt
 module(..., Framework.constants)
 oo.class(_M)
 
-local RUN = "/tmp/standalonebase"
+local platform = Platform.detectJive()
+local paths = Platform.paths(platform.name)
+local RUN = paths.run
 local ACTIVE = RUN.."/remote-active"
 local BMP = RUN.."/remote-screen.bmp"
 local HEARTBEAT = RUN.."/remote-bridge-heartbeat"
-local CAPABILITY = "/mnt/storage/standalonebase/remote.capability"
-local SETTINGS = "/mnt/storage/standalonebase/settings.conf"
-local platform = Platform.detect()
+local CAPABILITY = paths.config_dir.."/remote.capability"
+local SETTINGS = paths.config_dir.."/settings.conf"
 local injecting = false
 local untrustedUntil = 0
 

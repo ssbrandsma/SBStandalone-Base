@@ -223,7 +223,7 @@ parse_source(const char *s, const char **path, int *forced, unsigned *page)
 		return 1;
 	}
 	if (!strcmp(s, "auto")) {
-#ifdef SB_TARGET_FAB4
+#if defined(SB_TARGET_FAB4) || defined(SB_TARGET_RG35XXH)
         *path = "/dev/fb0";
 #else
         *path = "/dev/fb1";

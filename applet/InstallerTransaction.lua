@@ -148,22 +148,46 @@ function M.new(parent,names,options)
             local versionFile=assert(files.open(path.."/build-version","rb"));local version=versionFile:read(64);versionFile:close()
             assert(version and compat and compat.version==version:gsub("[\r\n].*",""),"Inconsistent network package version")
             assert(compat and compat.schema=="SB_NETWORK_MUSIC_1" and compat.resource_wire==3 and compat.upnp_ipc==1 and compat.ownership_wire==1 and compat.queue_limit==256 and compat.renderer_default==false,"Incompatible network runtime")
-            local platform=options.platform or require("applets.StandaloneBase.Platform").detect().name
-            assert((platform=="baby" or platform=="fab4") and compat.target==platform,"Wrong installation target")
-            for _,binary in ipairs({"sbbase","sbwebserver","sbproxy","sbvpn","sb-tinysc-control","sb-storage-helper","sb-storage-updater","svgpngrenderer","sbupnp","sbbase-network","sbwebserver-network"}) do
+            local machine;pcall(function() machine=System:getMachine() end)
+            local platform=options.platform or require("applets.StandaloneBase.Platform").detect(nil,machine).name
+            assert((platform=="baby" or platform=="fab4" or platform=="rg35xxh") and compat.target==platform,"Wrong installation target")
+            -- rg35xxh ships no TinySC control or SqueezeOS storage helpers.
+            local binaries={"sbbase","sbwebserver","sbproxy","sbvpn","sb-tinysc-control","sb-storage-helper","sb-storage-updater","svgpngrenderer","sbupnp","sbbase-network","sbwebserver-network"}
+            if platform=="rg35xxh" then binaries={"sbbase","sbwebserver","sbproxy","sbvpn","svgpngrenderer","sbupnp","sbbase-network","sbwebserver-network"} end
+            for _,binary in ipairs(binaries) do
                 assert(entries[binary],"Missing native runtime member: "..binary)
-                local image=assert(files.open(path.."/"..binary,"rb"));local header=image:read(52)
+                local image=assert(files.open(path.."/"..binary,"rb"))
                 local function little(raw,offset,width)local value=0;for i=width-1,0,-1 do local byte=raw:byte(offset+i+1);assert(byte,"Truncated ELF");value=value*256+byte end;return value end
-                assert(header and #header==52 and header:sub(1,6)=="\127ELF\1\1" and little(header,16,2)==2 and little(header,18,2)==40,"Wrong native architecture")
-                assert(math.floor(little(header,36,4)/1024)%2==0,"Hard-float binary refused")
-                local offset,bytes,count=little(header,28,4),little(header,42,2),little(header,44,2)
-                assert(offset>=52 and offset<=1048576 and bytes==32 and count>0 and count<=32,"Invalid ELF program table")
-                assert(image:seek("set",offset));local loaded=false
-                for _=1,count do local program=image:read(32);assert(program and #program==32,"Truncated ELF program table");local kind=little(program,0,4);assert(kind~=2 and kind~=3,"Dynamic native binary refused");if kind==1 then loaded=true end end
+                local function checkStatic(program,size)
+                    assert(program and #program==size,"Truncated ELF program table")
+                    local kind=little(program,0,4)
+                    assert(kind~=2 and kind~=3,"Dynamic native binary refused")
+                    return kind==1
+                end
+                local loaded=false
+                if platform=="rg35xxh" then
+                    -- ELF64 LE, EXEC, EM_AARCH64(183), 64-byte header, 56-byte entries.
+                    local header=image:read(64)
+                    assert(header and #header==64 and header:sub(1,6)=="\127ELF\2\1" and little(header,16,2)==2 and little(header,18,2)==183,"Wrong native architecture")
+                    local offset,bytes,count=little(header,32,8),little(header,54,2),little(header,56,2)
+                    assert(offset>=64 and offset<=1048576 and bytes==56 and count>0 and count<=32,"Invalid ELF program table")
+                    assert(image:seek("set",offset))
+                    for _=1,count do if checkStatic(image:read(56),56) then loaded=true end end
+                else
+                    local header=image:read(52)
+                    assert(header and #header==52 and header:sub(1,6)=="\127ELF\1\1" and little(header,16,2)==2 and little(header,18,2)==40,"Wrong native architecture")
+                    assert(math.floor(little(header,36,4)/1024)%2==0,"Hard-float binary refused")
+                    local offset,bytes,count=little(header,28,4),little(header,42,2),little(header,44,2)
+                    assert(offset>=52 and offset<=1048576 and bytes==32 and count>0 and count<=32,"Invalid ELF program table")
+                    assert(image:seek("set",offset))
+                    for _=1,count do if checkStatic(image:read(32),32) then loaded=true end end
+                end
                 assert(image:close());assert(loaded,"No ELF load segment")
                 assert(prepared[name] and sameFile(prepared[name][binary],attr(path.."/"..binary)),"Unqualified executable inode: "..binary)
             end
-            for _,script in ipairs({"storage-setup.sh","storage-boot.sh","patch-squeezeplay-artwork.sh"}) do
+            local scripts={"storage-setup.sh","storage-boot.sh","patch-squeezeplay-artwork.sh"}
+            if platform=="rg35xxh" then scripts={"patch-squeezeplay-artwork.sh"} end
+            for _,script in ipairs(scripts) do
                 assert(entries[script],"Missing runtime script")
                 assert(prepared[name] and sameFile(prepared[name][script],attr(path.."/"..script)),"Unqualified executable inode: "..script)
             end
