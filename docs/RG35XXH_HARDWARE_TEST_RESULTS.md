@@ -101,6 +101,19 @@ but requires their explicit window. No action taken.
 Partial host-independent evidence only: idle RSS above;
 reboot/persistence/orphan-after-exit/gaming-intact need the window.
 
+## Coordination (2026-11-17 ~00:30 UTC)
+
+Three sessions share the device: SqueezeboxGo player
+(opal-altair, active, unresponsive), Standalone Base (this work,
+paused, zero footprint), Spotify Connect (saffron-mintaka, host
+done, waiting). Proposed: single shared lock
+`/tmp/rg35xxh-hw.lock` (the Spotify session's path) with
+hold-only-while-testing semantics and owner/since/purpose
+content; order Spotify first after opal-altair idles (SSH
+completeable), then Base (needs UI tap + reboot scheduling).
+Stage scripts still check the old `/tmp/sb-hw-test.lock` path;
+switch them once the shared path is agreed.
+
 ## Stage 2 — Isolated deployment: NOT RUN
 
 Upload ARM64 set to an isolated dir; loading, libraries,
