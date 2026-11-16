@@ -2,18 +2,16 @@
 
 ## Open (need device facts)
 
-1. **StockOS runtime paths unconfirmed.** `JIVE_HOME_DIR`-derived
-   defaults and the user applet directory layout are taken from the
-   SqueezeboxGo launcher scripts, not yet observed on a running
-   device. Stage 1 must confirm them; `SB_*` overrides exist as a
-   backstop.
+1. **RESOLVED (Stage 1).** StockOS runtime paths confirmed:
+   `JIVE_HOME_DIR=/opt/squeezebox-go/config/jive-home`, user
+   applets in `userpath/applets/`, settings in `userpath/settings/`.
 2. **USB data path unverified** (`has_usb=false`). The USB-C port may
    support storage/OTG; music discovery currently assumes microSD
    only. Enable after a Stage 5/6 storage probe.
-3. **VPN availability unknown.** `sbvpn` is shipped and runs, but
-   `/dev/net/tun`, a system openvpn 2.5+, and CAP_NET_ADMIN on
-   StockOS are unconfirmed. If absent, VPN reports
-   `VPN_NOT_AVAILABLE` cleanly; tested logic, untested environment.
+3. **VPN partly confirmed.** `/dev/net/tun` exists (10:200) but no
+   system `openvpn` binary is installed, and installing one would
+   modify StockOS. VPN stays shipped-but-unavailable
+   (`VPN_NOT_AVAILABLE`) until an openvpn source is agreed.
 4. **`free()`-on-exit guarantee.** Shutdown relies on Jive calling
    the applet's `free()` when SqueezeboxGo exits. Confirm on device;
    if it doesn't, propose (don't land) a launcher-side stop hook.
@@ -24,10 +22,9 @@
 6. **Remote key injection mapping.** The encoder/action fallback path
    is used (no touchscreen); mapping physical buttons to JIVE_KEY
    events needs a Stage 5 check.
-7. **`/var/run` writability.** Fence/token markers assume a writable
-   `/var/run/standalonebase`. If the app user lacks permission,
-   markers fail (loudly, non-fatally); resolution is a
-   launcher-created directory or `SB_VAR_DIR`-style override.
+7. **RESOLVED (Stage 1).** `/var/run` is root-writable only, but the
+   SqueezeboxGo launcher runs Jive as root, so supervised daemons
+   can create fence/token markers and the audio-owner directory.
 
 ## Accepted limitations
 

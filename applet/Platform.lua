@@ -10,14 +10,21 @@ end
 -- cpuinfo carries no "Hardware" line (System:getMachine() == "rg35xxh").
 -- Baby/Fab4 stay cpuinfo-authoritative: any other machine value is ignored
 -- so existing detection is bit-identical.
-function M.detect(cpu, machine)
+function M.detect(cpu, machine, model)
     cpu=cpu or read("/proc/cpuinfo")
     local board=cpu:match("Hardware%s*:%s*([^\n\r]+)")
     local name="unknown"
     if machine=="rg35xxh" then name="rg35xxh"
     elseif board=="Baby" or board=="Logitech MX25 Baby Board" or board=="Logitech Baby Board" then name="baby"
     elseif board=="Logitech Fab4 Board" then name="fab4"
-    elseif cpu:find("Cortex-A53",1,true) and read("/proc/device-tree/model"):find("RG35XX",1,true) then name="rg35xxh" end
+    else
+        -- Observed on device: AArch64 cpuinfo has no Hardware/model-name
+        -- lines (CPU part 0xd03); the H616/H700 device tree reports model
+        -- "sun50iw9" with no board string, so Jive machine identity stays
+        -- authoritative and this is a backstop for plain-shell contexts.
+        model=model or read("/proc/device-tree/model")
+        if not board and model:find("sun50iw9",1,true) then name="rg35xxh" end
+    end
     local caps=M.capabilities(name)
     return {name=name, cpu_arch=cpu:match("CPU architecture%s*:%s*([^\n\r]+)"),
         arch=caps.arch, memory_total=tonumber(read("/proc/meminfo"):match("MemTotal:%s*(%d+)")),
@@ -77,10 +84,10 @@ function M.paths(name)
         if name=="rg35xxh" and suffix and home~="" then return home..suffix end
         return classic
     end
-    local root=pick("SB_APPLET_DIR","/applets/StandaloneBase","/usr/share/jive/applets/StandaloneBase")
+    local root=pick("SB_APPLET_DIR","/userpath/applets/StandaloneBase","/usr/share/jive/applets/StandaloneBase")
     local run=override("SB_RUN_DIR") or "/tmp/standalonebase"
     local config_dir=pick("SB_CONFIG_DIR","/standalonebase","/mnt/storage/standalonebase")
-    local settings_dir=pick("SB_SETTINGS_DIR","/settings","/etc/squeezeplay/userpath/settings")
+    local settings_dir=pick("SB_SETTINGS_DIR","/userpath/settings","/etc/squeezeplay/userpath/settings")
     return {root=root,run=run,config_dir=config_dir,config=config_dir.."/config.json",settings_dir=settings_dir}
 end
 -- /proc sockets avoids depending on firmware-specific netstat switches.

@@ -24,14 +24,36 @@ observed evidence. Nothing below is claimed from host tests alone.
   sbwebserver API: PASS.
 - Host CTest regression: see suite result (recorded at release).
 
-## Stage 1 — Read-only inspection: NOT RUN
+## Stage 1 — Read-only inspection: PASS (2026-11-16, SSH read-only)
 
-Architecture/runtime, services, filesystem layout, player identity
-(`getMachine`, HELO id/model), installer query config, runtime
-paths (`JIVE_HOME_DIR`, applet dir, writable config), cpuinfo +
-device-tree model text, ALSA/mixer state, `/dev/net/tun`,
-frontend unit. Requires: exclusive hardware lock (BLOCKED while
-the sibling SqueezeboxGo session holds the device).
+No Jive/SqueezeboxGo/input processes running; stock frontend
+`dmenu.bin` active; no shared hardware lock present. Observed:
+
+- Kernel `4.9.170`, `aarch64`; Ubuntu 22.04, glibc 2.35; 973 MiB
+  RAM (784 available); root `/dev/mmcblk0p5` 6.9G/65%.
+- cpuinfo: `CPU architecture: 8`, `CPU part: 0xd03` (Cortex-A53),
+  `crc32` in features; no `Hardware`/`model name` lines.
+- Device tree: model `sun50iw9`, compatible `allwinner,h616` +
+  `arm,sun50iw9p1` (no board string; Jive machine stays primary).
+- `shmget`/`semget` → `ENOSYS` (live ctypes probe); clock correct
+  (2026-11-16 UTC, no 2022 skew); wlan0 `192.168.1.117`.
+- ALSA cards 0 audiocodec / 1 ahubdam / 2 ahubhdmi, device free;
+  `/dev/fb0` virtual 1280x1024; inputs `axp2202-pek`,
+  `ANBERNIC-keys`, `dierct-keys-polled`.
+- SqueezeboxGo 0.2.3 at `/opt/squeezebox-go`; identity patch
+  present (`machine="rg35xxh"`, matching `setDeviceType`, installer
+  `target:rg35xxh` with `baby` fallback on empty results).
+- `JIVE_HOME_DIR=/opt/squeezebox-go/config/jive-home`; user applets
+  in `userpath/applets/` (empty), settings in `userpath/settings/`;
+  no StandaloneBase installed; launcher runs Jive as root with
+  exit-42 frontend return and `NO_FRONTEND_STOP` opt-out.
+- `/dev/net/tun` present, no system `openvpn`; `/run`+`/var/run`
+  root-only, `/dev/shm` (487M tmpfs) and `/tmp` writable.
+- `muse` has nopass sudo and audio/video/input groups.
+
+Led to two host fixes (committed): device-tree backstop now keys
+on `sun50iw9` with injectable model text; rg35xxh path defaults
+use the observed `userpath/` layout.
 
 ## Stage 2 — Isolated deployment: NOT RUN
 

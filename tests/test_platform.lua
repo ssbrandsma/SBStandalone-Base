@@ -26,6 +26,11 @@ assert(P.detect("Hardware : Baby\n", "baby").name=="baby")
 assert(P.detect("Hardware : Baby\n", "weird").name=="baby")
 assert(P.detect("garbage", "baby").name=="unknown")
 assert(P.detect("Processor : ARMv6\nHardware : Other\n", nil).name=="unknown")
+-- Observed device-tree backstop (plain-shell contexts only; Jive machine wins).
+assert(P.detect("CPU architecture: 8\nCPU part : 0xd03\n", nil, "sun50iw9").name=="rg35xxh")
+assert(P.detect("CPU architecture: 8\n", "squeezeplay", "sun50iw9").name=="rg35xxh")
+assert(P.detect("CPU architecture: 8\n", nil, "bcm2711").name=="unknown")
+assert(P.detect("Hardware : Other\n", nil, "sun50iw9").name=="unknown")
 local rg=P.detect("", "rg35xxh")
 assert(rg.arch=="aarch64" and rg.display_width==640 and rg.display_height==480)
 assert(rg.extended_storage==false and rg.has_sd==true and rg.has_sysv_ipc==false)
@@ -45,4 +50,16 @@ local bp=P.paths("baby")
 assert(bp.root=="/usr/share/jive/applets/StandaloneBase" and bp.run=="/tmp/standalonebase")
 assert(bp.config=="/mnt/storage/standalonebase/config.json")
 assert(bp.settings_dir=="/etc/squeezeplay/userpath/settings")
+-- rg35xxh paths resolve under JIVE_HOME_DIR when the launcher exports it.
+local home=os.getenv("JIVE_HOME_DIR")
+local rp=P.paths("rg35xxh")
+if home and home~="" then
+ assert(rp.root==home.."/userpath/applets/StandaloneBase")
+ assert(rp.config==home.."/standalonebase/config.json")
+ assert(rp.settings_dir==home.."/userpath/settings")
+ print("rg35xxh JIVE_HOME_DIR path resolution passed")
+else
+ assert(rp.root=="/usr/share/jive/applets/StandaloneBase")
+ print("rg35xxh fallback path resolution passed")
+end
 print("rg35xxh platform identity tests passed")
