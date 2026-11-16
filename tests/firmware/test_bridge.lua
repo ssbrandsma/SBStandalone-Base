@@ -1,5 +1,5 @@
 -- Exercise the real Lua 5.1 module sandbox: require is NOT a module global.
-package.preload["applets.StandaloneBase.Platform"] = function() return {detect=function() return {name="baby"} end} end
+package.preload["applets.StandaloneBase.Platform"] = function() return {detect=function() return {name="baby"} end,detectJive=function() return {name="baby"} end,paths=function() return {root="/usr/share/jive/applets/StandaloneBase",run="/tmp/standalonebase",config_dir="/mnt/storage/standalonebase"} end} end
 local framework = {constants = function() end}
 package.preload['loop.simple'] = function() return {class = function() end} end
 package.preload['jive.ui.Framework'] = function() return framework end

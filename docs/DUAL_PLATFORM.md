@@ -1,5 +1,8 @@
 # Baby and Fab4 build support
 
+> The RG35XX H (`rg35xxh`) is documented separately in
+> `docs/RG35XXH_PLATFORM.md`; this file keeps its Baby/Fab4 scope.
+
 ## Audit and scope
 
 The existing `scripts/build-arm.sh` compiles six static executables directly with the ARMv5 Buildroot musl SDK. CMake provides host regression tests. Native dependencies are libcurl, wolfSSL 5.8.2, Mongoose (vendored), zlib, libpng and libjpeg; NanoSVG is vendored. Existing TLS configuration and protocol implementations are retained. No new daemon or polling loop was added.

@@ -1,7 +1,7 @@
 local root=arg[1]
 local events={}
 local board="fab4"
-package.preload["applets.StandaloneBase.Platform"]=function() return {detect=function() return {name=board} end} end
+package.preload["applets.StandaloneBase.Platform"]=function() return {detect=function() return {name=board} end,detectJive=function() return {name=board} end,paths=function() return {root="/usr/share/jive/applets/StandaloneBase",run="/tmp/standalonebase",config_dir="/mnt/storage/standalonebase"} end} end
 package.preload["loop.simple"]=function() return {class=function() end} end
 local fw={getScreenSize=function() return 480,272 end,getTicks=function() return 100 end,
  pushEvent=function(self,e) events[#events+1]=e end,
