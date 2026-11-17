@@ -8,7 +8,7 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 host=${SB_DEVICE_HOST:-rg35xxh}
 remote=/tmp/sb-rg35xxh-stage3
-lock=/tmp/sb-hw-test.lock
+lock=/tmp/rg35xxh-hw.lock
 keep=""
 for arg in "$@"; do
   case "$arg" in --keep) keep=1 ;; *) echo "usage: $0 [--keep]" >&2; exit 2 ;; esac

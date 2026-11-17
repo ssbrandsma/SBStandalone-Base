@@ -88,11 +88,23 @@ unchanged. SD finding: `/tmp` is SD-backed, so the rg35xxh run
 dir moved to `/dev/shm` via `SB_RUN_DIR` (committed + tested);
 60s loaded sample showed no daemon-attributable SD writes.
 
-## Stage 4 — Real Applet Installer: BLOCKED
+## Stage 4 — Real Applet Installer: PARTIAL (4a PASS, 4b BLOCKED)
 
-Needs Jive running + install into the sibling's root-owned
-jive-home + fixture repo. Prepared (package, fixture, procedure)
-but requires their explicit window. No action taken.
+4a headless installer mechanics PASS (2026-11-17, lock-held,
+`/tmp`-only, no daemons, no Jive): loopback download of the
+release ZIP (4,473,107 bytes, 40-hex sha1 verified), flat
+extraction honoring zip modes, then the REAL
+InstallerTransaction verify plus Platform/NetworkProfile gates
+under the device's own jive lua 5.1.5 with lfs/sha1/zipfilter.
+Observed: `detectJive=rg35xxh` on true hardware with no System
+global (sun50iw9 backstop works); GOOD verify passes (all Lua
+compiled, 8 ELF64 binaries, compat contract, build-target match);
+tampered e_machine refused ("Wrong native architecture");
+wrong-platform refused ("Wrong installation target"). Cleaned.
+
+4b UI tap-through install into `userpath/applets/` BLOCKED: needs
+a person on the handheld menus plus an agreed window. Prepared
+(fixture, package, procedure).
 
 ## Stage 5 — SqueezeboxGo integration: BLOCKED (same reason)
 
@@ -104,15 +116,13 @@ reboot/persistence/orphan-after-exit/gaming-intact need the window.
 ## Coordination (2026-11-17 ~00:30 UTC)
 
 Three sessions share the device: SqueezeboxGo player
-(opal-altair, active, unresponsive), Standalone Base (this work,
-paused, zero footprint), Spotify Connect (saffron-mintaka, host
-done, waiting). Proposed: single shared lock
-`/tmp/rg35xxh-hw.lock` (the Spotify session's path) with
-hold-only-while-testing semantics and owner/since/purpose
-content; order Spotify first after opal-altair idles (SSH
-completeable), then Base (needs UI tap + reboot scheduling).
-Stage scripts still check the old `/tmp/sb-hw-test.lock` path;
-switch them once the shared path is agreed.
+(opal-altair, long test loops, unresponsive), Standalone Base
+(this work, zero footprint between windows), Spotify Connect
+(saffron-mintaka, waiting). Shared lock `/tmp/rg35xxh-hw.lock`
+adopted in all stage scripts (hold-only-while-testing,
+owner/since/purpose content, immediate release); used cleanly
+for the 4a window. Order when the player idles: Spotify first
+(SSH completeable), then Base UI tap + reboot session.
 
 ## Stage 2 — Isolated deployment: NOT RUN
 
