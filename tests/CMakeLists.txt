@@ -48,6 +48,7 @@ find_program(LUA_EXECUTABLE NAMES lua lua5.1)
 if(LUA_EXECUTABLE)
   add_test(NAME touch_bridge_lua COMMAND ${LUA_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/remote/test_touch_bridge.lua ${CMAKE_SOURCE_DIR})
   add_test(NAME platform_identity COMMAND ${LUA_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_platform.lua ${CMAKE_SOURCE_DIR})
+  add_test(NAME module_require_sandbox COMMAND ${LUA_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/applet/test_module_require.lua ${CMAKE_SOURCE_DIR})
   add_test(NAME platform_identity_jive_home COMMAND ${LUA_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_platform.lua ${CMAKE_SOURCE_DIR})
   set_tests_properties(platform_identity_jive_home PROPERTIES ENVIRONMENT "JIVE_HOME_DIR=/opt/squeezebox-go/config/jive-home;SB_RUN_DIR=/tmp/sb-test-run")
   add_test(NAME alarm_playback_lua COMMAND ${LUA_EXECUTABLE}

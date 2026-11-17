@@ -116,7 +116,25 @@ a person on the handheld menus plus an agreed window. A Jive-boot
 observation was additionally aborted when peer display testing
 resumed mid-window; no Jive was launched by this work.
 
-## Stage 5 — SqueezeboxGo integration: BLOCKED (same reason)
+## Stage 5 — SqueezeboxGo integration: PARTIAL (boot found real bug)
+
+First Jive boot with the applet installed (lock-held, launcher's
+own stop/boot/restore path): Jive stayed up 7+ min, but applet
+registration FAILED with `StandaloneBaseApplet.lua:263: attempt
+to call global 'require' (a nil value)`. Root cause: `module()`
+rebinds the chunk env and sandboxed Jive keeps `require` out of
+`_G`, so the 7 lazy post-module `require` calls in the applet are
+nil — a latent 0.7.5 defect on every platform (the UPnP-staged
+path never ran on real hardware before), not an rg35xxh
+regression. Fixed by capturing `local require = require` before
+`module()` (one line, behavior-identical elsewhere) + a
+maintained sandbox regression test (fails-first proven);
+repackaged and release-verified (sha256 `ce5edb6e…`). The failed
+registration did NOT crash Jive (good isolation). Supervision,
+audio handover and exit-42 still need a re-boot with the fixed
+package. Teardown via launcher trap verified: jive+mapper dead,
+frontend unit active again, no orphans possible (daemons never
+started), ALSA free, applet removed, lock released.
 
 ## Stage 6 — Regression and resilience: BLOCKED (same reason)
 
