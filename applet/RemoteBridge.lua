@@ -8,7 +8,10 @@ local RequestHttp = require("jive.net.RequestHttp")
 local Surface = require("jive.ui.Surface")
 local json = require("json")
 local io, os, tonumber, tostring, pcall, pairs = io, os, tonumber, tostring, pcall, pairs
+local error = error
 local jnt = jnt
+-- module() rebinds the chunk environment without a _G fallback, so every
+-- global used below must be captured here.
 module(..., Framework.constants)
 oo.class(_M)
 

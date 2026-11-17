@@ -29,8 +29,8 @@ local ipairs, pairs, math, pcall, string = ipairs, pairs, math, pcall, string
 local require, type, table = require, type, table
 local appletManager = appletManager
 local jnt = jnt
--- module() rebinds the chunk environment, and sandboxed Jive keeps
--- require out of _G, so lazy post-module requires must use this upvalue.
+-- module() rebinds the chunk environment without a _G fallback, so every
+-- global used below must be captured here (require/type/table included).
 local require = require
 module(..., Framework.constants)
 oo.class(_M, Applet)
