@@ -116,25 +116,42 @@ a person on the handheld menus plus an agreed window. A Jive-boot
 observation was additionally aborted when peer display testing
 resumed mid-window; no Jive was launched by this work.
 
-## Stage 5 — SqueezeboxGo integration: PARTIAL (boot found real bug)
+## Stage 5 — SqueezeboxGo integration: PARTIAL (two bugs found+fixed)
 
-First Jive boot with the applet installed (lock-held, launcher's
-own stop/boot/restore path): Jive stayed up 7+ min, but applet
-registration FAILED with `StandaloneBaseApplet.lua:263: attempt
-to call global 'require' (a nil value)`. Root cause: `module()`
-rebinds the chunk env and sandboxed Jive keeps `require` out of
-`_G`, so the 7 lazy post-module `require` calls in the applet are
-nil — a latent 0.7.5 defect on every platform (the UPnP-staged
-path never ran on real hardware before), not an rg35xxh
-regression. Fixed by capturing `local require = require` before
-`module()` (one line, behavior-identical elsewhere) + a
-maintained sandbox regression test (fails-first proven);
-repackaged and release-verified (sha256 `ce5edb6e…`). The failed
-registration did NOT crash Jive (good isolation). Supervision,
-audio handover and exit-42 still need a re-boot with the fixed
-package. Teardown via launcher trap verified: jive+mapper dead,
-frontend unit active again, no orphans possible (daemons never
-started), ALSA free, applet removed, lock released.
+Boot 1 (broken package): registration died at
+`StandaloneBaseApplet.lua:263: attempt to call global 'require'` —
+`module()` rebinds the chunk env without a `_G` fallback, so lazy
+post-module globals are nil. Latent 0.7.5 defect on every platform
+(UPnP-staged path never ran on real hardware), not an rg35xxh
+regression. Jive itself survived (good isolation).
+
+Boot 2 (require fix): init launched all 5 daemons (proxy,
+sbbase-network, sbwebserver-network, sbvpn with explicit
+config/runtime, sbupnp) with JIVE_HOME + /dev/shm paths resolved,
+NetworkProfile admitted rg35xxh, then died at line 316 `type` —
+same class. Full audit found exactly one more (`table` here,
+`error` ×2 in RemoteBridge); all localized, regression test
+generalized to a global denylist (fails-first proven both times);
+repackaged + release-verified (sha256 `2fbdde0e…`, 86 members).
+Observed live: HttpTrace applet traffic, pidfiles/logs/fence
+state under /dev/shm, Comet ACCEPTs, NP idle JSON; ALSA held
+solely by jive_alsa, zero snd fds in my daemons; no arbiter dir
+without playback.
+
+Kill-recovery PASS: SIGTERM to the launcher → Jive gets
+SIGTERM → `JIVE_EVENT_QUIT` → orderly shutdown incl. applet
+`free()`: all 5 daemons stopped, no orphans, ALSA free, frontend
+trap respected the inactive pre-state (left as found). Applet
+removed afterwards (dir verified as-found with only the other's
+StandaloneRadio, untouched).
+
+Still needs a re-boot with the fixed package: clean registration,
+supervise loop, audio handover under playback, exit-42.
+Procedural incidents this window (both disclosed to peers): my
+launcher trap's exe-scan mapper cleanup also killed a peer mapper
+process (their jive was never signaled by me); my /tmp files
+(lock, zip, boot log) vanished mid-window — unknown actor,
+possibly a peer /tmp wipe, which makes /tmp locks unreliable.
 
 ## Stage 6 — Regression and resilience: BLOCKED (same reason)
 
@@ -148,9 +165,13 @@ Three sessions share the device: SqueezeboxGo player
 (this work, zero footprint between windows), Spotify Connect
 (saffron-mintaka, waiting). Shared lock `/tmp/rg35xxh-hw.lock`
 adopted in all stage scripts (hold-only-while-testing,
-owner/since/purpose content, immediate release); used cleanly
-for the 4a window. Order when the player idles: Spotify first
-(SSH completeable), then Base UI tap + reboot session.
+owner/since/purpose content, immediate release); used for the 4a
+and Stage 5 windows. Reliability warning: my /tmp lock plus other
+/tmp files vanished mid-window (unknown actor, possibly a peer
+/tmp wipe) — file locks in /tmp are advisory only; treat active
+processes/SSH as authoritative and message before invasive steps.
+Order when the player idles: Spotify first (SSH completeable),
+then Base UI tap + reboot session.
 
 ## Stage 2 — Isolated deployment: NOT RUN
 
