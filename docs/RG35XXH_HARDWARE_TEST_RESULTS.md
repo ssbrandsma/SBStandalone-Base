@@ -102,9 +102,19 @@ compiled, 8 ELF64 binaries, compat contract, build-target match);
 tampered e_machine refused ("Wrong native architecture");
 wrong-platform refused ("Wrong installation target"). Cleaned.
 
+4b placement mechanics at the real path PASS (2026-11-17,
+lock-held): user applet dir verified empty, release ZIP uploaded
+(sha1 matches feed `7e78c5b7`), extracted flat with zip modes to
+`userpath/applets/StandaloneBase` (86 members, `build-target`
+rg35xxh, exec bits on all 8 natives), staged sbbase
+`--version`/`--self-test` OK from the installed path, all staged
+Lua compiles under device luac 5.1.5 with zero failures. Removed
+afterwards (dir verified empty); no Jive boot was attempted.
+
 4b UI tap-through install into `userpath/applets/` BLOCKED: needs
-a person on the handheld menus plus an agreed window. Prepared
-(fixture, package, procedure).
+a person on the handheld menus plus an agreed window. A Jive-boot
+observation was additionally aborted when peer display testing
+resumed mid-window; no Jive was launched by this work.
 
 ## Stage 5 — SqueezeboxGo integration: BLOCKED (same reason)
 
