@@ -1,11 +1,11 @@
 local root=assert(arg[1])
-local requests,timers,windows,nodes={},{},{},{localUSB={text="USB Music",node="myMusic"}}
+local requests,timers,windows,nodes={},{},{},{localUSB={text="USB Music",node="_myMusic"}}
 local replies={}
 local savedOpen=io.open
 io.open=function(path,...) if path=="/var/run/sb-upnp/token" then return {read=function()return string.rep("a",64)end,close=function()end} end return savedOpen(path,...) end
 package.preload["json"]=function()return {encode=function(value)return value end,decode=function(value)assert(replies[value],value);return replies[value]end}end
 package.preload["jive.ui.Timer"]=function()return function(_,callback)return {start=function(self)timers[#timers+1]=self;self.callback=callback end,stop=function(self)self.stopped=true end}end end
-package.preload["jive.ui.Framework"]=function()return {constants={EVENT_WINDOW_POP=1}}end
+package.preload["jive.ui.Framework"]=function()return {constants=function(m)m.EVENT_WINDOW_POP=1;return m end}end
 package.preload["jive.ui.Window"]=function()return function(_,title)local w={title=title};function w:addWidget(menu)self.menu=menu end;function w:addListener(_,cb)self.pop=cb end;return w end end
 package.preload["jive.ui.SimpleMenu"]=function()return function()local m={items={}};function m:setItems(items)self.items=items end;function m:addItem(item)self.items[#self.items+1]=item end;return m end end
 package.preload["jive.net.RequestHttp"]=function()return function(sink,method,path,options)return {sink=sink,method=method,path=path,options=options}end end
@@ -16,7 +16,7 @@ local M=dofile(root.."/applet/NetworkMusic.lua")
 local service=M.new(applet,{main=main,jnt={}})
 local function answer(index,key,value)replies[key]=value;requests[index].sink(key)end
 answer(1,"servers",{revision=1,servers={{udn="uuid:one",name="NAS",generation=1},{udn="uuid:two",name="NAS",generation=2}}})
-assert(nodes.localUSB and nodes["standaloneNetworkMusic:uuid:one"].node=="myMusic" and nodes["standaloneNetworkMusic:uuid:two"])
+assert(nodes.localUSB and nodes["standaloneNetworkMusic:uuid:one"].node=="_myMusic" and nodes["standaloneNetworkMusic:uuid:two"])
 assert(not nodes.upnp and not nodes.dlna)
 nodes["standaloneNetworkMusic:uuid:one"].callback()
 assert(#windows==1 and #requests==3)

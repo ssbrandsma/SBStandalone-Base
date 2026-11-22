@@ -3,8 +3,10 @@
 set -eu
 patch_one() {
   target=$1
+  applet_root=${2:-}
   marker='StandaloneBase artwork routing v2'
   test -f "$target" || { echo "artwork-patch: missing target: $target" >&2; return 2; }
+  case "$applet_root" in *"'"*) echo "artwork-patch: refusing quoted applet root" >&2; return 3;; esac
   if grep -Fq "$marker" "$target"; then
     if grep -q '/public/imageproxy' "$target" || ! grep -Fq '.route(' "$target"; then
       echo "artwork-patch: incomplete marked patch: $target" >&2; return 3
@@ -21,6 +23,9 @@ patch_one() {
   if test "$count" != 1 || test "$legacy" != 1; then
     echo "artwork-patch: unsupported imageproxy source: $target" >&2; return 3
   fi
+  if test "$kind" = viewer && test -n "$applet_root"; then
+    echo "artwork-patch: viewer sandbox has no guardable names; refusing explicit-root viewer patch" >&2; return 3
+  fi
   if test "$kind" = slim; then
     for anchor in 'local function _getArtworkThumbSink(self, cacheKey, size, url)' 'function processArtworkQueue(self)'; do
       test "$(grep -F -c "$anchor" "$target" || true)" = 1 || {
@@ -34,29 +39,41 @@ patch_one() {
     }
   fi
   tmp="$target.standalonebase.tmp"
-  awk -v kind="$kind" '
-    BEGIN { helper="require(\"applets.StandaloneBase.Artwork\")" }
+  # Explicit-root (bundle) slim targets probe the applet file first via
+  # os.execute, which stock SlimServer scope provides (pcall is absent
+  # there): after an uninstall the patched file degrades to direct
+  # fetches instead of throwing. Default targets keep the exact legacy
+  # emission. Viewer + explicit root is refused above.
+  awk -v kind="$kind" -v approot="$applet_root" '
+    BEGIN { q=sprintf("%c",39); guarded=(approot != ""); req="require(\"applets.StandaloneBase.Artwork\")"; probe="os.execute(\"test -r " q approot "/Artwork.lua" q "\")" }
     kind == "slim" && /^local function _getArtworkThumbSink\(/ {
       print "-- StandaloneBase artwork routing v2"
       print
-      print "  do return " helper ".sink(self, cacheKey, size, url, _loadArtworkImage) end"
+      if (guarded) print "  do if " probe " == 0 then local _m = require " q "applets.StandaloneBase.Artwork" q "; return _m.sink(self, cacheKey, size, url, _loadArtworkImage) end; return function() self.artworkFetchTask:addTask() end end"
+      else print "  do return " req ".sink(self, cacheKey, size, url, _loadArtworkImage) end"
       next
     }
     kind == "slim" && /^function cancelAllArtwork\(/ {
-      print; print "  " helper ".cancel(self)"; next
+      print
+      if (guarded) print "  do if " probe " == 0 then local _m = require " q "applets.StandaloneBase.Artwork" q "; _m.cancel(self) end end"
+      else print "  " req ".cancel(self)"
+      next
     }
     kind == "slim" && /^[ \t]*url = iconId[ \t\r]*$/ {
-      print "                url = " helper ".route(iconId, sizeW, sizeH)"; next
+      if (guarded) print "                url = (function() if " probe " == 0 then local _m = require " q "applets.StandaloneBase.Artwork" q "; return _m.route(iconId, sizeW, sizeH) end; return iconId end)()"
+      else print "                url = " req ".route(iconId, sizeW, sizeH)"
+      next
     }
     /jnt:getSNHostname\(\).*\/public\/imageproxy/ {
-      if (kind == "slim") print "                url = " helper ".route(iconId, sizeW, sizeH)"
-      else print "        urlString = " helper ".route(urlString, screenWidth, screenHeight)"
+      if (kind == "slim" && guarded) print "                url = (function() if " probe " == 0 then local _m = require " q "applets.StandaloneBase.Artwork" q "; return _m.route(iconId, sizeW, sizeH) end; return iconId end)()"
+      else if (kind == "slim") print "                url = " req ".route(iconId, sizeW, sizeH)"
+      else print "        urlString = " req ".route(urlString, screenWidth, screenHeight)"
       next
     }
     kind == "viewer" && (index($0, "if string.find(urlString, \"^http://%d\") and (") || index($0, "if string.find(urlString, \"^https?://%d\") and (")) {
       print "    -- StandaloneBase artwork routing v2"
       print "    if string.match(urlString, \"^https?://\") then"
-      print "        urlString = " helper ".route(urlString, screenWidth, screenHeight)"
+      print "        urlString = " req ".route(urlString, screenWidth, screenHeight)"
       sub(/if string.find/, "elseif string.find")
     }
     kind == "slim" && /log:error\("Server ", self.name, " cannot handle artwork for ", entry.url\)/ {
@@ -73,7 +90,7 @@ patch_one() {
   echo "artwork-patch: applied: $target"
 }
 if test "$#" -gt 0; then
-  patch_one "$1"
+  patch_one "$1" "${2:-}"
 else
   patch_one /usr/share/jive/jive/slim/SlimServer.lua
   patch_one /usr/share/jive/applets/ImageViewer/ImageSourceServer.lua

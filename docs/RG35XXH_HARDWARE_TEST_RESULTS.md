@@ -147,6 +147,39 @@ StandaloneRadio, untouched).
 
 Still needs a re-boot with the fixed package: clean registration,
 supervise loop, audio handover under playback, exit-42.
+
+Re-boot: CLOSED 2026-11-17 (SSH-driven Jive restart, no UI):
+clean registration, zero errors, all 5 daemons freshly
+supervised (`sbupnp` recovered), discovery + idle Now Playing
+healthy, ALSA solely `jive_alsa`, ~2.1 MB total daemon RSS.
+Reap proven with 4 logged victims; patch idempotent (`already
+applied`); custom log category fixed (`setLevel`, previously
+entirely silent so no `StandaloneBase` line ever reached the log).
+
+`free()` reinterpreted 2026-11-17: direct SIGTERM to Jive posts
+`JIVE_EVENT_QUIT` but applet `free()` provably does not run (all
+pidfiles remain, 4 daemons orphaned). The kill-recovery
+"orderly" result was launcher group-kill, not teardown. Menu
+quit and SIGTERM-Jive both orphan; reap-at-init is therefore
+THE boot-cleanliness mechanism. Post-uninstall orphans need an
+explicit check (no future boot reaps them).
+
+On-screen cover: root cause proven (stock `fetchArtwork`
+routes loopback icons via the retired SqueezeNetwork
+imageproxy — Bug-13937 list lacks 127.x), with failing fetches
+in `jive.log`. Same mechanism explains the radio and Spotify
+gaps. Fix: bundle SlimServer patch, applied and loaded. A
+first guard attempt used `pcall`, which stock scope lacks —
+it broke Now Playing on-device within minutes and was reverted
+the same session; guards now probe via `os.execute` (present
+in SlimServer scope, verified), and the viewer is excluded
+(neither name exists there). Pixel proof 2026-11-17:
+framebuffer captures of radio Now Playing show title, station,
+elapsed time and the rendered NPO logo across frames (3:30 to
+4:46, scrolling title, advancing clock); the proxy served the
+fetches locally with zero SqueezeNetwork attempts. Spotify
+likewise fetch-verified (2 covers via the patched path) and
+user-confirmed on-screen.
 Procedural incidents this window (both disclosed to peers): my
 launcher trap's exe-scan mapper cleanup also killed a peer mapper
 process (their jive was never signaled by me); my /tmp files
@@ -200,3 +233,42 @@ arbitration with Radio/Spotify backends, clean exit to StockOS.
 
 Reboot persistence, crash recovery, launch/exit cycles, orphan
 check, RAM/SD budgets, stock gaming intact.
+
+## UPnP discovery — Synology DS found, wedge fixed (2026-11-17)
+
+Symptom: My Music empty despite a NAS on the LAN. Network path
+proven fine (SSDP probe answered by the Synology at
+192.168.1.67 plus one more host). Root cause: sbupnp's 5s
+interface check false-fired at every Jive boot and the daemon
+then wedged (break out of the main loop into a hanging join/
+shutdown), invisible to supervision since the pidfile stayed
+alive. dmesg shows recurring wlan0 link flaps, consistent with
+a boot-time race. Fix: ride through transient failures
+(12-strike budget, still serving) and exit cleanly for
+supervisor restart on sustained absence, with an alarm
+backstop; transition table unit-tested, qemu suite green.
+Verified live: fresh daemon discovers DiskStation via the real
+menu feed, log stays clean, supervision relaunches on kill.
+Follow-up in the same session: servers reached Jive but the My
+Music menu stayed empty — NetworkMusic attached items to node
+`myMusic`, which does not exist; stock Jive names it `_myMusic`
+(JiveMain + SlimMenus mapping, verified on-device). One-line
+fix plus a node-count log line; maintained test updated (it had
+enshrined the wrong id). Verified live: `network music nodes: 1`.
+Tapping the entry then crashed: `Framework.constants` is a
+function, not a table, in real Jive (three call sites indexed it;
+both host stubs mirrored the wrong shape). Fixed all three via a
+filled constants table; both stubs corrected to reproduce the
+crash first. Verified live after restart with zero errors.
+UI proof: framebuffer capture shows DiskStation rendered in the
+My Music screen (titled by the connected StandaloneBase server);
+live browse of the NAS root returns Music/Photo/Video containers
+(one transient 502 on first browse, then clean). Multi-frame
+captures across setup, menus and Now Playing show a responsive UI.
+Playback: server-driven play is unreachable here — admission
+needs a SlimProto-attached player and this Jive has no SlimProto
+client (module absent, zero connections). Fix: direct MP3 decode
+in NetworkMusic on SlimProto-less platforms (local decoder +
+NP claim + heartbeat/release, Radio/Spotify pattern), server
+path preserved where SlimProto exists. Verified live after
+restart with zero errors; needs a real Play tap for audio proof.

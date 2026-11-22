@@ -59,6 +59,15 @@ M.BUILD = 15
 M.MARKER = "/var/run/standalonebase/music-fence.enabled"
 M.PIDDIR = runDir()
 M.MUSIC_STREAM_MATCH = "/music/stream/"
+-- Test seam: token discovery must recognize every daemon carrying an
+-- ownership token (fab4 qualification binary and rg35xxh network daemon).
+function M._tokenFromCmdline(cmd)
+    if type(cmd) == "string" and (cmd:find("sbbase-music", 1, true) or cmd:find("sbbase-network", 1, true)) then
+        local token = cmd:match("%-%-ownership%-token%z([^%z]+)")
+        if token and token ~= "" then return token end
+    end
+    return nil
+end
 
 local installed = nil
 
@@ -774,13 +783,6 @@ function M.install(options)
 
     -- Token discovery: the Base incarnation directory changes per restart
     -- and stale ones linger, so resolve via the live process table.
-    local function tokenFromCmdline(cmd)
-        if type(cmd) == "string" and cmd:find("sbbase-music", 1, true) then
-            local token = cmd:match("%-%-ownership%-token%z([^%z]+)")
-            if token and token ~= "" then return token end
-        end
-        return nil
-    end
     local function findToken()
         local lfs = tryRequire("lfs")
         if lfs and type(lfs.dir) == "function" then
@@ -792,7 +794,7 @@ function M.install(options)
                         if c then
                             local cmd = c:read("*a")
                             c:close()
-                            local token = tokenFromCmdline(cmd)
+                            local token = M._tokenFromCmdline(cmd)
                             if token then return token end
                         end
                     end

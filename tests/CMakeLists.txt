@@ -84,6 +84,10 @@ if(LUA_EXECUTABLE)
     ${CMAKE_SOURCE_DIR})
   add_test(NAME network_music_lua COMMAND ${LUA_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/music/test_network_music.lua ${CMAKE_SOURCE_DIR})
+  add_test(NAME fence_token_lua COMMAND ${LUA_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/music/test_fence_token.lua ${CMAKE_SOURCE_DIR})
+  add_test(NAME network_direct_lua COMMAND ${LUA_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/music/test_network_direct.lua ${CMAKE_SOURCE_DIR})
 endif()
 
 find_program(NODE_EXECUTABLE NAMES node nodejs)

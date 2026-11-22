@@ -73,3 +73,45 @@ expectRun("fab4","/tmp/standalonebase")
 expectRun("rg35xxh","/dev/shm/standalonebase")
 expectRun("unknown","/tmp/standalonebase")
 print("rg35xxh platform identity tests passed")
+
+-- Init-time orphan reaping: Jive can exit via os.exit() without applet
+-- teardown, leaving daemons behind; the next boot must find exactly this
+-- package's daemons (no prefix over-match, no foreign roots).
+assert(P.detect("", "rg35xxh").reap_orphans_at_init==true)
+assert(P.detect("Hardware : Baby\n").reap_orphans_at_init==false)
+assert(P.detect("Hardware : Logitech Fab4 Board\n").reap_orphans_at_init==false)
+assert(P.detect("garbage", nil).reap_orphans_at_init==false)
+assert(P.capabilities("rg35xxh").reap_orphans_at_init==true)
+assert(P.capabilities("baby").reap_orphans_at_init==false)
+assert(P.capabilities("fab4").reap_orphans_at_init==false)
+local reapExes={"sbproxy","sbbase","sbbase-network","sbwebserver","sbwebserver-network","sbvpn","sbupnp"}
+local reapRoot="/opt/squeezebox-go/config/jive-home/userpath/applets/StandaloneBase"
+local reapProcs={
+ {pid=26217,cmdline=reapRoot.."/sbproxy --listen 127.0.0.1:8765"},
+ {pid=26227,cmdline=reapRoot.."/sbbase-network\0--music-network"},
+ {pid=26227,cmdline=reapRoot.."/sbbase-network --music-network"},
+ {pid=99,cmdline="/usr/share/jive/applets/StandaloneBase/sbproxy --listen 127.0.0.1:8765"},
+ {pid=100,cmdline="/bin/sh "..reapRoot.."/storage-setup.sh"},
+ {pid=101,cmdline=reapRoot.."/sb-storage-helper --probe"},
+ {pid=102,cmdline=reapRoot.."/sbproxy-evil"},
+ {pid=103,cmdline=""},
+ {pid=104},
+ {pid="notapid",cmdline=reapRoot.."/sbvpn --config x"},
+}
+local victims=P.ownDaemonPids(reapRoot,reapExes,reapProcs)
+assert(#victims==2 and victims[1]==26217 and victims[2]==26227)
+assert(#P.ownDaemonPids(reapRoot,reapExes,{})==0)
+assert(#P.ownDaemonPids(reapRoot,{},reapProcs)==0)
+print("orphan reap candidate tests passed")
+
+-- SqueezeboxGo bundle artwork-patch targets (explicit-path patching).
+-- SlimServer only: the viewer sandbox has no guardable names.
+local aptDefault=P.artworkPatchTargets(nil)
+assert(#aptDefault==1)
+assert(aptDefault[1]=="/opt/squeezebox-go/jive/share/jive/jive/slim/SlimServer.lua")
+local aptCustom=P.artworkPatchTargets("/mnt/pogo")
+assert(#aptCustom==2 and aptCustom[1]=="/mnt/pogo/jive/share/jive/jive/slim/SlimServer.lua")
+assert(aptCustom[2]==aptDefault[1])
+assert(#P.artworkPatchTargets("/opt/squeezebox-go")==1)
+assert(#P.artworkPatchTargets("")==1)
+print("artwork patch target tests passed")

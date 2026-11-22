@@ -77,7 +77,18 @@ local function patchArtworkRouting()
     -- the next SqueezePlay process. Package deployment runs the same helper
     -- before restarting SqueezePlay, so the change takes effect immediately.
     os.execute("chmod 755 "..ARTWORK_PATCH.." >/dev/null 2>&1")
-    return os.execute(ARTWORK_PATCH.." >>"..RUN.."/artwork-patch.log 2>&1") == 0
+    local log=" >>"..RUN.."/artwork-patch.log 2>&1"
+    local ok=os.execute(ARTWORK_PATCH..log)==0
+    -- SqueezeboxGo carries the same stock artwork path at bundle locations;
+    -- existence-gated so SqueezeOS behavior is unchanged.
+    for _,target in ipairs(Platform.artworkPatchTargets(os.getenv("SQUEEZEBOX_GO_ROOT"))) do
+        local probe=io.open(target,"r")
+        if probe then
+            probe:close()
+            os.execute(ARTWORK_PATCH.." "..string.format("%q",target).." "..string.format("%q",ROOT)..log)
+        end
+    end
+    return ok
 end
 
 -- mysqueezebox.com has been retired, but older SqueezePlay builds can retain
@@ -199,17 +210,94 @@ local function stop(s)
     if pid and alive(s) then os.execute("kill "..tostring(pid).." >/dev/null 2>&1") end
     os.remove(pidPath(s))
 end
+-- Every daemon this package can leave behind, including variants absent
+-- from SERVICES at init time (the network swap and UPnP append later).
+local REAP_EXES={"sbproxy","sbbase","sbbase-network","sbwebserver","sbwebserver-network","sbvpn","sbupnp"}
+-- Platforms where Jive is an app that can exit via os.exit() without applet
+-- teardown (no free(), no JIVE_EVENT_QUIT): daemons from the previous
+-- session survive as orphans and would trip the port preflight. Reap only
+-- processes whose argv[0] is exactly one of our daemon paths, then drop
+-- stale pidfiles/state so this boot starts like a clean reboot.
+-- Single-Jive invariant (launcher-enforced): anything matching is ours from
+-- a dead session. Survivors fail closed at the preflight as before.
+local function reapVictims()
+    local procs={}
+    for _,exe in ipairs(REAP_EXES) do
+        local f=io.open(RUN.."/"..exe..".pid","r")
+        if f then
+            local pid=tonumber(f:read("*l")); f:close()
+            if pid then
+                local c=io.open("/proc/"..tostring(pid).."/cmdline","rb")
+                if c then local cmd=c:read("*a"); c:close(); procs[#procs+1]={pid=pid,cmdline=cmd} end
+            end
+        end
+    end
+    -- Full sweep: the shell only enumerates "pid cmdline" lines; all
+    -- matching stays in Lua so no shell pattern touches our paths.
+    local scan=RUN.."/reap.scan"
+    os.execute("for f in /proc/[0-9]*/cmdline; do p=${f#/proc/}; p=${p%%/*}; "..
+        "c=$(tr '\\0' ' ' <\"$f\" 2>/dev/null); [ -n \"$c\" ] && echo \"$p $c\"; done >"..
+        string.format("%q",scan).." 2>/dev/null")
+    local s=io.open(scan,"r")
+    if s then
+        for line in s:lines() do
+            local pid,rest=line:match("^(%d+)%s+(.*)$")
+            if pid then procs[#procs+1]={pid=tonumber(pid),cmdline=rest} end
+        end
+        s:close()
+    end
+    os.remove(scan)
+    return Platform.ownDaemonPids(ROOT,REAP_EXES,procs)
+end
+local function reapGone(pid)
+    local c=io.open("/proc/"..tostring(pid).."/cmdline","rb")
+    if not c then return true end
+    local cmd=c:read("*a"); c:close()
+    return #Platform.ownDaemonPids(ROOT,REAP_EXES,{{pid=pid,cmdline=cmd}})==0
+end
+local function reapOrphans()
+    local victims=reapVictims()
+    if #victims==0 then migrationLog:info("StandaloneBase: orphan reap clean; no stale daemons"); return end
+    for _,pid in ipairs(victims) do os.execute("kill "..tostring(pid).." >/dev/null 2>&1") end
+    for _=1,20 do
+        local pending=false
+        for _,pid in ipairs(victims) do if not reapGone(pid) then pending=true; break end end
+        if not pending then break end
+        os.execute("sleep 0.1 >/dev/null 2>&1")
+    end
+    for _,pid in ipairs(victims) do
+        if not reapGone(pid) then
+            migrationLog:warn("StandaloneBase: orphan "..tostring(pid).." ignored SIGTERM; SIGKILL")
+            os.execute("kill -9 "..tostring(pid).." >/dev/null 2>&1")
+        end
+    end
+    -- Drop stale pidfiles/state (logs stay for forensics). Dirs stay; only contents go.
+    local rm="rm -f"
+    for _,exe in ipairs(REAP_EXES) do rm=rm.." "..string.format("%q",RUN.."/"..exe..".pid") end
+    rm=rm.." "..string.format("%q",RUN.."/fence.status").." "..string.format("%q",RUN.."/firmware.state")
+    os.execute(rm.." >/dev/null 2>&1")
+    os.execute("find "..string.format("%q",RUN.."/vpn").." "..string.format("%q",RUN.."/image-cache")..
+        " -mindepth 1 -delete >/dev/null 2>&1")
+    for _,pid in ipairs(victims) do
+        migrationLog:warn("StandaloneBase: reaped orphan pid "..tostring(pid)..
+            (reapGone(pid) and "" or " (STILL ALIVE; preflight will arbitrate)"))
+    end
+end
 local function refreshConfig()
     local f=io.open(CONFIG,"r")
     if f then f:close() else os.execute("cp "..ROOT.."/config.json "..CONFIG) end
 end
 function init(self)
     if started then return end
+    -- Custom categories default above info/warn; without this not a single
+    -- migrationLog line reaches jive.log (HttpTrace sets its own likewise).
+    if migrationLog.setLevel then migrationLog:setLevel("info") end
     SERVICES=defaultServices()
     if platform.name == "unknown" or not Platform.packageMatches(platform.name) then
         migrationLog:error("StandaloneBase: unsupported board; services not started")
         return
     end
+    if platform.reap_orphans_at_init then reapOrphans() end
     local arbitration=false
     if platform.name == "fab4" then
         local policy=io.open(paths.config_dir.."/tinysc-arbitration.enabled","r")

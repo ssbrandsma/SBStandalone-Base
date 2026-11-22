@@ -11,7 +11,7 @@ end
 os.execute=function()error("VPN frontend must not execute commands")end
 _G.jnt={}
 package.preload['json']=function()return {encode=function(value)body=value;return "payload"end,decode=function(value)return value end}end
-package.preload['jive.ui.Framework']=function()return {constants={EVENT_WINDOW_POP=9,EVENT_UNUSED=0}}end
+package.preload['jive.ui.Framework']=function()local api={};function api.constants(m)m.EVENT_WINDOW_POP=9;m.EVENT_UNUSED=0;return m end;return api end
 package.preload['jive.ui.Window']=function()return function(style,title)local w={title=title,listeners={}};function w:addWidget(m)self.menu=m end;function w:addListener(event,fn)self.listeners[event]=fn end;function w:show()end;function w:hide()if self.listeners[9]then self.listeners[9]()end end;windows[#windows+1]=w;return w end end
 package.preload['jive.ui.SimpleMenu']=function()return function()local m={items={}};function m:addItem(item)self.items[#self.items+1]=item end;function m:setHeaderWidget(h)self.header=h end;function m:setText(item,text)item.text=text end;return m end end
 package.preload['jive.ui.Textarea']=function()return function(style,value)return {value=value,setValue=function(self,text)self.value=text end}end end

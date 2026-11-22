@@ -39,3 +39,11 @@ int sbupnp_choose_interface(const char *requested, char *name, size_t capacity)
     freeifaddrs(addresses);
     return found;
 }
+
+int sbupnp_iface_account(unsigned *failures, int present)
+{
+    if (!failures) return 0;
+    if (present) { *failures = 0; return 0; }
+    if (*failures < SBUPNP_IFACE_MAX_FAILURES) (*failures)++;
+    return *failures >= SBUPNP_IFACE_MAX_FAILURES;
+}

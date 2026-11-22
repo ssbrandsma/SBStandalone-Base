@@ -72,7 +72,7 @@ static int daemon_run(const char *path,UpnpClient_Handle client,const char *boun
  if(!provision_token(path)){close(listener);unlink(path);return 1;}
  for(unsigned i=0;i<2;i++)operations[i].fd=-1;
  pthread_t discovery;if(pthread_create(&discovery,NULL,discovery_worker,NULL)){close(listener);unlink(path);return 1;}
- uint64_t search=millis()+300000,interface_check=millis()+5000;
+ uint64_t search=millis()+300000,interface_check=millis()+5000;unsigned interface_failures=0;
  while(!stop){struct pollfd p[3]={{listener,POLLIN,0},{-1,0,0},{-1,0,0}};
   for(unsigned i=0;i<2;i++){
    operation *o=&operations[i];pthread_mutex_lock(&state.mutex);int done=o->done;pthread_mutex_unlock(&state.mutex);
@@ -92,7 +92,8 @@ static int daemon_run(const char *path,UpnpClient_Handle client,const char *boun
   if(millis()>=interface_check){
    struct ifaddrs *interfaces=NULL;int present=0;const char *address=UpnpGetServerIpAddress();
    if(!getifaddrs(&interfaces)){for(struct ifaddrs *p=interfaces;p;p=p->ifa_next)if(p->ifa_addr&&p->ifa_addr->sa_family==AF_INET){char ip[16];if(inet_ntop(AF_INET,&((struct sockaddr_in *)p->ifa_addr)->sin_addr,ip,sizeof ip)&&address&&!strcmp(ip,address)&&!strcmp(p->ifa_name,bound_interface)&&sbupnp_interface_allowed(p->ifa_name,p->ifa_flags,ip))present=1;}freeifaddrs(interfaces);}
-   if(!present){fputs("sbupnp: interface address retired; supervisor rediscovery required\n",stderr);break;}
+   if(sbupnp_iface_account(&interface_failures,present)){fputs("sbupnp: interface gone; exiting for supervisor restart\n",stderr);alarm(5);unlink(path);return 1;}
+   else if(!present)fputs("sbupnp: interface check failed; retrying\n",stderr);
    interface_check=millis()+5000;
   }
  }

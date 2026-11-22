@@ -29,6 +29,7 @@ names. rg35xxh highlights vs baby/fab4:
 | has_sysv_ipc | yes | yes | **no** |
 | has_tinysc | no | yes | no |
 | port_preflight | never | tinysc | **always** |
+| reap_orphans_at_init | no | no | **yes** |
 | extended_storage | yes | no | no |
 | removable_storage | no | yes | yes |
 | firmware_pinned | yes | yes | no (decoder/ownership probes only) |
@@ -91,3 +92,6 @@ contract owned by the SqueezeboxGo launcher) leaves no Standalone
 Base processes behind. Supervision restarts crashed daemons with
 backoff while Jive runs; a repeatedly failing network runtime falls
 back to the ordinary bootstrap/web services automatically.
+On rg35xxh the menu exit path (`os.exit(42)`) skips applet teardown,
+so `init()` reaps verified-own orphan daemons before the port
+preflight and every boot starts like a clean reboot.

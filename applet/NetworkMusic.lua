@@ -8,6 +8,42 @@ local Framework=require("jive.ui.Framework")
 local RequestHttp=require("jive.net.RequestHttp")
 local SocketHttp=require("jive.net.SocketHttp")
 local json=require("json")
+local okPlayer,Player=pcall(require,"jive.slim.Player")
+local okDecode,Decode=pcall(require,"squeezeplay.decode")
+local okStream,Stream=pcall(require,"squeezeplay.stream")
+local okLog,Log=pcall(require,"jive.utils.log")
+local diagLog=okLog and Log.logger("StandaloneBase") or nil
+local function diag(...)
+    if diagLog then diagLog:info("StandaloneBase: directplay ",...) end
+end
+-- Platforms without a SlimProto client (SqueezeboxGo) cannot use
+-- server-driven playback: nothing ever attaches, so admission never
+-- completes. Those play MP3 items through the local decoder exactly
+-- like bridge streams, with an NP claim for display.
+local function directMode()
+    if not (okPlayer and okDecode and okStream) then return false end
+    return not pcall(require,"jive.slim.SlimProto")
+end
+local function directParse(item)
+    if type(item)~="table" or item.playable~=true then return nil end
+    local scheme,host,port,path=tostring(item.uri or ""):match("^(https?)://([^/:?#]+):?(%d*)(/[^?#]*)")
+    if scheme~="http" or not host or host=="" or not path or path=="" then return nil end
+    local proto=tostring(item.protocol or "")
+    if not proto:find("audio/mpeg",1,true) and not path:lower():match("%.mp3$") then return nil end
+    return host,tonumber(port) or 80,path
+end
+local function deactivateRadio()
+    if type(appletManager)~="table" or type(appletManager.getAppletInstance)~="function" then return end
+    local ok,radio=pcall(function() return appletManager:getAppletInstance("StandaloneRadio") end)
+    local sp=ok and radio and radio.streamPlayer
+    if sp and (sp.ownsPlayback or sp.desiredStation or sp.pendingStation or sp.reconnectTimer) then
+        pcall(function() sp:stop() end)
+        sp.desiredStation=nil
+    end
+end
+local FrameworkConstants={};Framework.constants(FrameworkConstants)
+local haveLog,Log=pcall(require,"jive.utils.log")
+local log=haveLog and Log.logger("StandaloneBase") or nil
 function M.new(applet,options)
     local o=options or {}
     local self={active=true,nodes={},pending={},revision=nil}
@@ -44,6 +80,143 @@ function M.new(applet,options)
         self.pending[socket]=cancel
         local ok=pcall(function() socket:fetch(request) end);if not ok then finish(nil,"network_error") end
         return cancel
+    end
+    local function npPost(path,payload,done)
+        local finished,sent=false,false
+        local body=json.encode(payload)
+        local socket=SocketHttp(o.jnt or jnt,"127.0.0.1",9000,"StandaloneDirectPlay")
+        local request
+        local chunks={}
+        local function statusOf()
+            if type(request.t_getResponseStatus)=="function" then
+                local okSt,st=pcall(function() return request:t_getResponseStatus() end)
+                if okSt then return st end
+            end
+            return nil
+        end
+        request=RequestHttp(function(data,err)
+            diag(path," sink data=",type(data)=="string" and tostring(#data) or type(data)," err=",tostring(err))
+            if finished then return end
+            if err then finished=true;done(nil,err,statusOf());return end
+            if data then
+                chunks[#chunks+1]=data
+                if #table.concat(chunks)>131072 then finished=true;done(nil,"response_too_large",statusOf());return end
+                local ok,value=pcall(json.decode,table.concat(chunks))
+                if ok and type(value)=="table" then finished=true;done(value,nil,statusOf());return end
+            else
+                finished=true;done(nil,"empty",statusOf())
+            end
+        end,"POST",path,{headers={Connection="close",["Content-Type"]="application/json",["Content-Length"]=tostring(#body)},
+            t_bodySource=function() if not sent then sent=true;return body end end})
+        local ok=pcall(function() socket:fetch(request) end)
+        if not ok then done(nil,"fetch_failed") end
+    end
+    local function directParse(item)
+        if type(item)~="table" or item.playable~=true then return nil end
+        local scheme,host,port,path=tostring(item.uri or ""):match("^(https?)://([^/:?#]+):?(%d*)(/[^?#]*)")
+        if scheme~="http" or not host or host=="" or not path or path=="" then return nil end
+        local proto=tostring(item.protocol or "")
+        if not proto:find("audio/mpeg",1,true) and not path:lower():match("%.mp3$") then return nil end
+        return host,tonumber(port) or 80,path
+    end
+    local function deactivateRadio()
+        if type(appletManager)~="table" or type(appletManager.getAppletInstance)~="function" then return end
+        local ok,radio=pcall(function() return appletManager:getAppletInstance("StandaloneRadio") end)
+        local sp=ok and radio and radio.streamPlayer
+        if sp and (sp.ownsPlayback or sp.desiredStation or sp.pendingStation or sp.reconnectTimer) then
+            pcall(function() sp:stop() end)
+            sp.desiredStation=nil
+        end
+    end
+    function self:stopDirect()
+        local d=self.direct
+        self.direct=nil
+        if not d then return end
+        if d.heartbeat then d.heartbeat:stop() end
+        if d.id then npPost("/api/nowplaying/release",{session_id=d.id},function() end) end
+        if d.playback and d.playback.stopInternal then pcall(function() d.playback:stopInternal() end) end
+    end
+    function self:_directTick()
+        local d=self.direct
+        if not d then return end
+        local alive=false
+        if d.playback then
+            local ok,current=pcall(function()
+                local pl=Player:getLocalPlayer() or Player:getCurrentPlayer()
+                return pl and pl.playback
+            end)
+            alive=ok and current==d.playback and d.playback.stream~=nil
+        end
+        if alive then d.idleTicks=0;return end
+        d.idleTicks=(d.idleTicks or 0)+1
+        if d.idleTicks>=2 then self:stopDirect() end
+    end
+    local function directHeartbeat(self,session)
+        if self.direct~=session or not session.id then return end
+        npPost("/api/nowplaying/heartbeat",{session_id=session.id},function(value,err,status)
+            if self.direct~=session then return end
+            if status==409 then self:stopDirect();return end
+            if err or not value or value.success~=true then
+                session.hbFails=(session.hbFails or 0)+1
+                if session.hbFails>=2 then self:stopDirect() end
+                return
+            end
+            session.hbFails=0
+            if session.needsUpdate then
+                session.needsUpdate=false
+                npPost("/api/nowplaying/update",session.snapshot,function(v,e)
+                    if self.direct~=session then return end
+                    if e or not v or v.success~=true then session.needsUpdate=true end
+                end)
+            end
+        end)
+    end
+    function self:playDirect(server,item,menu)
+        if not directMode() then return false end
+        local host,port,path=directParse(item)
+        if not host then menu:addItem({text=label("UNSUPPORTED"),style="item_info"});return true end
+        self:stopDirect()
+        deactivateRadio()
+        local player=Player:getLocalPlayer() or Player:getCurrentPlayer()
+        if not player or not player.playback then menu:addItem({text=label("UNAVAILABLE"),style="item_info"});return true end
+        local playback=player.playback
+        playback:stopInternal()
+        if player.incrementSequenceNumber then player:incrementSequenceNumber() end
+        playback.flags=0
+        playback.mode='m'
+        playback.header="GET "..path.." HTTP/1.0\nHost: "..host..(port~=80 and (":"..port) or "").."\nAccept: audio/mpeg,audio/*,*/*\nConnection: close\n\n"
+        playback.autostart='1'
+        playback.threshold=0
+        playback.decodeThreshold=2048
+        playback.sentResume=false
+        playback.sentResumeDecoder=false
+        playback.sentDecoderUnderrunEvent=false
+        playback.sentDecoderFullEvent=false
+        playback.sentOutputUnderrunEvent=false
+        playback.sentAudioUnderrunEvent=false
+        playback.isLooping=false
+        playback.ignoreStream=false
+        Stream:icyMetaInterval(0)
+        Decode:start(string.byte('m'),0,0,0,0,0,0,0,0,0)
+        playback:_streamConnect(host,port)
+        local function text(v) return tostring(v or ""):gsub("^%s*(.-)%s*$","%1") end
+        local session={playback=playback,idleTicks=0}
+        self.direct=session
+        npPost("/api/nowplaying/claim",{source="upnp",name="Network Music",capabilities={play=false,pause=false,stop=false,next=false,previous=false,seek=false,volume=false}},function(value,err)
+            diag("claim done err=",tostring(err)," success=",tostring(value and value.success)," session=",tostring(value and value.session_id))
+            if self.direct~=session or err or not value or value.success~=true or not value.session_id then return end
+            session.id=value.session_id
+            session.snapshot={session_id=session.id,state="playing",live=false,position_ms=0,track={id="upnp:"..tostring(item.id or ""),title=text(item.title),artist=text(item.artist),album=text(item.album),duration_ms=tonumber(item.duration_ms) or 0,artwork_url=tostring(item.artwork or "")}}
+            session.needsUpdate=true
+            session.heartbeat=Timer(45000,function() directHeartbeat(self,session) end)
+            session.heartbeat:start()
+            npPost("/api/nowplaying/update",session.snapshot,function(v,e)
+                if self.direct~=session then return end
+                if not e and v and v.success==true then session.needsUpdate=false end
+            end)
+        end)
+        pcall(function() appletManager:callService("goNowPlaying") end)
+        return true
     end
     function self:browse(server,object,title,search)
         local window=Window("text_list",title)
@@ -89,13 +262,15 @@ function M.new(applet,options)
             end)
         end
         menu:setItems({{text=label("LOADING"),style="item_info"}})
-        window:addListener(Framework.constants.EVENT_WINDOW_POP,function() active=false;if cancel then cancel() end;for _,retire in ipairs(windowRequests) do retire() end end)
+        window:addListener(FrameworkConstants.EVENT_WINDOW_POP,function() active=false;if cancel then cancel() end;for _,retire in ipairs(windowRequests) do retire() end end)
         applet:tieAndShowWindow(window);load()
         if not search then
             windowRequests[#windowRequests+1]=self:request({op="metadata",server=server.udn,generation=server.generation,object=object,limit=1},function(meta,err)
                 if not active or err or not meta or not meta.items or not meta.items[1] then return end
+                if not directMode() then
                 actions[#actions+1]={text=label("PLAY_ALL"),callback=function() windowRequests[#windowRequests+1]=self:queue(server,object,"playcontainer",menu) end}
                 actions[#actions+1]={text=label("ADD_ALL"),callback=function() windowRequests[#windowRequests+1]=self:queue(server,object,"addcontainer",menu) end}
+                end
                 display()
                 windowRequests[#windowRequests+1]=self:request({op="capabilities",server=server.udn,generation=server.generation},function(caps,error)
                     if not active or error or not caps then return end
@@ -119,11 +294,17 @@ function M.new(applet,options)
     function self:track(server,item)
         local window=Window("text_list",item.title);local menu=SimpleMenu("menu")
         local cancel
+        local direct=directMode()
         menu:addItem({text=item.artist or "",style="item_info"});menu:addItem({text=item.album or "",style="item_info"})
-        menu:addItem({text=label("PLAY"),callback=function() if cancel then cancel() end;cancel=self:queue(server,item.id,"play",menu) end})
+        menu:addItem({text=label("PLAY"),callback=function()
+            if self:playDirect(server,item,menu) then return end
+            if cancel then cancel() end;cancel=self:queue(server,item.id,"play",menu)
+        end})
+        if not direct then
         menu:addItem({text=label("ADD"),callback=function() if cancel then cancel() end;cancel=self:queue(server,item.id,"add",menu) end})
         menu:addItem({text=label("PLAY_NEXT"),callback=function() if cancel then cancel() end;cancel=self:queue(server,item.id,"next",menu) end})
-        window:addListener(Framework.constants.EVENT_WINDOW_POP,function() if cancel then cancel() end end)
+        end
+        window:addListener(FrameworkConstants.EVENT_WINDOW_POP,function() if cancel then cancel() end end)
         window:addWidget(menu);applet:tieAndShowWindow(window)
     end
     function self:queue(server,object,operation,menu)
@@ -176,6 +357,7 @@ function M.new(applet,options)
         rows();window:addWidget(menu);applet:tieAndShowWindow(window)
     end
     function self:refresh()
+        self:_directTick()
         if self.refreshing then return end;self.refreshing=true
         if type(applet.getSettings)=="function" and applet:getSettings().networkRendererEnabled then
             self:request({op="health"},function(value,err) if not err and value and value.renderer==false then self:configureRenderer(true) end end)
@@ -184,12 +366,13 @@ function M.new(applet,options)
             self.refreshing=false
             if err or not value or type(value.servers)~="table" then return end
             if value.revision==self.revision then return end;self.revision=value.revision
+            if log then log:info("StandaloneBase: network music nodes: ",#value.servers) end
             local found={}
             for _,server in ipairs(value.servers) do
                 if type(server.udn)=="string" and type(server.name)=="string" then
                     local key="standaloneNetworkMusic:"..server.udn;found[key]=true
                     local source=server
-                    main:addItem({id=key,node="myMusic",text=server.name,weight=80,callback=function() self:browse(source,"0",source.name) end})
+                    main:addItem({id=key,node="_myMusic",text=server.name,weight=80,callback=function() self:browse(source,"0",source.name) end})
                 end
             end
             for key in pairs(self.nodes) do if not found[key] then main:removeItemById(key) end end

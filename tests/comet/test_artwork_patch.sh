@@ -34,6 +34,10 @@ grep -Fq 'StandaloneBase artwork routing v2' "$target"
 grep -Fq '.route(iconId, sizeW, sizeH)' "$target"
 grep -Fq '.sink(self, cacheKey, size, url, _loadArtworkImage)' "$target"
 ! grep -q '/public/imageproxy' "$target"
+# Default mode keeps the exact legacy emission (bare require, no probe).
+grep -Fq 'require("applets.StandaloneBase.Artwork").route(iconId, sizeW, sizeH)' "$target"
+! grep -q 'os.execute' "$target"
+! grep -q 'pcall' "$target"
 
 cp "$target" "$tmp/patched.lua"
 sh "$patcher" "$target" >/dev/null
@@ -110,6 +114,43 @@ sh "$patcher" "$tmp/viewer.lua"
 grep -Fq 'if string.match(urlString, "^https?://") then' "$tmp/viewer.lua"
 grep -Fq '.route(urlString, screenWidth, screenHeight)' "$tmp/viewer.lua"
 ! grep -q '/public/imageproxy' "$tmp/viewer.lua"
+! grep -q 'pcall' "$tmp/viewer.lua"
+
+# Explicit applet root selects the guarded slim emission: every injected
+# call probes the applet file first via os.execute (pcall is absent from
+# stock scope). Slim fixture has no cancelAllArtwork: sink + two routes.
+cp "$tmp/original.lua" "$tmp/rooted.lua"
+sh "$patcher" "$tmp/rooted.lua" /mnt/pogo >/dev/null
+test "$(grep -F -c "os.execute(\"test -r '" "$tmp/rooted.lua")" = 3
+grep -Fq "test -r '/mnt/pogo/Artwork.lua'" "$tmp/rooted.lua"
+grep -Fq 'return iconId end)()' "$tmp/rooted.lua"
+! grep -q '/public/imageproxy' "$tmp/rooted.lua"
+! grep -q 'pcall' "$tmp/rooted.lua"
+cp "$tmp/original.lua" "$tmp/quotebreak.lua"
+if sh "$patcher" "$tmp/quotebreak.lua" "/tmp/o'clock" >/dev/null 2>&1; then
+  echo "quoted root was unexpectedly accepted" >&2
+  exit 1
+fi
+cmp "$tmp/quotebreak.lua" "$tmp/original.lua"
+
+# Viewer + explicit root is refused: that sandbox has neither pcall nor os.
+cat >"$tmp/viewer-clean.lua" <<'EOF'
+function requestImage(self, imageData)
+  local urlString = imageData.image
+  if string.find(urlString, "^http://%d") and (
+    string.find(urlString, "^http://10%.")
+  ) then
+  else
+    urlString = 'http://' .. jnt:getSNHostname() .. '/public/imageproxy?w=' .. screenWidth
+  end
+end
+EOF
+cp "$tmp/viewer-clean.lua" "$tmp/viewer-clean.original"
+if sh "$patcher" "$tmp/viewer-clean.lua" /mnt/pogo >/dev/null 2>&1; then
+  echo "explicit-root viewer patch was unexpectedly accepted" >&2
+  exit 1
+fi
+cmp "$tmp/viewer-clean.lua" "$tmp/viewer-clean.original"
 cp "$tmp/viewer.lua" "$tmp/viewer.once"
 sh "$patcher" "$tmp/viewer.lua"
 cmp "$tmp/viewer.once" "$tmp/viewer.lua"

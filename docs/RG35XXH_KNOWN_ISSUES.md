@@ -12,13 +12,32 @@
    system `openvpn` binary is installed, and installing one would
    modify StockOS. VPN stays shipped-but-unavailable
    (`VPN_NOT_AVAILABLE`) until an openvpn source is agreed.
-4. **`free()`-on-exit guarantee.** Shutdown relies on Jive calling
-   the applet's `free()` when SqueezeboxGo exits. Confirm on device;
-   if it doesn't, propose (don't land) a launcher-side stop hook.
-5. **Artwork patch targets.** The SlimServer/ImageViewer patch
-   applies only to SqueezeOS firmware paths and safely no-ops
-   elsewhere. If SqueezeboxGo's Lua carries the legacy imageproxy
-   pattern at bundle paths, invoke the script with explicit paths.
+4. **CONFIRMED on hardware (2026-11-17): `free()` never runs
+   on any Jive-exit path observed.** Menu quit (`os.exit(42)`) and
+   direct SIGTERM to Jive (despite a `JIVE_EVENT_QUIT` log line) both
+   leave 4 daemon orphans with pidfiles intact; the earlier
+   kill-recovery "orderly" result is reinterpreted as launcher
+   group-kill, not applet teardown. Mitigated in-package: rg35xxh
+   `init()` reaps verified-own orphans before preflight (capability
+   `reap_orphans_at_init`, proven with 4 logged victims on
+   2026-11-17), so every boot starts like a clean reboot.
+   Inter-session orphans remain until the next boot; a launcher-side
+   stop hook is still the root-cause fix (proposed, not landed).
+   Post-uninstall orphans need an explicit check (no future boot
+   reaps them).
+5. **RESOLVED (2026-11-17, hardware root cause + fix).** Stock
+   `fetchArtwork` routes loopback icon URLs via the retired
+   SqueezeNetwork imageproxy (Bug-13937 list lacks 127.x) — this was
+   the Spotify/radio on-screen cover gap, proven by failing
+   `jive.squeezenetwork.com` fetches in `jive.log`. The patcher now
+   targets the bundle SlimServer automatically at startup
+   (existence-gated), with uninstall-safe guarded calls. The viewer
+   is excluded there: its sandbox has neither `pcall` nor `os` (a
+   first `pcall`-based attempt broke Now Playing on-device and was
+   reverted the same session); explicit-root viewer patches refuse.
+   Companion finding: custom log categories default above
+   info/warn, so no `StandaloneBase` line ever reached `jive.log`;
+   `init()` now sets its level (same guarded pattern as HttpTrace).
 6. **Remote key injection mapping.** The encoder/action fallback path
    is used (no touchscreen); mapping physical buttons to JIVE_KEY
    events needs a Stage 5 check.

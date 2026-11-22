@@ -105,6 +105,15 @@ Unknown layouts fail safely rather than overwriting their implementation.
 Files with no retired proxy producer are left unchanged. There is no global
 SqueezeNetwork hostname or HTTP-client replacement.
 
+On SqueezeboxGo the same stock SlimServer path lives under the bundle
+root; startup also invokes the patcher with that explicit path plus the
+applet root (existence-gated, so SqueezeOS behavior is unchanged —
+default-mode output is byte-identical to v2). Bundle SlimServer calls
+probe the applet file via os.execute (pcall is absent from stock
+scope), so an uninstalled tree degrades to direct fetches instead of
+throwing. The viewer is excluded on bundle targets: its sandbox has
+neither pcall nor os.
+
 Small adapters use the shared helper at the existing external-artwork branches;
 ImageViewer additionally classifies HTTPS before the old HTTP-only test. LMS
 resize placeholders, contributor artwork handling and other firmware-specific

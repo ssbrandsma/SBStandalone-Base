@@ -25,7 +25,7 @@ MediaServer discovery, opaque ContentDirectory browsing, capability-based search
 
 Admitted profiles are Baby `7.7.3 r16676`, Baby Community Firmware `9.0.2 r17160`, and Fab4 `7.7.3 r16676` with the existing TinySC arbitration profile. Admission does not bypass runtime decoder/ownership checks. Unsupported versions use safe Base fallback. The installed runtime manifest must also match 0.7.5 and its IPC/queue contract; a stale or incomplete bootstrap does not activate network playback. Actual 0.7.5 hardware acceptance is pending.
 
-The daemon selects an up, multicast-capable private IPv4 LAN interface, excluding loopback, point-to-point and common tunnel interfaces. VPN default-route changes do not select the tunnel as the discovery LAN. A retired/down bound LAN causes supervised rediscovery. Multiple independent LANs can require the daemon's explicit `--interface` option.
+The daemon selects an up, multicast-capable private IPv4 LAN interface, excluding loopback, point-to-point and common tunnel interfaces. VPN default-route changes do not select the tunnel as the discovery LAN. A missing bound LAN rides through transient flaps (5s checks, 12-strike budget, still serving); sustained absence exits for supervisor restart instead of wedging, with an alarm backstop. Multiple independent LANs can require the daemon's explicit `--interface` option.
 
 ## Supported resource scope
 

@@ -20,6 +20,9 @@ NETWORK_MUSIC_SEARCH
 NETWORK_MUSIC_PLAY
 	EN	Play
 	NL	Afspelen
+NETWORK_MUSIC_UNSUPPORTED
+	EN	Format not supported on this player
+	NL	Formaat niet ondersteund op deze speler
 
 NETWORK_MUSIC_NETWORK_PLAYBACK
 	EN	Network Playback

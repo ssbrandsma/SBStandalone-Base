@@ -33,6 +33,7 @@ function M.detect(cpu, machine, model)
         has_sysv_ipc=caps.has_sysv_ipc, has_tinysc=caps.has_tinysc,
         port_preflight=caps.port_preflight, removable_storage=caps.removable_storage,
         firmware_pinned=caps.firmware_pinned,
+        reap_orphans_at_init=caps.reap_orphans_at_init,
         display_width=caps.display_width, display_height=caps.display_height,
         display_bpp=tonumber(read("/sys/class/graphics/fb0/bits_per_pixel")),
         storage_root=M.paths(name).config_dir, extended_storage=caps.extended_storage}
@@ -49,11 +50,13 @@ local CAPABILITIES={
         has_battery=false,has_usb=false,has_sd=false,has_touch=false,
         has_sysv_ipc=true,has_tinysc=false,port_preflight="never",
         extended_storage=true,removable_storage=false,firmware_pinned=true,
+        reap_orphans_at_init=false,
         display_width=320,display_height=240},
     fab4={arch="armv6",os="linux",has_wifi=true,has_audio=true,has_display=true,
         has_battery=false,has_usb=true,has_sd=true,has_touch=true,
         has_sysv_ipc=true,has_tinysc=true,port_preflight="tinysc",
         extended_storage=false,removable_storage=true,firmware_pinned=true,
+        reap_orphans_at_init=false,
         display_width=480,display_height=272},
     -- RG35XX H (Allwinner H700, Cortex-A53, 640x480, StockOS Ubuntu 22.04).
     -- has_usb stays false until the USB data path is verified on hardware.
@@ -61,11 +64,15 @@ local CAPABILITIES={
         has_battery=true,has_usb=false,has_sd=true,has_touch=false,
         has_sysv_ipc=false,has_tinysc=false,port_preflight="always",
         extended_storage=false,removable_storage=true,firmware_pinned=false,
+        -- Jive can exit via os.exit() without applet teardown; the next
+        -- boot reaps verified-own daemons before the port preflight.
+        reap_orphans_at_init=true,
         display_width=640,display_height=480},
     unknown={arch="unknown",os="unknown",has_wifi=false,has_audio=false,has_display=false,
         has_battery=false,has_usb=false,has_sd=false,has_touch=false,
         has_sysv_ipc=false,has_tinysc=false,port_preflight="never",
         extended_storage=false,removable_storage=false,firmware_pinned=false,
+        reap_orphans_at_init=false,
         display_width=320,display_height=240},
 }
 function M.capabilities(name)
@@ -111,5 +118,40 @@ function M.portConflicts(reader)
         end
     end
     return conflicts
+end
+-- Init-time orphan reaping support. Returns the sorted unique pids from
+-- procs ({pid=...,cmdline=...}) whose argv[0] is exactly root.."/"..exe for
+-- a known daemon exe. Accepts raw (NUL-separated) or space-joined
+-- cmdlines. Pure matching only; the caller enumerates and kills.
+function M.ownDaemonPids(root, exes, procs)
+    local out,seen={}, {}
+    for _,p in ipairs(procs) do
+        local pid=tonumber(p.pid)
+        local argv0=p.cmdline and p.cmdline:match("^([^%s%z]+)") or nil
+        if pid and argv0 then
+            for _,exe in ipairs(exes) do
+                if argv0==root.."/"..exe and not seen[pid] then
+                    seen[pid]=true; out[#out+1]=pid; break
+                end
+            end
+        end
+    end
+    table.sort(out)
+    return out
+end
+-- SqueezeboxGo bundle SlimServer carrying the stock artwork path. The
+-- caller probes existence; SqueezeOS trees simply match nothing.
+-- ImageViewer is intentionally excluded: its sandbox has neither pcall
+-- nor os, so no uninstall-safe guard can be expressed there.
+function M.artworkPatchTargets(goRoot)
+    local roots, seen, targets = {}, {}, {}
+    local function add(r)
+        if r and r ~= "" and not seen[r] then seen[r] = true; roots[#roots + 1] = r end
+    end
+    add(goRoot); add("/opt/squeezebox-go")
+    for _, root in ipairs(roots) do
+        targets[#targets + 1] = root .. "/jive/share/jive/jive/slim/SlimServer.lua"
+    end
+    return targets
 end
 return M
