@@ -41,7 +41,13 @@ local function startup(board)
   ["jive.ui.Framework"]={constants=noop},
   ["jive.utils.log"]={logger=function()return logger end},
   ["jive.slim.SlimServer"]={iterate=function()return function()end end},
-  ["applets.StandaloneBase.Platform"]={detect=function()return {name=board} end,packageMatches=function()return true end,portConflicts=function()return {"9000"} end},
+  ["applets.StandaloneBase.Platform"]={detect=function()return {name=board,port_preflight=board=="fab4" and "tinysc" or "never"} end,
+   detectJive=function()return {name=board,port_preflight=board=="fab4" and "tinysc" or "never"} end,
+   paths=function()return {root="/usr/share/jive/applets/StandaloneBase",run="/tmp/standalonebase",
+    config_dir="/mnt/storage/standalonebase",config="/mnt/storage/standalonebase/config.json",
+    settings_dir="/etc/squeezeplay/userpath/settings"} end,
+   artworkPatchTargets=function()return {} end,
+   packageMatches=function()return true end,portConflicts=function()return {"9000"} end},
   ["applets.StandaloneBase.StorageManager"]={new=function()return {}end},
   ["applets.StandaloneBase.NetworkProfile"]={allowed=profile.allowed,runtime=function()return true end},
   ["applets.StandaloneBase.PlaybackFenceV6"]={install=function()return nil,"fixture"end},
@@ -52,7 +58,7 @@ local function startup(board)
   ["applets.StandaloneBase.RemoteBridge"]=function()return {init=noop}end,
   ["applets.StandaloneBase.Vpn"]={new=function()error("VPN_FACTORY_REACHED")end},
  }
- local env=setmetatable({io=fakeio,os={execute=function()return 0 end,remove=noop},
+ local env=setmetatable({io=fakeio,os={execute=function()return 0 end,remove=noop,getenv=function()return nil end},
   require=function(name)return modules[name] or {}end},{__index=_G})
  local chunk=assert(loadfile(arg[1].."/applet/StandaloneBaseApplet.lua"))
  setfenv(chunk,env)
