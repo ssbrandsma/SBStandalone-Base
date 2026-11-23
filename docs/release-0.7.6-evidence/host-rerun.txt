@@ -1,0 +1,12 @@
+[OUTPUT]
+Internal ctest changing into directory: /tmp/sb-release076-host
+
+[HANDLER_OUTPUT]
+Test project /tmp/sb-release076-host
+
+    Start 156: vpn_http_security
+1/1 Test #156: vpn_http_security ................   Passed    1.23 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.25 sec

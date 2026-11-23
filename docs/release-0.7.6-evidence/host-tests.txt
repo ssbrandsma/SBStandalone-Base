@@ -1,0 +1,357 @@
+[OUTPUT]
+Internal ctest changing into directory: /tmp/sb-release076-host
+
+[HANDLER_OUTPUT]
+Test project /tmp/sb-release076-host
+
+        Start   1: music_library_lifecycle
+  1/168 Test   #1: music_library_lifecycle .................   Passed    0.85 sec
+        Start   2: music_snapshot_view
+  2/168 Test   #2: music_snapshot_view .....................   Passed    0.22 sec
+        Start   3: upnp_core
+  3/168 Test   #3: upnp_core ...............................   Passed    0.00 sec
+        Start   4: upnp_vpn_interface
+  4/168 Test   #4: upnp_vpn_interface ......................   Passed    0.06 sec
+        Start   5: protocol
+  5/168 Test   #5: protocol ................................   Passed    0.00 sec
+        Start   6: nowplaying_unit
+  6/168 Test   #6: nowplaying_unit .........................   Passed    1.10 sec
+        Start   7: alarms_unit
+  7/168 Test   #7: alarms_unit .............................   Passed    0.01 sec
+        Start   8: sleep_unit
+  8/168 Test   #8: sleep_unit ..............................   Passed    0.00 sec
+        Start   9: artwork_settings_defaults
+  9/168 Test   #9: artwork_settings_defaults ...............   Passed    0.01 sec
+        Start  10: http_trace_native
+ 10/168 Test  #10: http_trace_native .......................   Passed    0.00 sec
+        Start  11: mongoose_clock_fallback
+ 11/168 Test  #11: mongoose_clock_fallback .................   Passed    0.00 sec
+        Start  12: squeezeplay_artwork_patch
+ 12/168 Test  #12: squeezeplay_artwork_patch ...............   Passed    0.10 sec
+        Start  13: storage
+ 13/168 Test  #13: storage .................................   Passed    0.26 sec
+        Start  14: storage_boothelper
+ 14/168 Test  #14: storage_boothelper ......................   Passed    0.03 sec
+        Start  15: extended_storage
+ 15/168 Test  #15: extended_storage ........................   Passed   24.30 sec
+        Start  16: touch_bridge_lua
+ 16/168 Test  #16: touch_bridge_lua ........................   Passed    0.00 sec
+        Start  17: platform_identity
+ 17/168 Test  #17: platform_identity .......................   Passed    0.00 sec
+        Start  18: module_require_sandbox
+ 18/168 Test  #18: module_require_sandbox ..................   Passed    0.03 sec
+        Start  19: platform_identity_jive_home
+ 19/168 Test  #19: platform_identity_jive_home .............   Passed    0.00 sec
+        Start  20: alarm_playback_lua
+ 20/168 Test  #20: alarm_playback_lua ......................   Passed    0.00 sec
+        Start  21: firmware_physical_input
+ 21/168 Test  #21: firmware_physical_input .................   Passed    0.00 sec
+        Start  22: firmware_bridge_lua
+ 22/168 Test  #22: firmware_bridge_lua .....................   Passed    0.00 sec
+        Start  23: storage_recovery_menu
+ 23/168 Test  #23: storage_recovery_menu ...................   Passed    0.00 sec
+        Start  24: storage_recovery_manager
+ 24/168 Test  #24: storage_recovery_manager ................   Passed    0.00 sec
+        Start  25: artwork_lua
+ 25/168 Test  #25: artwork_lua .............................   Passed    0.00 sec
+        Start  26: image_helper_lua
+ 26/168 Test  #26: image_helper_lua ........................   Passed    0.00 sec
+        Start  27: installer_compat_lua
+ 27/168 Test  #27: installer_compat_lua ....................   Passed    0.00 sec
+        Start  28: http_trace_lua
+ 28/168 Test  #28: http_trace_lua ..........................   Passed    0.00 sec
+        Start  29: extended_storage_lua_state
+ 29/168 Test  #29: extended_storage_lua_state ..............   Passed    0.00 sec
+        Start  30: server_migration_lua
+ 30/168 Test  #30: server_migration_lua ....................   Passed    0.00 sec
+        Start  31: network_address_lua
+ 31/168 Test  #31: network_address_lua .....................   Passed    0.00 sec
+        Start  32: playback_fence_lua
+ 32/168 Test  #32: playback_fence_lua ......................   Passed    0.03 sec
+        Start  33: network_music_lua
+ 33/168 Test  #33: network_music_lua .......................   Passed    0.00 sec
+        Start  34: fence_token_lua
+ 34/168 Test  #34: fence_token_lua .........................   Passed    0.00 sec
+        Start  35: network_direct_lua
+ 35/168 Test  #35: network_direct_lua ......................   Passed    0.00 sec
+        Start  36: crash_archive_frontend
+ 36/168 Test  #36: crash_archive_frontend ..................   Passed    0.23 sec
+        Start  37: remote_pixel_decode
+ 37/168 Test  #37: remote_pixel_decode .....................   Passed    0.12 sec
+        Start  38: process_monitor_frontend
+ 38/168 Test  #38: process_monitor_frontend ................   Passed    0.09 sec
+        Start  39: storage_updater
+ 39/168 Test  #39: storage_updater .........................   Passed    0.04 sec
+        Start  40: remote_framebuffer
+ 40/168 Test  #40: remote_framebuffer ......................   Passed    0.00 sec
+        Start  41: applet_repository
+ 41/168 Test  #41: applet_repository .......................   Passed    1.11 sec
+        Start  42: nowplaying_metadata
+ 42/168 Test  #42: nowplaying_metadata .....................   Passed    1.55 sec
+        Start  43: release_deployment
+ 43/168 Test  #43: release_deployment ......................   Passed    0.46 sec
+        Start  44: storage_dynamic_layout
+ 44/168 Test  #44: storage_dynamic_layout ..................   Passed   22.72 sec
+        Start  45: storage_firmware_recovery
+ 45/168 Test  #45: storage_firmware_recovery ...............   Passed    1.36 sec
+        Start  46: catalog_merge
+ 46/168 Test  #46: catalog_merge ...........................   Passed    0.08 sec
+        Start  47: repository_xml_sources
+ 47/168 Test  #47: repository_xml_sources ..................   Passed    0.74 sec
+        Start  48: secure_portal_https
+ 48/168 Test  #48: secure_portal_https .....................   Passed   16.90 sec
+        Start  49: firmware_image
+ 49/168 Test  #49: firmware_image ..........................   Passed    0.14 sec
+        Start  50: firmware_http
+ 50/168 Test  #50: firmware_http ...........................   Passed   46.22 sec
+        Start  51: firmware_upload
+ 51/168 Test  #51: firmware_upload .........................   Passed    2.92 sec
+        Start  52: firmware_checksum_download
+ 52/168 Test  #52: firmware_checksum_download ..............   Passed    0.77 sec
+        Start  53: storage_native_boot
+ 53/168 Test  #53: storage_native_boot .....................   Passed    0.42 sec
+        Start  54: catalog_sync
+ 54/168 Test  #54: catalog_sync ............................   Passed    3.27 sec
+        Start  55: image_public_address
+ 55/168 Test  #55: image_public_address ....................   Passed    0.00 sec
+        Start  56: svg_renderer
+ 56/168 Test  #56: svg_renderer ............................   Passed    0.34 sec
+        Start  57: raster_renderer
+ 57/168 Test  #57: raster_renderer .........................   Passed    0.95 sec
+        Start  58: svg_image_http
+ 58/168 Test  #58: svg_image_http ..........................   Passed   22.09 sec
+        Start  59: proxy_tls_diagnostics
+ 59/168 Test  #59: proxy_tls_diagnostics ...................   Passed    0.01 sec
+        Start  60: proxy_tls_integration
+ 60/168 Test  #60: proxy_tls_integration ...................   Passed   16.54 sec
+        Start  61: hls_id3
+ 61/168 Test  #61: hls_id3 .................................   Passed    0.01 sec
+        Start  62: hls_metadata_wait
+ 62/168 Test  #62: hls_metadata_wait .......................   Passed    1.00 sec
+        Start  63: hls_native
+ 63/168 Test  #63: hls_native ..............................   Passed    0.01 sec
+        Start  64: hls_streaming
+ 64/168 Test  #64: hls_streaming ...........................   Passed   39.88 sec
+        Start  65: artwork_proxy_streaming
+ 65/168 Test  #65: artwork_proxy_streaming .................   Passed    9.32 sec
+        Start  66: image_proxy_guard
+ 66/168 Test  #66: image_proxy_guard .......................   Passed    4.11 sec
+        Start  67: comet_connections
+ 67/168 Test  #67: comet_connections .......................   Passed    2.30 sec
+        Start  68: comet_radio_shared
+ 68/168 Test  #68: comet_radio_shared ......................   Passed    2.11 sec
+        Start  69: comet_standby
+ 69/168 Test  #69: comet_standby ...........................   Passed    0.08 sec
+        Start  70: alarms_comet
+ 70/168 Test  #70: alarms_comet ............................   Passed    3.04 sec
+        Start  71: firmware_comet
+ 71/168 Test  #71: firmware_comet ..........................   Passed    2.90 sec
+        Start  72: comet_menustatus
+ 72/168 Test  #72: comet_menustatus ........................   Passed    0.10 sec
+        Start  73: comet_server_switch
+ 73/168 Test  #73: comet_server_switch .....................   Passed    0.19 sec
+        Start  74: comet_catalog_sources
+ 74/168 Test  #74: comet_catalog_sources ...................   Passed    0.20 sec
+        Start  75: comet_catalog_targets
+ 75/168 Test  #75: comet_catalog_targets ...................   Passed    0.10 sec
+        Start  76: nowplaying_poc
+ 76/168 Test  #76: nowplaying_poc ..........................   Passed    1.68 sec
+        Start  77: nowplaying_api
+ 77/168 Test  #77: nowplaying_api ..........................   Passed    0.19 sec
+        Start  78: lpt_geometry
+ 78/168 Test  #78: lpt_geometry ............................   Passed    0.04 sec
+        Start  79: superblock_patch
+ 79/168 Test  #79: superblock_patch ........................   Passed    0.08 sec
+        Start  80: remote_http
+ 80/168 Test  #80: remote_http .............................   Passed   16.09 sec
+        Start  81: radio_management_http
+ 81/168 Test  #81: radio_management_http ...................   Passed    0.24 sec
+        Start  82: web_access_pairing
+ 82/168 Test  #82: web_access_pairing ......................   Passed    0.13 sec
+        Start  83: web_remember_browser
+ 83/168 Test  #83: web_remember_browser ....................   Passed    0.69 sec
+        Start  84: configuration_backup
+ 84/168 Test  #84: configuration_backup ....................   Passed    0.23 sec
+        Start  85: system_log_viewer
+ 85/168 Test  #85: system_log_viewer .......................   Passed    0.17 sec
+        Start  86: crash_archive_native
+ 86/168 Test  #86: crash_archive_native ....................   Passed    0.29 sec
+        Start  87: crash_archive_http
+ 87/168 Test  #87: crash_archive_http ......................   Passed    0.13 sec
+        Start  88: process_monitor
+ 88/168 Test  #88: process_monitor .........................   Passed    0.37 sec
+        Start  89: cpu_accounting_diagnostic
+ 89/168 Test  #89: cpu_accounting_diagnostic ...............   Passed    0.09 sec
+        Start  90: common_run_dir
+ 90/168 Test  #90: common_run_dir ..........................   Passed    0.00 sec
+        Start  91: music_transport
+ 91/168 Test  #91: music_transport .........................   Passed    0.11 sec
+        Start  92: music_resource_rendezvous
+ 92/168 Test  #92: music_resource_rendezvous ...............   Passed    1.01 sec
+        Start  93: music_transport_wire
+ 93/168 Test  #93: music_transport_wire ....................   Passed    0.09 sec
+        Start  94: base_backpressure
+ 94/168 Test  #94: base_backpressure .......................   Passed    1.22 sec
+        Start  95: base_partial_writes
+ 95/168 Test  #95: base_partial_writes .....................   Passed    1.31 sec
+        Start  96: music_contracts
+ 96/168 Test  #96: music_contracts .........................   Passed    0.00 sec
+        Start  97: music_commands
+ 97/168 Test  #97: music_commands ..........................   Passed    0.00 sec
+        Start  98: music_dispatch_http
+ 98/168 Test  #98: music_dispatch_http .....................   Passed    0.10 sec
+        Start  99: music_wire_fixtures
+ 99/168 Test  #99: music_wire_fixtures .....................   Passed    0.21 sec
+        Start 100: music_fd_contract
+100/168 Test #100: music_fd_contract .......................   Passed    0.03 sec
+        Start 101: music_scanner
+101/168 Test #101: music_scanner ...........................   Passed    1.34 sec
+        Start 102: music_storage_foundation
+102/168 Test #102: music_storage_foundation ................   Passed    0.28 sec
+        Start 103: music_storage_lua
+103/168 Test #103: music_storage_lua .......................   Passed    0.00 sec
+        Start 104: music_integrity_worker
+104/168 Test #104: music_integrity_worker ..................   Passed    0.01 sec
+        Start 105: music_library_storage
+105/168 Test #105: music_library_storage ...................   Passed    2.26 sec
+        Start 106: music_library_large
+106/168 Test #106: music_library_large .....................   Passed   23.31 sec
+        Start 107: music_queue
+107/168 Test #107: music_queue .............................   Passed    0.00 sec
+        Start 108: music_http_policy
+108/168 Test #108: music_http_policy .......................   Passed    0.00 sec
+        Start 109: music_stream
+109/168 Test #109: music_stream ............................   Passed    0.00 sec
+        Start 110: music_stream_pump
+110/168 Test #110: music_stream_pump .......................   Passed    0.06 sec
+        Start 111: music_playback
+111/168 Test #111: music_playback ..........................   Passed    2.73 sec
+        Start 112: music_playback_single_mp3
+112/168 Test #112: music_playback_single_mp3 ...............   Passed    0.24 sec
+        Start 113: music_load
+113/168 Test #113: music_load ..............................   Passed    0.44 sec
+        Start 114: music_ownership_lua
+114/168 Test #114: music_ownership_lua .....................   Passed    0.01 sec
+        Start 115: music_stream_http
+115/168 Test #115: music_stream_http .......................   Passed    1.21 sec
+        Start 116: music_playback_http
+116/168 Test #116: music_playback_http .....................   Passed    0.75 sec
+        Start 117: music_playback_ownership
+117/168 Test #117: music_playback_ownership ................   Passed    1.22 sec
+        Start 118: music_browse_native
+118/168 Test #118: music_browse_native .....................   Passed    2.93 sec
+        Start 119: music_browse_http
+119/168 Test #119: music_browse_http .......................   Passed    3.40 sec
+        Start 120: music_browse_partial
+120/168 Test #120: music_browse_partial ....................   Passed    2.44 sec
+        Start 121: music_browse_empty
+121/168 Test #121: music_browse_empty ......................   Passed    1.42 sec
+        Start 122: music_browse_faults
+122/168 Test #122: music_browse_faults .....................   Passed    5.49 sec
+        Start 123: music_browse_disabled
+123/168 Test #123: music_browse_disabled ...................   Passed    0.11 sec
+        Start 124: music_slim_keepalive
+124/168 Test #124: music_slim_keepalive ....................   Passed    7.17 sec
+        Start 125: music_browse_overflow
+125/168 Test #125: music_browse_overflow ...................   Passed    2.86 sec
+        Start 126: music_backlog_drain
+126/168 Test #126: music_backlog_drain .....................   Passed    2.09 sec
+        Start 127: music_ownership_bridge
+127/168 Test #127: music_ownership_bridge ..................   Passed    0.04 sec
+        Start 128: music_idle_admission
+128/168 Test #128: music_idle_admission ....................   Passed    0.05 sec
+        Start 129: music_ownership_http
+129/168 Test #129: music_ownership_http ....................   Passed    0.12 sec
+        Start 130: tinysc_ui_heartbeat
+130/168 Test #130: tinysc_ui_heartbeat .....................   Passed    0.00 sec
+        Start 131: music_ownership_firmware_edges
+131/168 Test #131: music_ownership_firmware_edges ..........   Passed    0.00 sec
+        Start 132: music_store_launcher
+132/168 Test #132: music_store_launcher ....................   Passed    0.03 sec
+        Start 133: music_idle_fence
+133/168 Test #133: music_idle_fence ........................   Passed    0.06 sec
+        Start 134: music_firmware_adapters
+134/168 Test #134: music_firmware_adapters .................   Passed    0.18 sec
+        Start 135: music_production_bootstrap
+135/168 Test #135: music_production_bootstrap ..............   Passed    0.11 sec
+        Start 136: music_production_resource_ipc
+136/168 Test #136: music_production_resource_ipc ...........   Passed    1.17 sec
+        Start 137: music_rendezvous_pairing
+137/168 Test #137: music_rendezvous_pairing ................   Passed    0.23 sec
+        Start 138: music_store_pairing
+138/168 Test #138: music_store_pairing .....................   Passed    0.26 sec
+        Start 139: installer_transaction
+139/168 Test #139: installer_transaction ...................   Passed    1.57 sec
+        Start 140: base_service_identity
+140/168 Test #140: base_service_identity ...................   Passed    0.11 sec
+        Start 141: crash_archive_service
+141/168 Test #141: crash_archive_service ...................   Passed    0.06 sec
+        Start 142: upnp_native_network_profile
+142/168 Test #142: upnp_native_network_profile .............   Passed    0.18 sec
+        Start 143: maintenance_primitives
+143/168 Test #143: maintenance_primitives ..................   Passed    0.18 sec
+        Start 144: maintenance_probe
+144/168 Test #144: maintenance_probe .......................   Passed    0.12 sec
+        Start 145: maintenance_stack
+145/168 Test #145: maintenance_stack .......................   Passed    0.11 sec
+        Start 146: maintenance_executable_identity
+146/168 Test #146: maintenance_executable_identity .........   Passed    1.11 sec
+        Start 147: maintenance_music_generation
+147/168 Test #147: maintenance_music_generation ............   Passed    0.36 sec
+        Start 148: maintenance_coordinator
+148/168 Test #148: maintenance_coordinator .................   Passed   15.25 sec
+        Start 149: maintenance_internal_files
+149/168 Test #149: maintenance_internal_files ..............   Passed    0.12 sec
+        Start 150: maintenance_deployment_rollback
+150/168 Test #150: maintenance_deployment_rollback .........   Passed    0.63 sec
+        Start 151: maintenance_music_deployment_rollback
+151/168 Test #151: maintenance_music_deployment_rollback ...   Passed    2.49 sec
+        Start 152: maintenance_music_recovery
+152/168 Test #152: maintenance_music_recovery ..............   Passed    0.14 sec
+        Start 153: applet_only_deployment
+153/168 Test #153: applet_only_deployment ..................   Passed    1.22 sec
+        Start 154: tinysc_lifecycle
+154/168 Test #154: tinysc_lifecycle ........................   Passed    5.54 sec
+        Start 155: vpn_security_storage
+155/168 Test #155: vpn_security_storage ....................   Passed    0.67 sec
+        Start 156: vpn_http_security
+156/168 Test #156: vpn_http_security .......................***Failed    1.11 sec
+Traceback (most recent call last):
+  File "/tmp/sb-release076-source/tests/vpn/test_http.py", line 43, in <module>
+    assert 'vpn:window.vpnPage' in Path(ASSETS,'js/app.js').read_text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+        Start 157: vpn_jive_frontend
+157/168 Test #157: vpn_jive_frontend .......................   Passed    0.00 sec
+        Start 158: vpn_radio_playback_recovery
+158/168 Test #158: vpn_radio_playback_recovery .............   Passed    0.02 sec
+        Start 159: vpn_web_frontend
+159/168 Test #159: vpn_web_frontend ........................   Passed    1.21 sec
+        Start 160: vpn_traffic_verification
+160/168 Test #160: vpn_traffic_verification ................   Passed    0.00 sec
+        Start 161: secure_portal_frontend
+161/168 Test #161: secure_portal_frontend ..................   Passed    0.43 sec
+        Start 162: upnp_network
+162/168 Test #162: upnp_network ............................   Passed   15.58 sec
+        Start 163: upnp_network_playback
+163/168 Test #163: upnp_network_playback ...................   Passed    5.63 sec
+        Start 164: secure_portal_path_bounds
+164/168 Test #164: secure_portal_path_bounds ...............   Passed    0.00 sec
+        Start 165: upnp_network_profile
+165/168 Test #165: upnp_network_profile ....................   Passed    0.01 sec
+        Start 166: upnp_package_contract
+166/168 Test #166: upnp_package_contract ...................   Passed    0.05 sec
+        Start 167: terminal_normal
+167/168 Test #167: terminal_normal .........................   Passed   27.76 sec
+        Start 168: terminal_music
+168/168 Test #168: terminal_music ..........................   Passed   29.28 sec
+
+99% tests passed, 1 tests failed out of 168
+
+Total Test time (real) = 431.24 sec
+
+The following tests FAILED:
+	156 - vpn_http_security (Failed)
+[ERROR_MESSAGE]
+Errors while running CTest

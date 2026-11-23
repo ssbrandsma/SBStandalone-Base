@@ -5,7 +5,7 @@
 as `image/*`. Shared transport calls for audio, playlists and JSON/XML remain
 unchanged; the Radio's actual stream-routing behavior is regression-tested.
 The existing URL validation, public-address
-checks, redirect limit, isolated worker, seven-day cache and atomic publication
+checks, redirect limit, isolated worker, one-day cache and atomic publication
 also apply to raster images. Cache keys include the source URL, requested size
 and converter version. Local resources and already-local renderer URLs pass
 through unchanged.
@@ -155,7 +155,7 @@ no remote URL and cannot use fallback.
 | Image worker | 40 MiB address space, 20 seconds overall |
 | Output | Existing RGBA PNG, at most 320x240, 2 MiB encoded cap |
 | Concurrency | One existing image worker, up to two coalesced waiters |
-| Existing cache | Extended-storage cache only, 20 MiB, seven-day TTL |
+| Existing cache | Extended-storage cache only, 20 MiB, one-day TTL |
 | New fallback response | At most 512 KiB or a configured lower cap |
 | New fallback download | Default 3 seconds; configurable 1?5, inside the same 20-second job deadline |
 

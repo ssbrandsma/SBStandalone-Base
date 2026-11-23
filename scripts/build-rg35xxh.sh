@@ -25,6 +25,10 @@ out="$root/build-arm/rg35xxh"
 mkdir -p "$out"
 flags="-Os -march=armv8-a+crc -mtune=cortex-a53 -ffunction-sections -fdata-sections -DSB_TARGET_RG35XXH=1"
 
+"$cc" -static $flags -D_GNU_SOURCE -std=c99 -Wall -Wextra -Wpedantic -Wl,--gc-sections \
+ "$root/native/sbterminal/helper.c" "$root/native/sbterminal/account.c" -o "$out/sb-terminal-helper"
+"$strip" --strip-all "$out/sb-terminal-helper"
+
 "$cc" -static $flags -std=c99 -Wall -Wextra -Wpedantic -Wl,--gc-sections \
   -I"$root/native/sbbase/include" "$root/native/sbbase/src/main.c" "$root/native/sblifecycle/tinysc.c" -pthread "$root/native/sbbase/src/ownership_bridge.c" "$root/native/common/upnp_ipc.c" "$root/native/common/music_resource_ipc.c" \
   "$root/native/sbbase/src/protocol.c" "$root/native/sbbase/src/nowplaying.c" \
@@ -36,7 +40,7 @@ flags="-Os -march=armv8-a+crc -mtune=cortex-a53 -ffunction-sections -fdata-secti
   -D_GNU_SOURCE -D_POSIX_C_SOURCE=200809L -DMG_ENABLE_EPOLL=0 -DMG_ENABLE_POLL=1 \
   -DMG_ENABLE_DIRLIST=0 -DMG_ENABLE_SSI=0 -DMG_TLS=MG_TLS_WOLFSSL -I"$portal_prefix/include" -I"$portal_prefix/include/wolfssl" -include "$root/native/sbwebserver/src/portal_tls_config.h" -I"$root/native/sbwebserver/src" -I"$image_prefix/include" -I"$root/native/sbbase/include" \
   -I"$root/native/sbwebserver/third_party" -I"$root/native/sbwebserver/third_party/yxml" "$root/native/sbwebserver/src/"*.c \
-  "$root/native/sbwebserver/third_party/mongoose.c" "$root/native/sbwebserver/third_party/yxml/yxml.c" "$root/native/sbbase/src/alarms.c" "$root/native/sbbase/src/nowplaying.c" "$image_prefix/lib/libz.a" "$portal_prefix/lib/libwolfssl.a" -o "$out/sbwebserver"
+  "$root/native/sbwebserver/third_party/mongoose.c" "$root/native/sbwebserver/third_party/yxml/yxml.c" "$root/native/sbbase/src/alarms.c" "$root/native/sbbase/src/nowplaying.c" "$root/native/common/crash_archive.c" "$image_prefix/lib/libz.a" "$portal_prefix/lib/libwolfssl.a" -o "$out/sbwebserver"
 
 "$cc" -static $flags -std=c99 -Wall -Wextra -Wpedantic -pthread -Wl,--gc-sections \
   -D_GNU_SOURCE -I"$proxy_prefix/include" -I"$curl_prefix/include" "$root/native/sbproxy/sbproxy.c" \

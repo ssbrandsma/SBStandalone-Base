@@ -39,6 +39,7 @@ void settings_load(Settings *s)
 	FILE *f;
 	char k[80], v[1024], p[256];
 	memset(s, 0, sizeof(*s));
+    s->web_terminal_idle_seconds=300;
     s->artwork_external_fallback_enabled=1;
     s->artwork_external_fallback_timeout=3;
     s->artwork_external_fallback_max_bytes=512u*1024u;
@@ -53,7 +54,11 @@ void settings_load(Settings *s)
 	if (!f)
 		return;
 	while (fscanf(f, "%79[^=]=%1023[^\n]\n", k, v) == 2) {
-        if (!strcmp(k,"artwork_external_fallback_enabled")) s->artwork_external_fallback_enabled=atoi(v)==1;
+        if(!strcmp(k,"web_terminal_enabled"))s->web_terminal_enabled=!strcmp(v,"1");
+        else if(!strcmp(k,"web_terminal_allow_root"))s->web_terminal_allow_root=!strcmp(v,"1");
+        else if(!strcmp(k,"web_terminal_allow_remote"))s->web_terminal_allow_remote=!strcmp(v,"1");
+        else if(!strcmp(k,"web_terminal_idle_seconds"))s->web_terminal_idle_seconds=atoi(v);
+        else if (!strcmp(k,"artwork_external_fallback_enabled")) s->artwork_external_fallback_enabled=atoi(v)==1;
         else if (!strcmp(k,"artwork_external_fallback_timeout")) s->artwork_external_fallback_timeout=atoi(v);
         else if (!strcmp(k,"artwork_external_fallback_max_bytes")) s->artwork_external_fallback_max_bytes=(unsigned)strtoul(v,NULL,10);
         else if (!strcmp(k,"artwork_external_fallback_base_url")) snprintf(s->artwork_external_fallback_base_url,sizeof s->artwork_external_fallback_base_url,"%.511s",v);
@@ -69,6 +74,7 @@ void settings_load(Settings *s)
 			snprintf(s->name, sizeof s->name, "%.63s", v);
 	}
 	fclose(f);
+    if(s->web_terminal_idle_seconds<30||s->web_terminal_idle_seconds>900)s->web_terminal_idle_seconds=300;
     if (s->artwork_external_fallback_timeout<1 || s->artwork_external_fallback_timeout>5) s->artwork_external_fallback_timeout=3;
     if (!s->artwork_external_fallback_max_bytes || s->artwork_external_fallback_max_bytes>512u*1024u) s->artwork_external_fallback_max_bytes=512u*1024u;
 	if (s->port < 1 || s->port > 65535)
@@ -83,6 +89,7 @@ void settings_load(Settings *s)
 int settings_save(const Settings *s)
 {
 	char p[256], t[280];
+    if(strpbrk(s->name,"\r\n"))return -1;
 #ifdef _WIN32
 	_mkdir(dir());
 #else
@@ -103,7 +110,9 @@ int settings_save(const Settings *s)
     fprintf(f,"artwork_external_fallback_enabled=%d\nartwork_external_fallback_base_url=%s\nartwork_external_fallback_timeout=%d\nartwork_external_fallback_max_bytes=%u\n",
         s->artwork_external_fallback_enabled,s->artwork_external_fallback_base_url,
         s->artwork_external_fallback_timeout,s->artwork_external_fallback_max_bytes);
-	fflush(f);
+    fprintf(f,"web_terminal_enabled=%d\nweb_terminal_allow_root=%d\nweb_terminal_allow_remote=%d\nweb_terminal_idle_seconds=%d\n",
+        s->web_terminal_enabled,s->web_terminal_allow_root,s->web_terminal_allow_remote,s->web_terminal_idle_seconds);
+    fflush(f);
 #ifndef _WIN32
 	fsync(fileno(f));
 #endif

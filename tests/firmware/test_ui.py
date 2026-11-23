@@ -20,7 +20,8 @@ with sync_playwright() as playwright:
       window.fixture = {installed:'9.0.2 r17146', available:'9.0.2 r17157', board:5,
         state:'ready', candidateReady:true, radioPermission:false, imageSize:16032273,
         calculatedSha256:'d'.repeat(64), checksumAlgorithm:'SHA-1', lastValidated:1792942366};
-      window.load = async () => fixture;
+      window.stored = {busy:false, files:[{name:'d'.repeat(64)+'.bin', size:16032273}]};
+      window.load = async path => path === '/api/firmware/files' ? stored : fixture;
       window.writes = [];
       window.write = async (path, options) => { writes.push({path, options}); return fixture; };
       window.setTimeout = callback => { window.nextPoll = callback; return 1; };
@@ -44,6 +45,16 @@ with sync_playwright() as playwright:
       assert(find('fw-state').textContent === 'Firmware ready', 'ready state');
       assert(find('fw-permission').textContent === 'Disabled', 'permission');
       assert(find('firmware-transfer').hidden && find('firmware-cancel').hidden, 'idle progress hidden');
+      assert(find('firmware-files').textContent.includes('16032273 B'), 'stored firmware size');
+      stored.busy=true; await nextPoll();
+      assert(find('firmware-files').querySelector('button').disabled, 'handoff blocks deletion');
+      stored.busy=false; await nextPoll();
+      window.confirm=()=>true;
+      await find('firmware-files').querySelector('button').onclick();
+      assert(writes[0].path==='/api/firmware/files?file='+ 'd'.repeat(64)+'.bin' && writes[0].options.method==='DELETE', 'delete request');
+      writes.length=0;
+      stored.files=[]; await nextPoll();
+      assert(find('firmware-files-status').textContent==='No stored firmware files.', 'empty files');
       const row = find('fw-installed');
       fixture.error = '<img src=x onerror="window.injection=true">';
       fixture.available = '<script>window.injection=true</script>';
@@ -92,6 +103,7 @@ with sync_playwright() as playwright:
       fixture.state='ready'; fixture.candidateReady=true; await nextPoll();
     }''')
     if screens:
+        page.evaluate("async () => {stored.files=[{name:'d'.repeat(64)+'.bin',size:16032273}];await nextPoll();}")
         page.set_input_files('#firmware-file', {'name':'baby_9.0.2_r17157.bin', 'mimeType':'application/octet-stream', 'buffer':b'fixture'})
         page.fill('#firmware-digest', '9ab354c46ae98027d5a3164c2ae13166875d2c87')
         page.locator('#firmware-digest').blur()

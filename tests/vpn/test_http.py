@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real async VPN IPC bridge, authentication, CSRF, limits and secret redaction."""
-import json,os,socket,subprocess,sys,tempfile,time,urllib.request
+import json,os,re,socket,subprocess,sys,tempfile,time,urllib.request
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'monitor'))
 from test_monitor_http import request,pair
@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='vpn-http-') as folder:
   assert call('/profiles/'+ident,'DELETE')[0]==200
   # Static source assets and package flattening both reference the new page.
   index=Path(ASSETS,'index.html').read_text();assert 'data-page="vpn"' in index and 'vpn.js?v=4' in index
-  assert 'vpn:window.vpnPage' in Path(ASSETS,'js/app.js').read_text()
+  assert re.search(r'\bvpn\s*:\s*window\.vpnPage\b',Path(ASSETS,'js/app.js').read_text())
   print('VPN HTTP: auth, trusted Jive access, CSRF, bounds, async CRUD, validation, redaction and read-only policy passed')
  finally:
   web.terminate();web.wait(timeout=5);manager.terminate();manager.wait(timeout=12)

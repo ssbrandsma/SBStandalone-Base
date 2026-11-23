@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WP1 unprivileged terminal fixture</title><link rel="stylesheet" href="/vendor/xterm.css"></head>
+<body><h1>WP1 host terminal</h1><p>Loopback-only, unprivileged disposable fixture. No Linux credentials. Not a production portal.</p>
+<form id="fixture"><label>Disposable fixture token <input id="token" type="password" autocomplete="off" maxlength="64" required></label><button>Connect</button></form>
+<p id="status" role="status">Disconnected</p><button id="disconnect" disabled>Disconnect</button>
+<div id="terminal"></div><script src="/vendor/xterm.js"></script><script src="/vendor/addon-fit.js"></script><script src="/terminal.js"></script></body></html>

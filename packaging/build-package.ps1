@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet("baby", "fab4", "all")]
+    [ValidateSet("baby", "fab4", "rg35xxh", "all")]
     [string]$Target = "baby",
     [string]$BaseUrl = $env:SB_RELEASE_BASE_URL,
     [string]$OutputDirectory,

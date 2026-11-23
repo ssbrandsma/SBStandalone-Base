@@ -40,6 +40,7 @@ REQUIRED = {
     "patch-squeezeplay-artwork.sh",
 }
 EXECUTABLES = {
+    "sb-terminal-helper",
     "sb-tinysc-control",
     "sbvpn",
     "svgpngrenderer",
@@ -61,7 +62,7 @@ APPLET_FILES = {
     "StandaloneBaseApplet.lua", "StandaloneBaseMeta.lua", "Platform.lua",
     "StorageManager.lua", "ExtendedStorageState.lua", "TimeSync.lua", "TimeResolver.lua",
     "RemoteBridge.lua", "ServerMigration.lua", "NetworkAddress.lua", "ImageRender.lua",
-    "ArtworkUrlNormalizer.lua", "Artwork.lua", "InstallerCompat.lua", "InstallerTransaction.lua", "HttpTrace.lua",
+    "ArtworkUrlNormalizer.lua", "Artwork.lua", "InstallerCompat.lua", "InstallerTransaction.lua", "CrashArchive.lua", "HttpTrace.lua",
     "FirmwareUpdates.lua", "AlarmPlayback.lua", "LifecycleHeartbeat.lua", "strings.txt", "build-target",
     "NetworkProfile.lua", "NetworkMusic.lua", "PlaybackFenceV6.lua", "OwnershipHooks.lua",
     "OwnershipRuntime.lua", "OwnershipClient.lua", "OwnershipHttp.lua",
@@ -138,13 +139,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def applet_inventory(radio):
+def applet_inventory(radio, selected=None):
     root = TARGETS[0]
     # Same merged UnionFS destination as normal deployment; reject redirects.
     parents = ["/usr", "/usr/share", "/usr/share/jive", "/usr/share/jive/applets", root]
     radio.run(" && ".join("test -d " + shlex.quote(p) + " && test ! -L " + shlex.quote(p) for p in parents), attempts=1)
     files = []
-    for name in sorted(APPLET_FILES):
+    for name in sorted(APPLET_FILES if selected is None else selected):
         path = shlex.quote(root + "/" + name)
         result = radio.run(f'if test -L {path}; then echo LINK; elif test -f {path}; then echo FILE; '
                            f'elif test -e {path}; then echo OTHER; else echo ABSENT; fi', attempts=1)
@@ -169,8 +170,8 @@ def load_applet_backup(directory, host):
     manifest = json.loads((directory / "manifest.json").read_text())
     archive = (directory / "originals.tar").read_bytes()
     if (manifest.get("schema") != "SB_APPLET_ONLY_1" or manifest.get("host") != host or
-            manifest.get("root") != TARGETS[0] or set(manifest["new"]) != APPLET_FILES or
-            not set(manifest["original"]).issubset(APPLET_FILES) or digest(archive) != manifest["archive_sha256"]):
+            manifest.get("root") != TARGETS[0] or set(manifest["new"]) not in (APPLET_FILES, APPLET_FILES - {"CrashArchive.lua"}) or
+            not set(manifest["original"]).issubset(manifest["new"]) or digest(archive) != manifest["archive_sha256"]):
         raise ValueError("applet backup manifest mismatch")
     found = set()
     with tarfile.open(fileobj=io.BytesIO(archive)) as source:
@@ -202,8 +203,9 @@ def atomic_replace(radio, source, target, mode):
 
 
 def applet_restore(radio, manifest, stage, names=None):
-    _, current = applet_inventory(radio)
-    for name in reversed(sorted(APPLET_FILES if names is None else names)):
+    selected=set(manifest["new"])
+    _, current = applet_inventory(radio,selected)
+    for name in reversed(sorted(selected if names is None else names)):
         record = current.get(name)
         old = manifest["original"].get(name)
         allowed = {manifest["new"][name]}
@@ -215,7 +217,7 @@ def applet_restore(radio, manifest, stage, names=None):
             applet_replace(radio, stage + "/original/" + name, name, old["mode"])
         elif record:
             radio.run("rm -f " + shlex.quote(TARGETS[0] + "/" + name), attempts=1)
-    _, restored = applet_inventory(radio)
+    _, restored = applet_inventory(radio,selected)
     if restored != manifest["original"]:
         raise RuntimeError("original applet metadata/hash restoration did not verify")
 

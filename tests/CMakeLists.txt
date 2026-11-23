@@ -92,6 +92,9 @@ endif()
 
 find_program(NODE_EXECUTABLE NAMES node nodejs)
 if(NODE_EXECUTABLE)
+  add_test(NAME crash_archive_frontend COMMAND ${NODE_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/logs/test_crash_frontend.js
+    ${CMAKE_SOURCE_DIR}/native/sbwebserver/web/js/logs.js)
   add_test(NAME remote_pixel_decode COMMAND ${NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/remote/test_pixels.js ${CMAKE_SOURCE_DIR}/native/sbwebserver/web/js/remote.js)
   add_test(NAME process_monitor_frontend COMMAND ${NODE_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/monitor/test_performance_logic.js
@@ -138,7 +141,7 @@ if(NOT WIN32)
     add_test(NAME repository_xml_sources COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/repository/test_xml_sources.py $<TARGET_FILE:sbwebserver_catalog_test> ${CMAKE_SOURCE_DIR}/native/sbwebserver/web)
     target_include_directories(sbwebserver_catalog_test PRIVATE
       ../native/sbwebserver/src ../native/sbwebserver/third_party ../native/sbwebserver/third_party/yxml ../native/sbbase/include)
-    target_compile_definitions(sbwebserver_catalog_test PRIVATE _GNU_SOURCE SB_CATALOG_TESTING SB_REPOSITORY_TESTING SB_VPN_TESTING SB_FIRMWARE_TESTING SB_IMAGE_TESTING
+    target_compile_definitions(sbwebserver_catalog_test PRIVATE _GNU_SOURCE SB_CATALOG_TESTING SB_REPOSITORY_TESTING SB_VPN_TESTING SB_FIRMWARE_TESTING SB_IMAGE_TESTING SB_TERMINAL_TESTING
       MG_ENABLE_EPOLL=0 MG_ENABLE_POLL=1 MG_ENABLE_DIRLIST=0 MG_ENABLE_SSI=0)
     find_package(ZLIB REQUIRED)
     target_link_libraries(sbwebserver_catalog_test PRIVATE Threads::Threads ZLIB::ZLIB)
@@ -237,11 +240,13 @@ if(NOT WIN32)
     add_test(NAME configuration_backup COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_CURRENT_SOURCE_DIR}/backup/test_backup.py $<TARGET_FILE:sbwebserver> ${CMAKE_SOURCE_DIR}/native/sbwebserver/web $<TARGET_FILE:backup_rename_fault>)
     add_test(NAME system_log_viewer COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/logs/test_logs_http.py $<TARGET_FILE:sbwebserver> ${CMAKE_SOURCE_DIR}/native/sbwebserver/web)
+    add_test(NAME crash_archive_native COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/logs/test_crash_archive.py -v)
+    add_test(NAME crash_archive_http COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/logs/test_crash_http.py $<TARGET_FILE:sbwebserver> ${CMAKE_SOURCE_DIR}/native/sbwebserver/web $<TARGET_FILE:sb-storage-helper>)
     add_test(NAME process_monitor COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/monitor/test_monitor_http.py $<TARGET_FILE:sbwebserver> ${CMAKE_SOURCE_DIR}/native/sbwebserver/web)
     add_test(NAME cpu_accounting_diagnostic COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_CURRENT_SOURCE_DIR}/monitor/test_cpu_diagnostic.py)
     set_tests_properties(applet_repository svg_image_http remote_http
-      radio_management_http web_access_pairing system_log_viewer process_monitor
+      radio_management_http web_access_pairing system_log_viewer crash_archive_http process_monitor
       PROPERTIES ENVIRONMENT "SB_CATALOG_SYNC_DISABLED=1")
   endif()
 endif()
@@ -470,6 +475,15 @@ if(UNIX AND TARGET sbbase)
   add_test(NAME installer_transaction COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/images/test_installer_transaction.py
     ${CMAKE_SOURCE_DIR} $<TARGET_FILE:restart_probe_fixture> -v)
   set_tests_properties(installer_transaction PROPERTIES TIMEOUT 60)
+  add_test(NAME base_service_identity COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/images/test_service_identity.py -v)
+  set_tests_properties(base_service_identity PROPERTIES TIMEOUT 30)
+  add_test(NAME crash_archive_service COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/logs/test_crash_service.py -v)
+  set_tests_properties(crash_archive_service PROPERTIES TIMEOUT 30)
+  add_test(NAME upnp_native_network_profile COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/upnp/test_native_network_profile.py -v)
+  set_tests_properties(upnp_native_network_profile PROPERTIES TIMEOUT 30)
   target_compile_options(restart_probe_fixture PRIVATE -Wall -Wextra -Wpedantic -Werror)
   add_test(NAME maintenance_primitives COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/music/test_maintenance_helper.py
     $<TARGET_FILE:maintenance_helper_fixture> $<TARGET_FILE:sb_maintenance_helper> $<TARGET_FILE:maintenance_jive_fixture> -v)
@@ -573,4 +587,21 @@ endif()
 
 if(Python3_Interpreter_FOUND)
  add_test(NAME upnp_package_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/upnp/test_package_contract.py ${CMAKE_SOURCE_DIR})
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND SB_WEB_TLS AND Python3_EXECUTABLE AND TARGET sb-terminal-helper-test)
+  add_dependencies(sbwebserver_catalog_test sb-terminal-helper-test)
+  add_dependencies(sbwebserver_music_test sb-terminal-helper-test)
+  foreach(variant normal music)
+    set(terminal_music_args)
+    if(variant STREQUAL "music")
+      list(APPEND terminal_music_args --music $<TARGET_FILE:sbwebserver_music_test>)
+    endif()
+    add_test(NAME terminal_${variant} COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/terminal/run_isolated.py
+      --web $<TARGET_FILE:sbwebserver_catalog_test>
+      --helper $<TARGET_FILE:sb-terminal-helper-test>
+      --assets ${CMAKE_SOURCE_DIR}/native/sbwebserver/web ${terminal_music_args})
+    set_tests_properties(terminal_${variant} PROPERTIES RUN_SERIAL TRUE TIMEOUT 150 SKIP_RETURN_CODE 77)
+  endforeach()
 endif()

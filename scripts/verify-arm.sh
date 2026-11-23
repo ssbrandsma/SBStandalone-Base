@@ -3,7 +3,7 @@ set -eu
 platform=$1
 out=$2
 readelf=${3:-readelf}
-for binary in sbbase sbwebserver sbproxy sb-storage-helper sb-storage-updater svgpngrenderer sbvpn; do
+for binary in sb-terminal-helper sbbase sbwebserver sbproxy sb-storage-helper sb-storage-updater svgpngrenderer sbvpn; do
   f="$out/$binary"
   if test "$binary" = sbvpn && ! test -f "$f"; then continue; fi
   test -x "$f"

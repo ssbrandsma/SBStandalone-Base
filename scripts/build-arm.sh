@@ -70,6 +70,11 @@ mkdir -p "$out"
   "$root/native/sbbase/src/output_queue.c" "$root/native/sbbase/src/slim_controller.c" \
   "$root/native/sbbase/src/lms_command.c" "$root/native/common/music_contracts.c" -o "$out/sbbase"
 
+# Local account/PTY helper, no listener and no setuid installation.
+"$cc" -static $flags -D_GNU_SOURCE -std=c99 -Wall -Wextra -Wpedantic -Wl,--gc-sections \
+  "$root/native/sbterminal/helper.c" "$root/native/sbterminal/account.c" -o "$out/sb-terminal-helper"
+"$strip" --strip-all "$out/sb-terminal-helper"
+
 ARM_TOOLCHAIN_DIR="$toolchain" SB_LIFECYCLE_OUTPUT="$out" \
   sh "$root/scripts/build-lifecycle-arm.sh" "$platform"
 
@@ -77,7 +82,7 @@ ARM_TOOLCHAIN_DIR="$toolchain" SB_LIFECYCLE_OUTPUT="$out" \
   -D_GNU_SOURCE -D_POSIX_C_SOURCE=200809L -DMG_ENABLE_EPOLL=0 -DMG_ENABLE_POLL=1 \
   -DMG_ENABLE_DIRLIST=0 -DMG_ENABLE_SSI=0 -DMG_TLS=MG_TLS_WOLFSSL -I"$portal_prefix/include" -I"$portal_prefix/include/wolfssl" -include "$root/native/sbwebserver/src/portal_tls_config.h" -I"$root/native/sbwebserver/src" -I"$image_prefix/include" -I"$root/native/sbbase/include" \
   -I"$root/native/sbwebserver/third_party" -I"$root/native/sbwebserver/third_party/yxml" "$root/native/sbwebserver/src/"*.c \
-  "$root/native/sbwebserver/third_party/mongoose.c" "$root/native/sbwebserver/third_party/yxml/yxml.c" "$root/native/sbbase/src/alarms.c" "$root/native/sbbase/src/nowplaying.c" "$image_prefix/lib/libz.a" "$portal_prefix/lib/libwolfssl.a" -o "$out/sbwebserver"
+  "$root/native/sbwebserver/third_party/mongoose.c" "$root/native/sbwebserver/third_party/yxml/yxml.c" "$root/native/sbbase/src/alarms.c" "$root/native/sbbase/src/nowplaying.c" "$root/native/common/crash_archive.c" "$image_prefix/lib/libz.a" "$portal_prefix/lib/libwolfssl.a" -o "$out/sbwebserver"
 
 "$cc" -static $flags -std=c99 -Wall -Wextra -Wpedantic -pthread -Wl,--gc-sections \
   -D_GNU_SOURCE -I"$wolf_prefix/include" -I"$tls_prefix/include" "$root/native/sbproxy/sbproxy.c" \
@@ -86,7 +91,7 @@ ARM_TOOLCHAIN_DIR="$toolchain" SB_LIFECYCLE_OUTPUT="$out" \
   "$tls_prefix/lib/libcurl.a" "$wolf_prefix/lib/libwolfssl.a" -o "$out/sbproxy"
 
 "$cc" -static $flags -std=c99 -Wall -Wextra -Wpedantic -Wl,--gc-sections \
-  "$root/native/sbstorage/sb_storage_helper.c" -o "$out/sb-storage-helper"
+  "$root/native/sbstorage/sb_storage_helper.c" "$root/native/common/crash_archive.c" -o "$out/sb-storage-helper"
 
 "$cc" -static $flags -std=c99 -Wall -Wextra -Wpedantic -Wl,--gc-sections \
   "$root/native/sbstorage/sb_storage_updater.c" -o "$out/sb-storage-updater"

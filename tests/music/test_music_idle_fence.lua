@@ -1,6 +1,7 @@
 -- Real Radio/Spotify constructor and start methods; instrumented firmware only.
 local base,radioRoot,spotifyRoot=assert(arg[1]),assert(arg[2]),assert(arg[3])
 local function nop() end
+package.loaded['jive.utils.log']={logger=function()return {info=nop,warn=nop,error=nop,debug=nop}end}
 package.loaded['applets.StandaloneBase.OwnershipHooks']=dofile(base..'/applet/OwnershipHooks.lua')
 local timers={}
 package.loaded['loop.simple']={class=nop}

@@ -49,6 +49,7 @@ def run(binary,base,radio,spotify,qobuz):
     timers,trace={},{}
     local nop=function() end
     log={info=nop,warn=nop,error=nop,debug=nop}
+    package.loaded['jive.utils.log']={logger=function() return log end}
     package.loaded['loop.simple']={class=nop}
     package.loaded['jive.ui.Timer']=function(ms,callback,once)
         local t={callback=callback,start=function(self) self.running=true end,stop=function(self) self.running=false end}

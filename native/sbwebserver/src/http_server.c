@@ -1,4 +1,5 @@
 #include "portal.h"
+#include "terminal.h"
 /*
  * Management HTTP routing and Mongoose event-loop integration.
  *
@@ -747,6 +748,7 @@ static void fn(struct mg_connection *c, int ev, void *data)
 	Server *s = c->fn_data;
  if(portal_event(c,ev,data))return;
  if(ev==MG_EV_HTTP_HDRS&&!portal_host_ok(c,data)){error(c,400,"Invalid portal Host");c->is_draining=1;return;}
+ if(terminal_event(c,ev,data))return;
     if(vpn_http_headers(c,ev,data))return;
     if (repo_sources_headers(c,ev,data)) return;
 	int firmware_readonly = 0;
@@ -811,10 +813,15 @@ int http_server_run(int port, const char *root)
 	Server s;
 	memset(&s, 0, sizeof s);
 	s.root = root;
+    terminal_init(root);
 	auth_init();
 
 	firmware_init(port);
+#ifdef SB_TERMINAL_TESTING
+    snprintf(url,sizeof url,"http://%s:%d",getenv("SB_TERMINAL_TEST_ROOT")?"127.0.0.1":"0.0.0.0",port);
+#else
 	snprintf(url, sizeof url, "http://0.0.0.0:%d", port);
+#endif
 	fprintf(stderr, "SBWebserver: binding %s\n", url);
 	struct mg_mgr mgr;
 	mg_mgr_init(&mgr);
@@ -830,12 +837,14 @@ int http_server_run(int port, const char *root)
 	fprintf(stderr, "SBWebserver: bound %s\n", url);
  portal_init(&mgr,port,fn,&s);
  remote_init(d);
-	while (!shutdown_requested) {
+	while (!shutdown_requested || terminal_active()) {
+        if(shutdown_requested)terminal_shutdown();
+        terminal_tick();
 #if defined(SB_MUSIC_PLAYBACK_TESTING) || defined(SB_MUSIC_RUNTIME)
 		sb_web_music_tick();
-		mg_mgr_poll(&mgr, sb_web_music_enabled() ? 10 : 100);
+		mg_mgr_poll(&mgr, (sb_web_music_enabled() || terminal_active()) ? 10 : 100);
 #else
-		mg_mgr_poll(&mgr, 100);
+		mg_mgr_poll(&mgr, terminal_active()?10:100);
 #endif
 		image_render_tick(&mgr);
 		catalog_sync_tick(&mgr);

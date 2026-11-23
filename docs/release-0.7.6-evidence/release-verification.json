@@ -1,0 +1,29 @@
+[
+  {
+    "target": "baby",
+    "version": "0.7.6",
+    "file": "StandaloneBase-0.7.6-baby.zip",
+    "bytes": 3508385,
+    "members": 104,
+    "executables": 12,
+    "sha256": "1d82dc2d4b22e5851a120c5f5bb55ba7f40a93f7fd4ef17019c1821d98750fd0"
+  },
+  {
+    "target": "fab4",
+    "version": "0.7.6",
+    "file": "StandaloneBase-0.7.6-fab4.zip",
+    "bytes": 3404578,
+    "members": 102,
+    "executables": 12,
+    "sha256": "b7c8066af2c528ad16e00ba04c47ef5868055d882224ccbeaacf19005b0f707a"
+  },
+  {
+    "target": "rg35xxh",
+    "version": "0.7.6",
+    "file": "StandaloneBase-0.7.6-rg35xxh.zip",
+    "bytes": 3517730,
+    "members": 97,
+    "executables": 9,
+    "sha256": "9f5429ac4d6ea90cbcca461337491a5d2eca0139eb2e5945a6977664ded46a1e"
+  }
+]

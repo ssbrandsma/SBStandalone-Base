@@ -1,0 +1,307 @@
+[
+  {
+    "reason": "UNKNOWN",
+    "code": 1,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_PRIVILEGE",
+    "code": 100,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_LOGIN",
+    "code": 101,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_VERSION",
+    "code": 102,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_PASSWD",
+    "code": 103,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_PAM",
+    "code": 104,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_NSS",
+    "code": 105,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_IPC",
+    "code": 106,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_FDS",
+    "code": 107,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_CORE",
+    "code": 108,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_PARENT",
+    "code": 109,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_PIPE",
+    "code": 110,
+    "stage": "environment"
+  },
+  {
+    "reason": "ENV_FORK",
+    "code": 111,
+    "stage": "environment"
+  },
+  {
+    "reason": "ACCOUNT_LOOKUP",
+    "code": 200,
+    "stage": "account"
+  },
+  {
+    "reason": "ACCOUNT_MISSING",
+    "code": 201,
+    "stage": "account"
+  },
+  {
+    "reason": "ACCOUNT_METADATA",
+    "code": 202,
+    "stage": "account"
+  },
+  {
+    "reason": "SHADOW_LOOKUP",
+    "code": 203,
+    "stage": "account"
+  },
+  {
+    "reason": "SHADOW_MISSING",
+    "code": 204,
+    "stage": "account"
+  },
+  {
+    "reason": "POLICY_ROOT",
+    "code": 300,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_SHELL",
+    "code": 301,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_NOLOGIN",
+    "code": 302,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_SHADOW_TRUST",
+    "code": 303,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_CLOCK",
+    "code": 304,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_MUST_CHANGE",
+    "code": 305,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_FUTURE_DATE",
+    "code": 306,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_ACCOUNT_EXPIRED",
+    "code": 307,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_PASSWORD_EXPIRED",
+    "code": 308,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_EMPTY",
+    "code": 309,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_LOCKED",
+    "code": 310,
+    "stage": "policy"
+  },
+  {
+    "reason": "POLICY_HASH",
+    "code": 311,
+    "stage": "policy"
+  },
+  {
+    "reason": "HASH_CRYPT",
+    "code": 400,
+    "stage": "hash"
+  },
+  {
+    "reason": "HASH_MISMATCH",
+    "code": 401,
+    "stage": "hash"
+  },
+  {
+    "reason": "AUTH_TIMEOUT",
+    "code": 410,
+    "stage": "authentication"
+  },
+  {
+    "reason": "AUTH_FRAME",
+    "code": 411,
+    "stage": "authentication"
+  },
+  {
+    "reason": "AUTH_CANCELLED",
+    "code": 412,
+    "stage": "authentication"
+  },
+  {
+    "reason": "PTY_OPEN",
+    "code": 500,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_NONBLOCK",
+    "code": 501,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_OWNER",
+    "code": 502,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_SECURETTY",
+    "code": 503,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_PROOF_PIPE",
+    "code": 504,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_FORK",
+    "code": 505,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_SESSION",
+    "code": 506,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_CONTROL",
+    "code": 507,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_STDIO",
+    "code": 508,
+    "stage": "pty"
+  },
+  {
+    "reason": "PTY_FDS",
+    "code": 509,
+    "stage": "pty"
+  },
+  {
+    "reason": "IDENTITY_GROUPS",
+    "code": 600,
+    "stage": "identity"
+  },
+  {
+    "reason": "IDENTITY_GID",
+    "code": 601,
+    "stage": "identity"
+  },
+  {
+    "reason": "IDENTITY_UID",
+    "code": 602,
+    "stage": "identity"
+  },
+  {
+    "reason": "IDENTITY_VERIFY",
+    "code": 603,
+    "stage": "identity"
+  },
+  {
+    "reason": "IDENTITY_HOME",
+    "code": 604,
+    "stage": "identity"
+  },
+  {
+    "reason": "SHELL_EXEC",
+    "code": 700,
+    "stage": "shell"
+  },
+  {
+    "reason": "SHELL_PROOF_TIMEOUT",
+    "code": 701,
+    "stage": "shell"
+  },
+  {
+    "reason": "SHELL_PROOF_DATA",
+    "code": 702,
+    "stage": "shell"
+  },
+  {
+    "reason": "SHELL_PREEXEC_SIGNAL",
+    "code": 703,
+    "stage": "shell"
+  },
+  {
+    "reason": "TRANSPORT_SOCKET",
+    "code": 800,
+    "stage": "transport"
+  },
+  {
+    "reason": "TRANSPORT_FORK",
+    "code": 801,
+    "stage": "transport"
+  },
+  {
+    "reason": "TRANSPORT_DUP",
+    "code": 802,
+    "stage": "transport"
+  },
+  {
+    "reason": "TRANSPORT_FLAGS",
+    "code": 803,
+    "stage": "transport"
+  },
+  {
+    "reason": "HELPER_EXEC",
+    "code": 804,
+    "stage": "transport"
+  },
+  {
+    "reason": "HELPER_EXIT",
+    "code": 805,
+    "stage": "transport"
+  },
+  {
+    "reason": "HELPER_SIGNAL",
+    "code": 806,
+    "stage": "transport"
+  }
+]

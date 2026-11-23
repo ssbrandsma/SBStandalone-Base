@@ -1,0 +1,135 @@
+{
+  "baby": {
+    "package": "StandaloneBase-0.7.5-baby.zip",
+    "package_bytes": 4676012,
+    "sha256": "1d152a4918ddc70eae65333dfa85a6dc7afda8267a66c16fc0e5315d7ac3fa69",
+    "native": {
+      "normal": {
+        "baseline_bytes": 870264,
+        "bytes": 890748,
+        "increase_bytes": 20484,
+        "compressed_increase_bytes": 11311
+      },
+      "network": {
+        "baseline_bytes": 886652,
+        "bytes": 903036,
+        "increase_bytes": 16384,
+        "compressed_increase_bytes": 9680
+      }
+    },
+    "added_members": {
+      "XTERM-FIT-LICENSE": {
+        "bytes": 1103,
+        "compressed_bytes": 652
+      },
+      "XTERM-LICENSE": {
+        "bytes": 1261,
+        "compressed_bytes": 728
+      },
+      "sb-terminal-helper": {
+        "bytes": 95000,
+        "compressed_bytes": 53391
+      },
+      "terminal-defaults.json": {
+        "bytes": 129,
+        "compressed_bytes": 72
+      },
+      "terminal-fit.js": {
+        "bytes": 1521,
+        "compressed_bytes": 626
+      },
+      "terminal-xterm.css": {
+        "bytes": 7112,
+        "compressed_bytes": 2491
+      },
+      "terminal-xterm.js": {
+        "bytes": 488663,
+        "compressed_bytes": 121068
+      },
+      "terminal.css": {
+        "bytes": 1300,
+        "compressed_bytes": 603
+      },
+      "terminal.html": {
+        "bytes": 2112,
+        "compressed_bytes": 914
+      },
+      "terminal.js": {
+        "bytes": 6251,
+        "compressed_bytes": 2317
+      }
+    },
+    "expanded_terminal_members_and_native_increase": 641320,
+    "compressed_terminal_members_and_native_increase_excluding_zip_headers": 203853
+  },
+  "fab4": {
+    "package": "StandaloneBase-0.7.5-fab4.zip",
+    "package_bytes": 4569221,
+    "sha256": "7a05b17e4fdc9c4fd3b1d15fef030143b50a107238af42591c106656711d7351",
+    "native": {
+      "normal": {
+        "baseline_bytes": 866168,
+        "bytes": 890748,
+        "increase_bytes": 24580,
+        "compressed_increase_bytes": 12774
+      },
+      "network": {
+        "baseline_bytes": 882556,
+        "bytes": 903036,
+        "increase_bytes": 20480,
+        "compressed_increase_bytes": 11003
+      }
+    },
+    "added_members": {
+      "XTERM-FIT-LICENSE": {
+        "bytes": 1103,
+        "compressed_bytes": 652
+      },
+      "XTERM-LICENSE": {
+        "bytes": 1261,
+        "compressed_bytes": 728
+      },
+      "sb-terminal-helper": {
+        "bytes": 95000,
+        "compressed_bytes": 53307
+      },
+      "terminal-defaults.json": {
+        "bytes": 129,
+        "compressed_bytes": 72
+      },
+      "terminal-fit.js": {
+        "bytes": 1521,
+        "compressed_bytes": 626
+      },
+      "terminal-xterm.css": {
+        "bytes": 7112,
+        "compressed_bytes": 2491
+      },
+      "terminal-xterm.js": {
+        "bytes": 488663,
+        "compressed_bytes": 121068
+      },
+      "terminal.css": {
+        "bytes": 1300,
+        "compressed_bytes": 603
+      },
+      "terminal.html": {
+        "bytes": 2112,
+        "compressed_bytes": 914
+      },
+      "terminal.js": {
+        "bytes": 6251,
+        "compressed_bytes": 2317
+      }
+    },
+    "expanded_terminal_members_and_native_increase": 649512,
+    "compressed_terminal_members_and_native_increase_excluding_zip_headers": 206555
+  },
+  "previous_baby_package_comparison": {
+    "name": "StandaloneBase-0.7.5-baby.zip",
+    "sha256": "fdc6685a44c4a9cb39e5b5af50156ff87894057107018fc6682b266a684e638c",
+    "bytes": 4470358,
+    "whole_package_increase_bytes": 205654,
+    "scope": "Whole candidate comparison, including unrelated accumulated changes; not a terminal-only delta."
+  }
+}

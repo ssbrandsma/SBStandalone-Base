@@ -1,0 +1,8 @@
+-- proxy health: 200
+-- proxy artwork bad dims: 400
+-- proxy artwork not-http: 404
+-- web root: 200
+-- web snapshot unauth: 401
+-- terminal rejects HTTP: 426
+-- base nowplaying: {"api_version":1,"active":false,"source":"","name":"","generation":0,"state":"stopped","live":false,"position_ms":0,"duration_ms":0,"duration_known":false,"trac
+rg35xxh service smoke passed

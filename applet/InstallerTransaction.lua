@@ -17,42 +17,6 @@ function M.new(parent,names,options)
     assert(type(parent)=="string" and parent:sub(1,1)=="/" and not parent:find("[\r\n%z]") and not parent:find("/../",1,true),"Invalid applet directory")
     local named=0;for name in pairs(names) do named=named+1;assert(named<=32 and safeName(name),"Invalid applet selection") end
     self.root=parent.."/.standalone-install"
-    local recovered
-    if attr(self.root) then
-        local file=assert(files.open(self.root.."/receipt.json","rb"),"Missing previous installer receipt")
-        local previous=json.decode(file:read(262145));file:close()
-        assert(previous and previous.parent==parent and previous.schema=="SB_APPLET_INSTALL_1","Invalid installer receipt")
-        assert(previous.state=="PREPARED" or previous.state=="COMMITTING" or previous.state=="COMMITTED_ON_DISK" or previous.state=="ROLLED_BACK","Invalid installer state")
-        if options.recover then
-            assert(previous.state~="COMMITTED_ON_DISK" or (type(options.quiescent)=="function" and options.quiescent()),"Committed rollback requires independent quiescence proof")
-            recovered=previous
-        else
-            assert(previous.state=="COMMITTED_ON_DISK" or previous.state=="ROLLED_BACK","A previous installer transaction needs explicit recovery")
-            assert(not attr(parent.."/.standalone-previous"),"Previous rollback slot must be archived before another installation")
-            assert(system.rename(self.root,parent.."/.standalone-previous"))
-        end
-    end
-    if not recovered then assert(fs.mkdir(self.root),"Installer transaction already active") end
-    local function quote(path)return "'"..path:gsub("'","'\\''").."'"end
-    local function setMode(path,mode,kind)
-        local result=(system.execute or os.execute)("chmod "..mode.." "..quote(path))
-        -- LuaFileSystem 1.2 has no permissions attribute. Establish actual
-        -- mode/ownership before downloading, while a shell can still fork.
-        local probe,reason=(files.popen or io.popen)("LC_ALL=C ls -ldn "..quote(path).." 2>/dev/null","r")
-        assert(probe,"Cannot inspect installer permissions: "..tostring(reason))
-        local line=probe:read(1024);probe:close()
-        local permissions,uid,gid=(line or ""):match("^(%S+)%s+%d+%s+(%d+)%s+(%d+)%s+")
-        local expected=kind..(mode=="700" and "rwx------" or "rwxr-xr-x")
-        assert(permissions==expected and uid=="0" and gid=="0","Cannot set installer mode "..mode..": "..path.." (status "..tostring(result)..", observed "..tostring(permissions)..")")
-    end
-    setMode(self.root,"700","d")
-    directory(self.root.."/new");directory(self.root.."/old")
-    local record=recovered or {schema="SB_APPLET_INSTALL_1",parent=parent,state="PREPARED",applets={}}
-    local function journal()
-        local file=assert(files.open(self.root.."/receipt.json.new","wb"))
-        assert(file:write(json.encode(record)));assert(file:close())
-        assert(system.rename(self.root.."/receipt.json.new",self.root.."/receipt.json"))
-    end
     local function inventory(root)
         local result,total,count={},0,0
         local function visit(path,prefix,depth)
@@ -84,6 +48,105 @@ function M.new(parent,names,options)
         for key,value in pairs(b) do if a[key]~=value then return false end end
         return true
     end
+    -- Keep the latest completed transaction until its replacement is committed.
+    -- Only the older completed slot expires. Retire by rename first so an
+    -- interrupted cleanup can resume without touching the latest rollback.
+    local retired=parent.."/.standalone-retired"
+    local function completed(path)
+        local value=attr(path)
+        assert(value and value.mode=="directory","Unsafe rollback directory")
+        local receipt=attr(path.."/receipt.json")
+        assert(receipt and receipt.mode=="file","Missing rollback receipt")
+        assert(not attr(path.."/receipt.json.new"),"Rollback journal needs recovery")
+        local file=assert(files.open(path.."/receipt.json","rb"))
+        local record=json.decode(file:read(262145));file:close()
+        assert(record and record.schema=="SB_APPLET_INSTALL_1" and record.parent==parent
+            and (record.state=="COMMITTED_ON_DISK" or record.state=="ROLLED_BACK")
+            and type(record.applets)=="table","Unfinished or invalid rollback receipt")
+        local expected={};local count=0
+        for name,row in pairs(record.applets) do
+            count=count+1
+            assert(count<=32 and safeName(name) and type(row)=="table" and type(row.old)=="table"
+                and type(row.existed)=="boolean","Invalid rollback inventory")
+            if record.state=="COMMITTED_ON_DISK" and row.existed then
+                for member,digest in pairs(row.old) do
+                    assert(type(member)=="string" and #member>0 and member:sub(1,1)~="/"
+                        and not member:find("[%z\r\n\\]") and not member:find("//",1,true),"Unsafe rollback member")
+                    for part in member:gmatch("[^/]+") do assert(part~="." and part~="..","Unsafe rollback member") end
+                    assert(type(digest)=="string" and #digest==40 and digest:match("^%x+$"),"Invalid rollback digest")
+                    expected["old/"..name.."/"..member]=digest
+                end
+            end
+        end
+        assert(count>0,"Empty rollback receipt")
+        return expected
+    end
+    local function verifyCompleted(path,partial)
+        local expected=completed(path)
+        local actual=inventory(path);actual["receipt.json"]=nil
+        if partial then
+            for member,digest in pairs(actual) do assert(expected[member]==digest,"Changed retired rollback file") end
+        else assert(same(actual,expected),"Changed rollback backup requires review") end
+    end
+    local function cleanRetired()
+        if not attr(retired) then return end
+        assert(attr(retired).mode=="directory","Unsafe retired rollback directory")
+        local empty=true;for name in fs.dir(retired) do if name~="." and name~=".." then empty=false end end
+        if not empty then verifyCompleted(retired,true) end
+        local function discard(path)
+            for name in fs.dir(path) do if name~="." and name~=".." and not (path==retired and name=="receipt.json") then
+                local child=path.."/"..name;local value=assert(attr(child))
+                if value.mode=="directory" then discard(child);assert(fs.rmdir(child))
+                else assert(value.mode=="file" and (system.remove or os.remove)(child),"Cannot expire old rollback file") end
+            end end
+        end
+        discard(retired)
+        if attr(retired.."/receipt.json") then assert((system.remove or os.remove)(retired.."/receipt.json")) end
+        assert(fs.rmdir(retired),"Cannot clear retired rollback directory")
+    end
+    local recovered
+    if attr(self.root) then
+        local file=assert(files.open(self.root.."/receipt.json","rb"),"Missing previous installer receipt")
+        local previous=json.decode(file:read(262145));file:close()
+        assert(previous and previous.parent==parent and previous.schema=="SB_APPLET_INSTALL_1","Invalid installer receipt")
+        assert(previous.state=="PREPARED" or previous.state=="COMMITTING" or previous.state=="COMMITTED_ON_DISK" or previous.state=="ROLLED_BACK","Invalid installer state")
+        if options.recover then
+            assert(previous.state~="COMMITTED_ON_DISK" or (type(options.quiescent)=="function" and options.quiescent()),"Committed rollback requires independent quiescence proof")
+            recovered=previous
+        else
+            assert(previous.state=="COMMITTED_ON_DISK" or previous.state=="ROLLED_BACK","A previous installer transaction needs explicit recovery")
+            -- Validate the latest slot before expiring anything older.
+            verifyCompleted(self.root,false)
+            cleanRetired()
+            if attr(parent.."/.standalone-previous") then
+                verifyCompleted(parent.."/.standalone-previous",false)
+                assert(system.rename(parent.."/.standalone-previous",retired),"Cannot retire older rollback")
+                cleanRetired()
+            end
+            assert(system.rename(self.root,parent.."/.standalone-previous"))
+        end
+    end
+    if not recovered then assert(fs.mkdir(self.root),"Installer transaction already active") end
+    local function quote(path)return "'"..path:gsub("'","'\\''").."'"end
+    local function setMode(path,mode,kind)
+        local result=(system.execute or os.execute)("chmod "..mode.." "..quote(path))
+        -- LuaFileSystem 1.2 has no permissions attribute. Establish actual
+        -- mode/ownership before downloading, while a shell can still fork.
+        local probe,reason=(files.popen or io.popen)("LC_ALL=C ls -ldn "..quote(path).." 2>/dev/null","r")
+        assert(probe,"Cannot inspect installer permissions: "..tostring(reason))
+        local line=probe:read(1024);probe:close()
+        local permissions,uid,gid=(line or ""):match("^(%S+)%s+%d+%s+(%d+)%s+(%d+)%s+")
+        local expected=kind..(mode=="700" and "rwx------" or "rwxr-xr-x")
+        assert(permissions==expected and uid=="0" and gid=="0","Cannot set installer mode "..mode..": "..path.." (status "..tostring(result)..", observed "..tostring(permissions)..")")
+    end
+    setMode(self.root,"700","d")
+    directory(self.root.."/new");directory(self.root.."/old")
+    local record=recovered or {schema="SB_APPLET_INSTALL_1",parent=parent,state="PREPARED",applets={}}
+    local function journal()
+        local file=assert(files.open(self.root.."/receipt.json.new","wb"))
+        assert(file:write(json.encode(record)));assert(file:close())
+        assert(system.rename(self.root.."/receipt.json.new",self.root.."/receipt.json"))
+    end
     for name in pairs(recovered and record.applets or names) do
         assert(safeName(name),"Invalid receipt applet name")
         local target=parent.."/"..name;local value=attr(target)
@@ -100,7 +163,7 @@ function M.new(parent,names,options)
         self.rows[#self.rows+1]=name
     end
     table.sort(self.rows);journal()
-    local executables={"sbbase","sbwebserver","sbproxy","sbvpn","sb-tinysc-control","sb-storage-helper","sb-storage-updater","svgpngrenderer","sbupnp","sbbase-network","sbwebserver-network","storage-setup.sh","storage-boot.sh","patch-squeezeplay-artwork.sh"}
+    local executables={"sb-terminal-helper","sbbase","sbwebserver","sbproxy","sbvpn","sb-tinysc-control","sb-storage-helper","sb-storage-updater","svgpngrenderer","sbupnp","sbbase-network","sbwebserver-network","storage-setup.sh","storage-boot.sh","patch-squeezeplay-artwork.sh"}
     local prepared={}
     local function sameFile(a,b)
         return a and b and a.mode=="file" and b.mode=="file" and a.ino~=nil and a.dev~=nil
@@ -154,6 +217,7 @@ function M.new(parent,names,options)
             -- rg35xxh ships no TinySC control or SqueezeOS storage helpers.
             local binaries={"sbbase","sbwebserver","sbproxy","sbvpn","sb-tinysc-control","sb-storage-helper","sb-storage-updater","svgpngrenderer","sbupnp","sbbase-network","sbwebserver-network"}
             if platform=="rg35xxh" then binaries={"sbbase","sbwebserver","sbproxy","sbvpn","svgpngrenderer","sbupnp","sbbase-network","sbwebserver-network"} end
+            if entries["sb-terminal-helper"] then binaries[#binaries+1]="sb-terminal-helper" end
             for _,binary in ipairs(binaries) do
                 assert(entries[binary],"Missing native runtime member: "..binary)
                 local image=assert(files.open(path.."/"..binary,"rb"))

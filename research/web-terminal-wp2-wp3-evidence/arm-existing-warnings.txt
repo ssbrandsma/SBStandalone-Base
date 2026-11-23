@@ -1,0 +1,120 @@
+/tmp/sb-vpn-source/native/sbwebserver/src/image_render.c: In function ‘image_render_handle’:
+/tmp/sb-vpn-source/native/sbwebserver/src/image_render.c:1098:51: warning: ‘/job.XXXXXX’ directive output may be truncated writing 11 bytes into a region of size between 1 and 128 [-Wformat-truncation=]
+    snprintf(job.directory,sizeof job.directory,"%s/job.XXXXXX",scratch);
+                                                   ^~~~~~~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/image_render.c:1098:4: note: ‘snprintf’ output between 12 and 139 bytes into a destination of size 128
+    snprintf(job.directory,sizeof job.directory,"%s/job.XXXXXX",scratch);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/portal.c: In function ‘make_identity’:
+/tmp/sb-vpn-source/native/sbwebserver/src/portal.c:240:5: warning: ‘%s’ directive output may be truncated writing up to 127 bytes into a region of size 64 [-Wformat-truncation=]
+    "%s",
+     ^~
+    P.hostname);
+    ~~~~~~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/portal.c:238:2: note: ‘snprintf’ output between 1 and 128 bytes into a destination of size 64
+  snprintf(cert.subject.commonName,
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    sizeof cert.subject.commonName,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    "%s",
+    ~~~~~
+    P.hostname);
+    ~~~~~~~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_sources.c: In function ‘repo_sources_handle’:
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_sources.c:171:2: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  if(!upload&&!strcmp(next.type,"url")&&create)queue(index);ok(c,create?201:200,next.id);
+  ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_sources.c:171:60: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  if(!upload&&!strcmp(next.type,"url")&&create)queue(index);ok(c,create?201:200,next.id);
+                                                            ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c: In function ‘repo_xml_resolve’:
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:43:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   if(depth==128||used+len+2>=sizeof result)return -1;starts[depth++]=used;result[used++]='/';memcpy(result+used,path+start,len);used+=len;result[used]=0;
+   ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:43:54: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   if(depth==128||used+len+2>=sizeof result)return -1;starts[depth++]=used;result[used++]='/';memcpy(result+used,path+start,len);used+=len;result[used]=0;
+                                                      ^~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:45:2: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  if(used==origin|| (plen&&path[plen-1]=='/'))result[used++]='/';result[used]=0;
+  ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:45:65: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  if(used==origin|| (plen&&path[plen-1]=='/'))result[used++]='/';result[used]=0;
+                                                                 ^~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:47:2: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  if(strlen(result)>=cap||repo_xml_url(result,e,sizeof e))return -1;strcpy(out,result);return 0;
+  ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:47:68: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  if(strlen(result)>=cap||repo_xml_url(result,e,sizeof e))return -1;strcpy(out,result);return 0;
+                                                                    ^~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c: In function ‘utf8’:
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:51:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+   if(i+k>n)return 0;while(k--){c=p[i++];if((c&192)!=128)return 0;v=(v<<6)|(c&63);}if(v<min||v>0x10ffff||(v>=0xd800&&v<=0xdfff))return 0;}
+   ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:51:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   if(i+k>n)return 0;while(k--){c=p[i++];if((c&192)!=128)return 0;v=(v<<6)|(c&63);}if(v<min||v>0x10ffff||(v>=0xd800&&v<=0xdfff))return 0;}
+                     ^~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c: In function ‘repo_xml_parse’:
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:106:4: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+    if(!depth)return fail(error,n,"Invalid XML depth");depth--;
+    ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:106:55: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+    if(!depth)return fail(error,n,"Invalid XML depth");depth--;
+                                                       ^~~~~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:109:2: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  if(!root||depth||yxml_eof(&x)!=YXML_OK)return fail(error,n,"Incomplete XML document");return 0;
+  ^~
+/tmp/sb-vpn-source/native/sbwebserver/src/repository_xml.c:109:88: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  if(!root||depth||yxml_eof(&x)!=YXML_OK)return fail(error,n,"Incomplete XML document");return 0;
+                                                                                        ^~~~~~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_elemnameend’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:225:51: warning: unused parameter ‘x’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_elemnameend(yxml_t *x, unsigned ch) { return YXML_ELEMSTART; }
+                                           ~~~~~~~~^
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:225:63: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_elemnameend(yxml_t *x, unsigned ch) { return YXML_ELEMSTART; }
+                                                      ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_selfclose’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:230:54: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static yxml_ret_t yxml_selfclose(yxml_t *x, unsigned ch) {
+                                             ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_attrnameend’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:261:51: warning: unused parameter ‘x’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_attrnameend(yxml_t *x, unsigned ch) { return YXML_ATTRSTART; }
+                                           ~~~~~~~~^
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:261:63: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_attrnameend(yxml_t *x, unsigned ch) { return YXML_ATTRSTART; }
+                                                      ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_attrvalend’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:262:63: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_attrvalend (yxml_t *x, unsigned ch) { yxml_popstack(x); return YXML_ATTREND; }
+                                                      ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_piabort’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:267:61: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_piabort  (yxml_t *x, unsigned ch) { yxml_popstack(x); return YXML_OK; }
+                                                    ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_pinameend’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:268:61: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_pinameend(yxml_t *x, unsigned ch) {
+                                                    ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_pivalend’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:271:61: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_pivalend (yxml_t *x, unsigned ch) { yxml_popstack(x); x->pi = (char *)x->stack; return YXML_PIEND; }
+                                                    ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_refstart’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:274:60: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_refstart(yxml_t *x, unsigned ch) {
+                                                   ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_refcontent’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:320:62: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_refcontent(yxml_t *x, unsigned ch) { return yxml_refend(x, YXML_CONTENT); }
+                                                     ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c: In function ‘yxml_refattrval’:
+/tmp/sb-vpn-source/native/sbwebserver/third_party/yxml/yxml.c:321:62: warning: unused parameter ‘ch’ [-Wunused-parameter]
+ static inline yxml_ret_t yxml_refattrval(yxml_t *x, unsigned ch) { return yxml_refend(x, YXML_ATTRVAL); }
+                                                     ~~~~~~~~~^~
+/tmp/sb-vpn-source/native/common/upnp_ipc.c:1: warning: "_GNU_SOURCE" redefined
+ #define _GNU_SOURCE
+
+In file included from <command-line>:
+/tmp/sb-vpn-source/native/sbwebserver/src/portal_tls_config.h:8: note: this is the location of the previous definition
+ #define _GNU_SOURCE 1

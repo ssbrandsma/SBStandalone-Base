@@ -10,6 +10,7 @@ int firmware_upload_event(struct mg_connection *c,
 			  void *data,
 			  int readonly);
 int firmware_remote_locked(void);
+int firmware_terminal_locked(void);
 int firmware_handle(struct mg_connection *c,
 		    struct mg_http_message *m,
 		    int internal,

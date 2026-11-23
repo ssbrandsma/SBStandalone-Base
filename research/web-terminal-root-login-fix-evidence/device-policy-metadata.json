@@ -1,0 +1,25 @@
+{
+  "inspection": "read-only",
+  "target": "192.168.1.82",
+  "firmware": "9.0.2 r17160",
+  "kernel": "2.6.26.8-rt16",
+  "shadow": {
+    "owner": "root",
+    "group": "root",
+    "mode": "0644",
+    "lastchange": 13826,
+    "maximum_age": 99999,
+    "expiry_present": false
+  },
+  "root": {
+    "uid": 0,
+    "gid": 0,
+    "home": "/root",
+    "shell": "/bin/sh"
+  },
+  "shell_target": "/bin/busybox",
+  "nss_accounts": "files",
+  "shells_present": false,
+  "securetty_present": false,
+  "password_or_hash_exported": false
+}

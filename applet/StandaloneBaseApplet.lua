@@ -24,6 +24,7 @@ local HttpTrace = require("applets.StandaloneBase.HttpTrace")
 local FirmwareUpdates = require("applets.StandaloneBase.FirmwareUpdates")
 local AlarmPlayback = require("applets.StandaloneBase.AlarmPlayback")
 local LifecycleHeartbeat = require("applets.StandaloneBase.LifecycleHeartbeat")
+local lfs = require("lfs")
 local io, os, tonumber, tostring = io, os, tonumber, tostring
 local ipairs, pairs, math, pcall, string = ipairs, pairs, math, pcall, string
 local require, type, table = require, type, table
@@ -186,15 +187,43 @@ local function connectToLocalServer()
 end
 
 local function pidPath(s) return RUN.."/"..s.exe..".pid" end
+local function matchesProcess(s,pid)
+    if type(pid)~="string" or not pid:match("^[1-9]%d*$") then return false end
+    local f=io.open("/proc/"..pid.."/cmdline","rb");if not f then return false end
+    local raw=f:read(4096);f:close()
+    local expected=ROOT.."/"..s.exe..((s.args or "")~="" and (" "..s.args) or "")
+    return raw and raw:gsub("%z"," "):gsub("%s+$","")==expected
+end
 local function alive(s)
-    local f=io.open(pidPath(s),"r"); if not f then return false end
-    local pid=tonumber(f:read("*l")); f:close()
-    if not pid then return false end
-    local exe=ROOT.."/"..s.exe
-    return os.execute("test -r /proc/"..tostring(pid).."/cmdline && grep -q '^"..exe.."' /proc/"..tostring(pid).."/cmdline 2>/dev/null") == 0
+    local f=io.open(pidPath(s),"r")
+    local pid=f and f:read("*l");if f then f:close() end
+    if matchesProcess(s,pid) then return true,pid end
+    -- Read /proc directly: forking grep from a large Jive VM can fail even
+    -- while the much smaller native service is healthy. Recover bookkeeping
+    -- after missing/stale PID files without starting another listener.
+    local found
+    for candidate in lfs.dir("/proc") do
+        if matchesProcess(s,candidate) then
+            if found then
+                migrationLog:error("Duplicate service processes require review: ",s.exe)
+                return false,nil,true
+            end
+            found=candidate
+        end
+    end
+    if not found then return false end
+    local pending=pidPath(s)..".new"
+    f=io.open(pending,"w")
+    if f then
+        local written=f:write(found,"\n");local closed=f:close()
+        if not (written and closed and matchesProcess(s,found) and os.rename(pending,pidPath(s))) then os.remove(pending) end
+    end
+    return matchesProcess(s,found),found
 end
 local function launch(s)
-    if alive(s) then return true end
+    local running,_,ambiguous=alive(s)
+    if running then return true end
+    if ambiguous then return false end
     os.remove(pidPath(s))
     os.execute("chmod 755 "..ROOT.."/"..s.exe.." >/dev/null 2>&1")
     local env="SB_RUN_DIR="..RUN.." "..(s.env and (s.env.." ") or "")
@@ -205,9 +234,8 @@ local function launch(s)
     return s.once or alive(s)
 end
 local function stop(s)
-    local f=io.open(pidPath(s),"r"); if not f then return end
-    local pid=tonumber(f:read("*l")); f:close()
-    if pid and alive(s) then os.execute("kill "..tostring(pid).." >/dev/null 2>&1") end
+    local running,pid=alive(s)
+    if running then os.execute("kill "..pid.." >/dev/null 2>&1") end
     os.remove(pidPath(s))
 end
 -- Every daemon this package can leave behind, including variants absent
@@ -388,7 +416,7 @@ function init(self)
         os.remove("/var/run/standalonebase/heartbeat.stop")
     end
     os.execute("mkdir -p "..RUN.." "..paths.config_dir)
-    os.execute("chmod 755 "..ROOT.."/svgpngrenderer "..ROOT.."/sb-storage-helper "..ROOT.."/storage-setup.sh "..ROOT.."/storage-boot.sh >/dev/null 2>&1")
+    os.execute("chmod 755 "..ROOT.."/sb-terminal-helper "..ROOT.."/svgpngrenderer "..ROOT.."/sb-storage-helper "..ROOT.."/storage-setup.sh "..ROOT.."/storage-boot.sh >/dev/null 2>&1")
     redirectBootstrapServer()
     patchArtworkRouting()
     HttpTrace.apply()

@@ -20,7 +20,7 @@ portal_prefix=${ARM_PORTAL_TLS_PREFIX:-$root/build-portal-tls/prefix}
 test -f "$portal_prefix/lib/libwolfssl.a"
 mkdir -p "$out"
 flags="$flags -D_FILE_OFFSET_BITS=64 -ffunction-sections -fdata-sections -std=c99 -Wall -Wextra -Wpedantic -UNDEBUG"
-common="$root/native/common/music_resource_ipc.c $root/native/common/music_http.c $root/native/common/upnp_ipc.c $root/native/common/remote_http.c"
+common="$root/native/common/music_resource_ipc.c $root/native/common/music_http.c $root/native/common/upnp_ipc.c $root/native/common/remote_http.c $root/native/common/crash_archive.c"
 core="$root/native/sbbase/src/music_queue.c $root/native/sbbase/src/music_load.c $root/native/sbbase/src/music_file.c $root/native/sbbase/src/music_playback.c $root/native/sbmusic/music_async.c $root/native/sbbase/src/music_browse.c $root/native/sbbase/src/nowplaying.c $root/native/sbbase/src/lms_command.c $root/native/sbbase/src/slim_controller.c $root/native/sbbase/src/output_queue.c $root/native/sbbase/src/protocol.c"
 libs="$music/libsbmusic-storage.a $music/libsbmusic.a $music/libsbmusic-sqlite.a"
 "$cc" $flags -D_GNU_SOURCE -DSB_MUSIC_RUNTIME=1 \
@@ -35,6 +35,9 @@ libs="$music/libsbmusic-storage.a $music/libsbmusic.a $music/libsbmusic-sqlite.a
  "$root/native/sbbase/src/nowplaying.c" "$root/native/sbbase/src/alarms.c" $common "$image/lib/libz.a" "$portal_prefix/lib/libwolfssl.a" -o "$out/sbwebserver_music"
 "$cc" $flags -static -pthread -Wl,--gc-sections \
  "$root/native/sbbase/src/music_session.c" "$root/native/common/music_resource_ipc.c" -o "$out/sbmusic-session"
+# Both server variants resolve this same helper beside their installed binary.
+"$cc" $flags -D_GNU_SOURCE -static -Wl,--gc-sections "$root/native/sbterminal/helper.c" "$root/native/sbterminal/account.c" -o "$root/build-arm/$platform/sb-terminal-helper"
+"$sdk/bin/$triple-strip" --strip-all "$root/build-arm/$platform/sb-terminal-helper"
 for binary in sbbase_music sbwebserver_music sbmusic-session; do
  "$sdk/bin/$triple-strip" --strip-all "$out/$binary"
  file "$out/$binary"

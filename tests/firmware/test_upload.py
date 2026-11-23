@@ -216,6 +216,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert call('/firmware/' + replacement_digest + '/custom.baby.bin')[1] == replacement
         interrupted = raw(len(data), digest)
         interrupted.sendall(data[:10000])
+        assert call('/api/firmware/files?file=' + replacement_digest + '.bin', 'DELETE')[0] == 409
         time.sleep(.1)
         process.terminate()
         process.wait(timeout=5)
@@ -224,14 +225,33 @@ with tempfile.TemporaryDirectory() as directory:
         internal = pair()
         state = json.loads(call('/api/firmware/status')[1])
         assert state['source'] == 'upload' and not state['candidateReady'] and not state['ready']
+        listing = json.loads(call('/api/firmware/files')[1])
+        assert listing['files'][0]['name'] == replacement_digest + '.bin'
+        assert listing['files'][0]['size'] == len(replacement)
+        assert call('/api/firmware/files', auth=False)[0] == 401
+        assert call('/api/firmware/files?file=../outside.bin', 'DELETE')[0] == 400
+        assert call('/api/firmware/files?file=' + replacement_digest + '.bin%00extra', 'DELETE')[0] == 400
+        link = stage / 'firmware' / ('a' * 64 + '.bin')
+        link.symlink_to(stage / 'firmware' / (replacement_digest + '.bin'))
+        assert call('/api/firmware/files?file=' + link.name, 'DELETE')[0] == 404
+        assert len(json.loads(call('/api/firmware/files')[1])['files']) == 1
         assert not (stage / 'firmware/upload.tmp').exists()
         permission.update(enabled=False, sequence=1)
         assert call('/api/internal/firmware/permission', 'POST', permission, internal)[0] == 200
         assert call('/api/firmware/check', 'POST', {})[0] == 202
         state = settle()
         assert state['candidateReady'] and not state['ready'], state
+        delete_url = '/api/firmware/files?file=' + replacement_digest + '.bin'
+        assert call(delete_url, 'DELETE', headers={'Origin': 'https://evil.example'})[0] == 403
+        assert call(delete_url, 'DELETE')[0] == 200
+        assert not (stage / 'firmware' / (replacement_digest + '.bin')).exists()
+        state = json.loads(call('/api/firmware/status')[1])
+        assert not state['candidateReady'] and not state['ready'] and not state['imageSize']
+        assert not json.loads(call('/api/firmware/files')[1])['files']
+        assert call(delete_url, 'DELETE')[0] == 404
         assert call('/webserver-settings', 'PUT', {'readonly': True})[0] == 200
         assert upload(data)[0] == 403
+        assert call(delete_url, 'DELETE')[0] == 403
         print('Firmware binary streaming, cancellation, validation, replacement and restart tests passed')
     finally:
         process.terminate()

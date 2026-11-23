@@ -1,0 +1,131 @@
+{
+  "scope": "Linux x86_64 host synthetic OS; not device measurements",
+  "disabled": {
+    "VmRSS": 7808,
+    "Threads": 1,
+    "fds": 5,
+    "cpu_ticks": 1,
+    "tree_rss_kib": 7808,
+    "tree_processes": 1
+  },
+  "disabled_latency": {
+    "median_ms": 8.179,
+    "max_ms": 17.179
+  },
+  "active": {
+    "VmRSS": 7936,
+    "Threads": 2,
+    "fds": 7,
+    "cpu_ticks": 12,
+    "tree_rss_kib": 13056,
+    "tree_processes": 4
+  },
+  "idle_cpu_percent": 1.998,
+  "output": [
+    {
+      "target_kib_s": 1,
+      "bytes_received": 2060,
+      "seconds": 1.996,
+      "web_cpu_percent": 3.506,
+      "request_latency": {
+        "median_ms": 3.708,
+        "max_ms": 9.894
+      },
+      "resources": {
+        "VmRSS": 8064,
+        "Threads": 2,
+        "fds": 7,
+        "cpu_ticks": 23,
+        "tree_rss_kib": 13184,
+        "tree_processes": 4
+      }
+    },
+    {
+      "target_kib_s": 10,
+      "bytes_received": 20492,
+      "seconds": 2.003,
+      "web_cpu_percent": 3.994,
+      "request_latency": {
+        "median_ms": 3.865,
+        "max_ms": 7.755
+      },
+      "resources": {
+        "VmRSS": 8064,
+        "Threads": 2,
+        "fds": 7,
+        "cpu_ticks": 31,
+        "tree_rss_kib": 13184,
+        "tree_processes": 4
+      }
+    },
+    {
+      "target_kib_s": 50,
+      "bytes_received": 102412,
+      "seconds": 2.035,
+      "web_cpu_percent": 3.439,
+      "request_latency": {
+        "median_ms": 4.595,
+        "max_ms": 7.448
+      },
+      "resources": {
+        "VmRSS": 8064,
+        "Threads": 2,
+        "fds": 7,
+        "cpu_ticks": 38,
+        "tree_rss_kib": 13184,
+        "tree_processes": 4
+      }
+    }
+  ],
+  "slow_reader": {
+    "before": {
+      "VmRSS": 8064,
+      "Threads": 2,
+      "fds": 7,
+      "cpu_ticks": 46,
+      "tree_rss_kib": 13184,
+      "tree_processes": 4
+    },
+    "after_5s": {
+      "VmRSS": 8192,
+      "Threads": 1,
+      "fds": 7,
+      "cpu_ticks": 63,
+      "tree_rss_kib": 8192,
+      "tree_processes": 1
+    },
+    "request_latency": {
+      "median_ms": 4.101,
+      "max_ms": 23.523
+    }
+  },
+  "stalled_input": {
+    "bytes_attempted": 1871872,
+    "before": {
+      "VmRSS": 8192,
+      "Threads": 2,
+      "fds": 7,
+      "cpu_ticks": 68,
+      "tree_rss_kib": 14848,
+      "tree_processes": 5
+    },
+    "after": {
+      "VmRSS": 8192,
+      "Threads": 2,
+      "fds": 7,
+      "cpu_ticks": 69,
+      "tree_rss_kib": 14848,
+      "tree_processes": 5
+    },
+    "deadline_released_session": true
+  },
+  "after_cleanup": {
+    "VmRSS": 8192,
+    "Threads": 1,
+    "fds": 5,
+    "cpu_ticks": 77,
+    "tree_rss_kib": 8192,
+    "tree_processes": 1
+  },
+  "webserver_crash_cleanup": true
+}

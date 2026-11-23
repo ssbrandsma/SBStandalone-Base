@@ -28,8 +28,8 @@ def verify_lua_dependencies(members):
 def verify(root, directory, target):
     version = (root / "VERSION").read_text().strip()
     archive = directory / f"StandaloneBase-{version}-{target}.zip"
-    core = ("sbbase", "sbwebserver", "sbproxy", "sbvpn", "svgpngrenderer") if target == "rg35xxh" else (
-        "sbbase", "sbwebserver", "sbproxy", "sbvpn", "sb-tinysc-control",
+    core = ("sb-terminal-helper", "sbbase", "sbwebserver", "sbproxy", "sbvpn", "svgpngrenderer") if target == "rg35xxh" else (
+        "sb-terminal-helper", "sbbase", "sbwebserver", "sbproxy", "sbvpn", "sb-tinysc-control",
         "sb-storage-helper", "sb-storage-updater", "svgpngrenderer")
     binaries = {name: f"build-arm/{target}/{name}" for name in core}
     binaries.update({"sbupnp": f"build-upnp/{target}/sbupnp",
@@ -43,6 +43,12 @@ def verify(root, directory, target):
             "credentials", "device.crt", "session.json", "settings.json", "entropy.seed") for n in names)
         members = {name: z.read(name) for name in names}
         verify_lua_dependencies(members)
+        defaults=json.loads(members['terminal-defaults.json'])
+        assert defaults==dict(web_terminal_enabled=False,web_terminal_allow_root=False,web_terminal_allow_remote=False,web_terminal_idle_seconds=300)
+        for asset in ['terminal.html','terminal.js','terminal.css','terminal-xterm.js','terminal-xterm.css','terminal-fit.js','XTERM-LICENSE','XTERM-FIT-LICENSE']:
+            assert members[asset]==(root/'native/sbwebserver/web'/asset).read_bytes()
+        for binary in ('sb-terminal-helper', 'sbwebserver', 'sbwebserver-network'):
+            assert b'SB_TERMINAL_TEST_' not in members[binary], binary
         assert members["build-target"].decode().strip() == target
         assert members["build-version"].decode().strip() == version
         compat = json.loads(members["network-music.compat.json"])
@@ -108,7 +114,7 @@ if __name__ == "__main__":
     parser.add_argument("packages", type=Path)
     parser.add_argument("target", choices=("baby", "fab4", "rg35xxh", "all"), nargs="?", default="all")
     args = parser.parse_args()
-    targets = ("baby", "fab4") if args.target == "all" else (args.target,)
+    targets = ("baby", "fab4", "rg35xxh") if args.target == "all" else (args.target,)
     result = [verify(args.source, args.packages, target) for target in targets]
     (args.packages / "release-verification.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

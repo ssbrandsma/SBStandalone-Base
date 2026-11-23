@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standalone Base Terminal</title><link rel="stylesheet" href="/terminal-xterm.css"><link rel="stylesheet" href="/terminal.css"></head>
+<body><header><a href="/">← Standalone Base</a><h1>System → Terminal</h1><p>Linux administration through this device’s secure portal.</p></header>
+<main><section class="policy"><h2>Terminal access</h2><p id="policy-status" role="status">Checking secure browser pairing…</p>
+<form id="policy"><label><input id="enabled" type="checkbox"> Enable web terminal</label>
+<label><input id="allow-root" type="checkbox"> Permit direct root login with the Linux root password</label>
+<p class="hint">Root access can change the entire device. Use a strong Linux password.</p>
+<label><input id="allow-remote" type="checkbox"> Allow other HTTPS interfaces and routed clients, including VPN</label>
+<label>Inactivity timeout (seconds)<input id="idle" type="number" min="30" max="900" value="300"></label>
+<p id="exposure" class="hint"></p><button id="save-policy" type="submit" disabled>Save access settings</button>
+<p class="hint">Paired administrators can change these settings. Saving disconnects any current terminal. Sessions have a 30-minute maximum lifetime.</p></form></section>
+<section class="session"><h2>Linux login</h2><form id="login" autocomplete="off">
+<label>Linux username<input id="username" name="username" maxlength="64" autocomplete="off" required disabled></label>
+<label>Linux password<input id="password" name="password" type="password" maxlength="512" autocomplete="off" required disabled></label>
+<button id="connect" type="submit" disabled>Connect</button><button id="disconnect" type="button" disabled>Disconnect</button></form>
+<p id="connection-status" role="status" aria-live="polite">Disconnected</p><div id="terminal" aria-label="Interactive Linux terminal"></div></section></main>
+<script src="/terminal-xterm.js"></script><script src="/terminal-fit.js"></script><script src="/terminal.js"></script></body></html>

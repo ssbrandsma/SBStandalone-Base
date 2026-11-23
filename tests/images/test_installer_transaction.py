@@ -207,6 +207,81 @@ class Transaction(unittest.TestCase):
         self.module.recover(os.fsencode(self.parent),self.options)
         assert old.is_dir() and radio.is_dir()
 
+    def completed_update(self, name='StandaloneBase', version='new'):
+        transaction=self.begin(name)
+        self.stage(transaction,name,version)
+        transaction.commit(transaction,self.convert({name:{}}))
+
+    def test_repeated_updates_rotate_only_older_completed_backup(self):
+        self.applet('StandaloneBase','v0')
+        for i in range(1,7):
+            self.completed_update(version='v'+str(i))
+            self.assertIn('v'+str(i),(self.parent/'StandaloneBase/StandaloneBaseMeta.lua').read_text())
+            self.assertIn('v'+str(i-1),(self.parent/'.standalone-install/old/StandaloneBase/StandaloneBaseMeta.lua').read_text())
+            self.assertFalse((self.parent/'.standalone-retired').exists())
+        self.assertIn('v4',(self.parent/'.standalone-previous/old/StandaloneBase/StandaloneBaseMeta.lua').read_text())
+
+    def test_full_slots_allow_uninstall_and_reinstall(self):
+        self.applet('StandaloneBase')
+        self.applet('SpotifyConnect')
+        self.completed_update()
+        self.completed_update('SpotifyConnect')
+        transaction=self.begin('StandaloneBase')
+        transaction.commit(transaction,self.convert({}))
+        self.assertFalse((self.parent/'StandaloneBase').exists())
+        self.assertTrue((self.parent/'SpotifyConnect').exists())
+        self.completed_update(version='reinstalled')
+        self.assertIn('reinstalled',(self.parent/'StandaloneBase/StandaloneBaseMeta.lua').read_text())
+
+    def test_rotation_refuses_unfinished_or_corrupt_older_slot(self):
+        self.applet('StandaloneBase')
+        self.completed_update(version='v1');self.completed_update(version='v2')
+        receipt=self.parent/'.standalone-previous/receipt.json'
+        original=receipt.read_text();record=json.loads(original);record['state']='COMMITTING'
+        receipt.write_text(json.dumps(record))
+        with self.assertRaisesRegex(Exception,'Unfinished or invalid'):
+            self.begin('StandaloneBase')
+        receipt.write_text(original)
+        old=self.parent/'.standalone-previous/old/StandaloneBase/StandaloneBaseMeta.lua'
+        old.write_text('changed')
+        with self.assertRaisesRegex(Exception,'Changed rollback backup'):
+            self.begin('StandaloneBase')
+        self.assertIn('v2',(self.parent/'StandaloneBase/StandaloneBaseMeta.lua').read_text())
+        self.assertTrue((self.parent/'.standalone-install/old/StandaloneBase').is_dir())
+
+    def test_rotation_refuses_symlinks_and_latest_unfinished_state(self):
+        self.applet('StandaloneBase');self.completed_update();self.completed_update()
+        outside=self.root/'private';outside.write_text('keep')
+        link=self.parent/'.standalone-previous/old/link';link.symlink_to(outside)
+        with self.assertRaisesRegex(Exception,'symlinks'):
+            self.begin('StandaloneBase')
+        link.unlink()
+        receipt=self.parent/'.standalone-install/receipt.json'
+        record=json.loads(receipt.read_text());record['state']='PREPARED';receipt.write_text(json.dumps(record))
+        with self.assertRaisesRegex(Exception,'explicit recovery'):
+            self.begin('StandaloneBase')
+        self.assertEqual(outside.read_text(),'keep')
+        self.assertTrue((self.parent/'.standalone-previous').exists())
+
+    def test_interrupted_retirement_resumes_without_losing_latest_backup(self):
+        self.applet('StandaloneBase');self.completed_update(version='v1');self.completed_update(version='v2')
+        retired=self.parent/'.standalone-retired'
+        original_remove=self.options[b'os'][b'remove']
+        attempts=[]
+        def interrupted(path):
+            if b'/.standalone-retired/' in path:
+                attempts.append(path)
+                if len(attempts)==2:return None
+            return original_remove(path)
+        self.options[b'os'][b'remove']=self.function(interrupted)
+        with self.assertRaises(Exception): self.begin('StandaloneBase')
+        self.assertTrue(retired.is_dir())
+        self.assertTrue((self.parent/'.standalone-install/old/StandaloneBase').is_dir())
+        self.options[b'os'][b'remove']=original_remove
+        self.completed_update(version='v3')
+        self.assertFalse(retired.exists())
+        self.assertIn('v2',(self.parent/'.standalone-install/old/StandaloneBase/StandaloneBaseMeta.lua').read_text())
+
     def test_interruption_between_rename_and_journal_is_recovered(self):
         old = self.applet('StandaloneBase')
         transaction = self.begin('StandaloneBase')

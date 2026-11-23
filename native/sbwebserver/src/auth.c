@@ -545,6 +545,10 @@ static void pair(struct mg_connection *c, struct mg_http_message *m)
 	A.sessions[slot].remembered=remember;
  A.sessions[slot].secure=!!c->is_tls;
 	A.sessions[slot].expires = remember?0:now + SESSION_LIFE;
+#ifdef SB_TERMINAL_TESTING
+    const char *test_life=getenv("SB_TERMINAL_TEST_SESSION_LIFE");
+    if(test_life&&atoi(test_life)>=1&&atoi(test_life)<=10)A.sessions[slot].expires=now+atoi(test_life);
+#endif
 	A.sessions[slot].serial = ++A.serial;
 	if((remember||before.remembered)&&!save_sessions()){
 		A.sessions[slot]=before;memset(&before,0,sizeof before);memset(raw,0,sizeof raw);memset(hash,0,sizeof hash);
@@ -638,4 +642,20 @@ int auth_handle(struct mg_connection *c,
 int auth_sensitive_transport(struct mg_connection *c, struct mg_http_message *m)
 {
  return auth_session_ok(c,m,NULL) && (c->is_tls || (!c->rem.is_ip6 && c->rem.ip[0]==127));
+}
+
+unsigned long auth_secure_serial(struct mg_connection *c,struct mg_http_message *m)
+{
+    unsigned char raw[32],hash[32];unsigned long serial=0;
+    if(!c->is_tls||!auth_session_ok(c,m,NULL)||!cookie_token(c,m,raw))return 0;
+    hash_token(raw,hash);
+    for(int i=0;i<SESSION_MAX;i++)if(A.sessions[i].secure&&constant_eq(hash,A.sessions[i].hash,32))serial=A.sessions[i].serial;
+    memset(raw,0,sizeof raw);memset(hash,0,sizeof hash);return serial;
+}
+int auth_secure_serial_ok(unsigned long serial)
+{
+    if(!serial)return 0;
+    for(int i=0;i<SESSION_MAX;i++)if(A.sessions[i].secure&&A.sessions[i].serial==serial&&
+       (A.sessions[i].remembered||A.sessions[i].expires>time(NULL)))return 1;
+    return 0;
 }

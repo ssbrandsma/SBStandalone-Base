@@ -6,7 +6,7 @@ set -eu
 out=${1:-build-arm/rg35xxh}
 readelf=${2:-readelf}
 fail() { echo "verify-rg35xxh: $1" >&2; exit 1; }
-for binary in sbbase sbwebserver sbproxy sbvpn svgpngrenderer sbupnp sbbase-network sbwebserver-network sbmusic-session sbmusic-metadata-helper; do
+for binary in sb-terminal-helper sbbase sbwebserver sbproxy sbvpn svgpngrenderer sbupnp sbbase-network sbwebserver-network sbmusic-session sbmusic-metadata-helper; do
   f="$out/$binary"
   case "$binary" in sbupnp|sbbase-network|sbwebserver-network|sbmusic-session|sbmusic-metadata-helper)
     if ! test -f "$f"; then continue; fi ;;

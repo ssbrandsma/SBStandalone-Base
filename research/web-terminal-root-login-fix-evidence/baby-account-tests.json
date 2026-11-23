@@ -1,0 +1,105 @@
+{
+  "cpu": "arm926",
+  "scope": "QEMU user-mode exact ARM/musl account adapter; no device modifications",
+  "cases": [
+    {
+      "name": "factory_MD5_correct",
+      "ok": true,
+      "reason": "OK",
+      "stage": "authenticated",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "factory_MD5_wrong",
+      "ok": false,
+      "reason": "HASH_MISMATCH",
+      "stage": "hash",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "root_permission_required",
+      "ok": false,
+      "reason": "POLICY_ROOT",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "writable_shadow_denied",
+      "ok": false,
+      "reason": "POLICY_SHADOW_TRUST",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "other_profile_0644_denied",
+      "ok": false,
+      "reason": "POLICY_SHADOW_TRUST",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "other_profile_private_shadow",
+      "ok": true,
+      "reason": "OK",
+      "stage": "authenticated",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "writable_BusyBox_denied",
+      "ok": false,
+      "reason": "POLICY_SHELL",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "nonroot_shadow_denied",
+      "ok": false,
+      "reason": "POLICY_SHADOW_TRUST",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "locked_account",
+      "ok": false,
+      "reason": "POLICY_LOCKED",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "must_change",
+      "ok": false,
+      "reason": "POLICY_MUST_CHANGE",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "name": "expired_account",
+      "ok": false,
+      "reason": "POLICY_ACCOUNT_EXPIRED",
+      "stage": "policy",
+      "errno": 0,
+      "uid": 0,
+      "gid": 0
+    }
+  ]
+}

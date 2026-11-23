@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-22",
+  "hardware_contacted": false,
+  "terminal_ordinary": {
+    "cases": 18,
+    "passed": 17,
+    "skipped_music_only": 1
+  },
+  "terminal_music": {
+    "cases": 18,
+    "passed": 18,
+    "vi_in_dedicated_run": true
+  },
+  "wp1": {
+    "integration_passed": 15,
+    "protocol_unit_passed": 1
+  },
+  "ctest": {
+    "initial_total": 163,
+    "initial_passed": 151,
+    "initial_failed": 11,
+    "skipped": 1,
+    "serial_rerun_passed": 8,
+    "fixture_update_rerun_passed": 3,
+    "final_distinct_runnable_cases_passing": 162,
+    "single_clean_parallel_run": false,
+    "skipped_case": "upnp_vpn_interface"
+  },
+  "final_terminal_ctest": {
+    "passed": 2
+  },
+  "browser": {
+    "actual_https_wss": true,
+    "browser": "Chrome",
+    "disabled_default": true,
+    "password_cleared": true,
+    "bad_password_denied": true,
+    "authenticated_root": true,
+    "top": true,
+    "vi": true,
+    "resize": true,
+    "ctrl_c": true,
+    "paste": true,
+    "system_navigation": true,
+    "disable_disconnect": true,
+    "page_errors": []
+  }
+}

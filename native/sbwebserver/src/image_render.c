@@ -35,7 +35,7 @@
 #define PNG_LIMIT (2u * 1024u * 1024u)
 #define URL_LIMIT 4096
 #define CACHE_LIMIT (20u * 1024u * 1024u)
-#define CACHE_TTL (7 * 86400)
+#define CACHE_TTL (1 * 86400)
 #define WAITER_LIMIT 2
 
 typedef struct {

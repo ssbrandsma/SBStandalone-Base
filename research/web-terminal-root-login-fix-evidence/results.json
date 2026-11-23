@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-23",
+  "device_changes": false,
+  "original_failure_reproduced": true,
+  "root_cause": "Existing root:root 0644 shadow rejected before password verification",
+  "host_terminal_ordinary": {
+    "cases": 26,
+    "passed": 25,
+    "music_only_skipped": 1
+  },
+  "host_terminal_music": {
+    "cases": 26,
+    "passed": 26
+  },
+  "arm_account_probe": {
+    "baby_passed": 11,
+    "fab4_passed": 11
+  },
+  "wp1": {
+    "integration_passed": 15,
+    "unit_passed": 1
+  },
+  "regression": {
+    "cases": 163,
+    "initial_passed": 160,
+    "initial_failed": 2,
+    "skipped": 1,
+    "isolated_rerun_passed": 2,
+    "all_runnable_passing_after_rerun": 162,
+    "single_clean_run": false
+  },
+  "chrome_baby_profile": {
+    "actual_https_wss": true,
+    "browser": "Chrome",
+    "disabled_default": true,
+    "password_cleared": true,
+    "bad_password_denied": true,
+    "authenticated_root": true,
+    "top": true,
+    "vi": true,
+    "resize": true,
+    "ctrl_c": true,
+    "paste": true,
+    "system_navigation": true,
+    "baby_md5_0644_profile": true,
+    "disable_disconnect": true,
+    "page_errors": []
+  },
+  "packages": [
+    {
+      "target": "baby",
+      "version": "0.7.5",
+      "file": "StandaloneBase-0.7.5-baby.zip",
+      "bytes": 4680440,
+      "members": 104,
+      "executables": 12,
+      "sha256": "6ab15853397435d8ee5f00633f0a664231aa5410a97bd8bf605a5c6462423938"
+    },
+    {
+      "target": "fab4",
+      "version": "0.7.5",
+      "file": "StandaloneBase-0.7.5-fab4.zip",
+      "bytes": 4573664,
+      "members": 102,
+      "executables": 12,
+      "sha256": "edac56b3772ca201357307e33b41b259f0d09e8bcfb8188b53eafc1d67e52aa9"
+    }
+  ]
+}

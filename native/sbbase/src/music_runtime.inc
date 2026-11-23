@@ -6,6 +6,7 @@
 #include <sys/resource.h>
 #include <limits.h>
 #include <dirent.h>
+#include "network_profile.h"
 
 static struct {
 	const char *root, *database, *helper, *store, *source_id;
@@ -401,9 +402,9 @@ static int network_runtime_start(void)
 #if !defined(SB_TARGET_FAB4) && !defined(SB_TARGET_RG35XXH)
  char board[8192],firmware[128];FILE *f=fopen("/proc/cpuinfo","r");size_t n=f?fread(board,1,sizeof board-1,f):0;if(f)fclose(f);board[n]=0;
  f=fopen("/etc/squeezeos.version","r");char *line=f?fgets(firmware,sizeof firmware,f):NULL;if(f)fclose(f);
- music_runtime.baby_verified=strstr(board,"Logitech MX25 Baby Board")&&line&&!strncmp(firmware,"7.7.3 r16676",12)&&(firmware[12]==0||firmware[12]=='\n'||firmware[12]=='\r');
+ music_runtime.baby_verified=line&&sb_network_baby_allowed(board,firmware);
 #endif
- if(!music_safety_allowed())return 0;
+ if(!music_safety_allowed()){fputs("network music: firmware/board profile is not admitted\n",stderr);return 0;}
  if(music_runtime.resource_fd<0){int conn=sb_resource_rendezvous_connect(12000),pair[2]={-1,-1};
   if(conn>=0&&sb_resource_pair(pair)&&sb_resource_push_fd(conn,pair[1])){close(pair[1]);music_runtime.resource_fd=pair[0];}
   else {if(pair[0]>=0)close(pair[0]);if(pair[1]>=0)close(pair[1]);}

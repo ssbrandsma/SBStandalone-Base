@@ -1,0 +1,14 @@
+[OUTPUT]
+Internal ctest changing into directory: /tmp/sb-upnp075-build
+
+[HANDLER_OUTPUT]
+Test project /tmp/sb-upnp075-build
+
+    Start 162: terminal_normal
+1/2 Test #162: terminal_normal ..................   Passed   27.90 sec
+    Start 163: terminal_music
+2/2 Test #163: terminal_music ...................   Passed   30.29 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  58.22 sec

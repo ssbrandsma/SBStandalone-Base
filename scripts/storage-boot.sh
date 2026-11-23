@@ -103,6 +103,11 @@ if ! mounted_at "$MOUNT"; then
 fi
 volume_mount "$MOUNT" "$KIND" || fail_open "sbdata mount verification failed"
 
+# Run before Jive's firmware CrashLog meta scans /root. Failure is fail-open;
+# Base's service interception still prevents legacy cloud uploads at startup.
+SB_CRASH_SOURCE_DIR="$ROOT/root" SB_CRASH_ARCHIVE_DIR="$MOUNT/crashlogs" \
+    "$HELPER" archive-crashlogs >"$ROOT/tmp/sb-crash-archive.log" 2>&1 || log "crash archive deferred to Base startup"
+
 test -d "$SOURCE" || fail_open "migrated applet tree is absent"
 test -d "$SOURCE/AboutJive" -o -d "$SOURCE/SetupAppletInstaller" || fail_open "core applet sentinel is absent"
 test -d "$SOURCE/StandaloneBase" || fail_open "StandaloneBase sentinel is absent"

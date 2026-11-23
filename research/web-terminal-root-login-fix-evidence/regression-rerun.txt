@@ -1,0 +1,14 @@
+[OUTPUT]
+Internal ctest changing into directory: /tmp/sb-upnp075-build
+
+[HANDLER_OUTPUT]
+Test project /tmp/sb-upnp075-build
+
+    Start 111: music_playback_http
+1/2 Test #111: music_playback_http ..............   Passed    0.85 sec
+    Start 143: maintenance_coordinator
+2/2 Test #143: maintenance_coordinator ..........   Passed   15.36 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  16.23 sec

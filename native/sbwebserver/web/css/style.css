@@ -37,3 +37,5 @@
 .vpn-summary small{display:block;color:var(--muted,#64748b);line-height:1.5}
 .vpn-summary p{overflow-wrap:anywhere}
 #vpn-traffic-note{font-size:.85rem;line-height:1.5}
+
+#system-nav{position:relative;padding:.6rem 1rem}#system-nav summary{cursor:pointer}#system-nav[open] a{display:block;position:absolute;z-index:10;top:100%;right:0;background:white;padding:1rem;min-width:9rem;box-shadow:0 3px 12px #0002;color:#17649a}

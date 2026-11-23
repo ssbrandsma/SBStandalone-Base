@@ -1,0 +1,839 @@
+[OUTPUT]
+Internal ctest changing into directory: /tmp/sb-upnp075-build
+
+[HANDLER_OUTPUT]
+Test project /tmp/sb-upnp075-build
+
+        Start   1: music_library_lifecycle
+  1/163 Test   #1: music_library_lifecycle .................   Passed    0.93 sec
+        Start   2: music_snapshot_view
+  2/163 Test   #2: music_snapshot_view .....................   Passed    0.24 sec
+        Start   3: upnp_core
+  3/163 Test   #3: upnp_core ...............................   Passed    0.00 sec
+        Start   4: upnp_vpn_interface
+  4/163 Test   #4: upnp_vpn_interface ......................***Skipped   0.02 sec
+        Start   5: protocol
+  5/163 Test   #5: protocol ................................   Passed    0.00 sec
+        Start   6: nowplaying_unit
+  6/163 Test   #6: nowplaying_unit .........................   Passed    1.10 sec
+        Start   7: alarms_unit
+  7/163 Test   #7: alarms_unit .............................   Passed    0.02 sec
+        Start   8: sleep_unit
+  8/163 Test   #8: sleep_unit ..............................   Passed    0.00 sec
+        Start   9: artwork_settings_defaults
+  9/163 Test   #9: artwork_settings_defaults ...............   Passed    0.01 sec
+        Start  10: http_trace_native
+ 10/163 Test  #10: http_trace_native .......................   Passed    0.00 sec
+        Start  11: mongoose_clock_fallback
+ 11/163 Test  #11: mongoose_clock_fallback .................   Passed    0.00 sec
+        Start  12: squeezeplay_artwork_patch
+ 12/163 Test  #12: squeezeplay_artwork_patch ...............   Passed    0.15 sec
+        Start  13: storage
+ 13/163 Test  #13: storage .................................   Passed    0.69 sec
+        Start  14: storage_boothelper
+ 14/163 Test  #14: storage_boothelper ......................   Passed    0.04 sec
+        Start  15: extended_storage
+ 15/163 Test  #15: extended_storage ........................   Passed   31.04 sec
+        Start  16: touch_bridge_lua
+ 16/163 Test  #16: touch_bridge_lua ........................   Passed    0.01 sec
+        Start  17: platform_identity
+ 17/163 Test  #17: platform_identity .......................   Passed    0.00 sec
+        Start  18: alarm_playback_lua
+ 18/163 Test  #18: alarm_playback_lua ......................   Passed    0.00 sec
+        Start  19: firmware_physical_input
+ 19/163 Test  #19: firmware_physical_input .................   Passed    0.00 sec
+        Start  20: firmware_bridge_lua
+ 20/163 Test  #20: firmware_bridge_lua .....................   Passed    0.00 sec
+        Start  21: storage_recovery_menu
+ 21/163 Test  #21: storage_recovery_menu ...................   Passed    0.00 sec
+        Start  22: storage_recovery_manager
+ 22/163 Test  #22: storage_recovery_manager ................   Passed    0.00 sec
+        Start  23: artwork_lua
+ 23/163 Test  #23: artwork_lua .............................   Passed    0.00 sec
+        Start  24: image_helper_lua
+ 24/163 Test  #24: image_helper_lua ........................   Passed    0.00 sec
+        Start  25: installer_compat_lua
+ 25/163 Test  #25: installer_compat_lua ....................   Passed    0.00 sec
+        Start  26: http_trace_lua
+ 26/163 Test  #26: http_trace_lua ..........................   Passed    0.00 sec
+        Start  27: extended_storage_lua_state
+ 27/163 Test  #27: extended_storage_lua_state ..............   Passed    0.00 sec
+        Start  28: server_migration_lua
+ 28/163 Test  #28: server_migration_lua ....................   Passed    0.01 sec
+        Start  29: network_address_lua
+ 29/163 Test  #29: network_address_lua .....................   Passed    0.00 sec
+        Start  30: playback_fence_lua
+ 30/163 Test  #30: playback_fence_lua ......................   Passed    0.05 sec
+        Start  31: network_music_lua
+ 31/163 Test  #31: network_music_lua .......................   Passed    0.00 sec
+        Start  32: crash_archive_frontend
+ 32/163 Test  #32: crash_archive_frontend ..................   Passed    0.34 sec
+        Start  33: remote_pixel_decode
+ 33/163 Test  #33: remote_pixel_decode .....................   Passed    0.16 sec
+        Start  34: process_monitor_frontend
+ 34/163 Test  #34: process_monitor_frontend ................   Passed    0.15 sec
+        Start  35: storage_updater
+ 35/163 Test  #35: storage_updater .........................   Passed    0.07 sec
+        Start  36: remote_framebuffer
+ 36/163 Test  #36: remote_framebuffer ......................   Passed    0.00 sec
+        Start  37: applet_repository
+ 37/163 Test  #37: applet_repository .......................   Passed    1.19 sec
+        Start  38: nowplaying_metadata
+ 38/163 Test  #38: nowplaying_metadata .....................   Passed    1.51 sec
+        Start  39: release_deployment
+ 39/163 Test  #39: release_deployment ......................   Passed    0.59 sec
+        Start  40: storage_dynamic_layout
+ 40/163 Test  #40: storage_dynamic_layout ..................   Passed   28.82 sec
+        Start  41: storage_firmware_recovery
+ 41/163 Test  #41: storage_firmware_recovery ...............   Passed    1.90 sec
+        Start  42: catalog_merge
+ 42/163 Test  #42: catalog_merge ...........................   Passed    0.09 sec
+        Start  43: repository_xml_sources
+ 43/163 Test  #43: repository_xml_sources ..................   Passed    0.74 sec
+        Start  44: secure_portal_https
+ 44/163 Test  #44: secure_portal_https .....................   Passed   16.89 sec
+        Start  45: firmware_image
+ 45/163 Test  #45: firmware_image ..........................   Passed    0.15 sec
+        Start  46: firmware_http
+ 46/163 Test  #46: firmware_http ...........................   Passed   46.21 sec
+        Start  47: firmware_upload
+ 47/163 Test  #47: firmware_upload .........................   Passed    2.87 sec
+        Start  48: firmware_checksum_download
+ 48/163 Test  #48: firmware_checksum_download ..............   Passed    0.72 sec
+        Start  49: storage_native_boot
+ 49/163 Test  #49: storage_native_boot .....................   Passed    0.44 sec
+        Start  50: catalog_sync
+ 50/163 Test  #50: catalog_sync ............................   Passed    3.25 sec
+        Start  51: image_public_address
+ 51/163 Test  #51: image_public_address ....................   Passed    0.00 sec
+        Start  52: svg_renderer
+ 52/163 Test  #52: svg_renderer ............................   Passed    0.31 sec
+        Start  53: raster_renderer
+ 53/163 Test  #53: raster_renderer .........................   Passed    0.94 sec
+        Start  54: svg_image_http
+ 54/163 Test  #54: svg_image_http ..........................   Passed   22.09 sec
+        Start  55: proxy_tls_diagnostics
+ 55/163 Test  #55: proxy_tls_diagnostics ...................   Passed    0.01 sec
+        Start  56: proxy_tls_integration
+ 56/163 Test  #56: proxy_tls_integration ...................   Passed   16.62 sec
+        Start  57: hls_id3
+ 57/163 Test  #57: hls_id3 .................................   Passed    0.01 sec
+        Start  58: hls_metadata_wait
+ 58/163 Test  #58: hls_metadata_wait .......................   Passed    1.00 sec
+        Start  59: hls_native
+ 59/163 Test  #59: hls_native ..............................   Passed    0.01 sec
+        Start  60: hls_streaming
+ 60/163 Test  #60: hls_streaming ...........................   Passed   40.08 sec
+        Start  61: artwork_proxy_streaming
+ 61/163 Test  #61: artwork_proxy_streaming .................   Passed    9.21 sec
+        Start  62: image_proxy_guard
+ 62/163 Test  #62: image_proxy_guard .......................   Passed    4.11 sec
+        Start  63: comet_connections
+ 63/163 Test  #63: comet_connections .......................   Passed    2.30 sec
+        Start  64: comet_radio_shared
+ 64/163 Test  #64: comet_radio_shared ......................   Passed    2.12 sec
+        Start  65: comet_standby
+ 65/163 Test  #65: comet_standby ...........................   Passed    0.08 sec
+        Start  66: alarms_comet
+ 66/163 Test  #66: alarms_comet ............................   Passed    2.96 sec
+        Start  67: firmware_comet
+ 67/163 Test  #67: firmware_comet ..........................   Passed    2.91 sec
+        Start  68: comet_menustatus
+ 68/163 Test  #68: comet_menustatus ........................   Passed    0.09 sec
+        Start  69: comet_server_switch
+ 69/163 Test  #69: comet_server_switch .....................   Passed    0.20 sec
+        Start  70: comet_catalog_sources
+ 70/163 Test  #70: comet_catalog_sources ...................   Passed    0.20 sec
+        Start  71: comet_catalog_targets
+ 71/163 Test  #71: comet_catalog_targets ...................   Passed    0.10 sec
+        Start  72: nowplaying_poc
+ 72/163 Test  #72: nowplaying_poc ..........................   Passed    1.67 sec
+        Start  73: nowplaying_api
+ 73/163 Test  #73: nowplaying_api ..........................   Passed    0.19 sec
+        Start  74: lpt_geometry
+ 74/163 Test  #74: lpt_geometry ............................   Passed    0.05 sec
+        Start  75: superblock_patch
+ 75/163 Test  #75: superblock_patch ........................   Passed    0.13 sec
+        Start  76: remote_http
+ 76/163 Test  #76: remote_http .............................   Passed   16.10 sec
+        Start  77: radio_management_http
+ 77/163 Test  #77: radio_management_http ...................   Passed    0.25 sec
+        Start  78: web_access_pairing
+ 78/163 Test  #78: web_access_pairing ......................   Passed    0.13 sec
+        Start  79: web_remember_browser
+ 79/163 Test  #79: web_remember_browser ....................   Passed    0.72 sec
+        Start  80: configuration_backup
+ 80/163 Test  #80: configuration_backup ....................   Passed    0.26 sec
+        Start  81: system_log_viewer
+ 81/163 Test  #81: system_log_viewer .......................   Passed    0.19 sec
+        Start  82: crash_archive_native
+ 82/163 Test  #82: crash_archive_native ....................   Passed    0.29 sec
+        Start  83: crash_archive_http
+ 83/163 Test  #83: crash_archive_http ......................   Passed    0.14 sec
+        Start  84: process_monitor
+ 84/163 Test  #84: process_monitor .........................   Passed    0.30 sec
+        Start  85: cpu_accounting_diagnostic
+ 85/163 Test  #85: cpu_accounting_diagnostic ...............   Passed    0.05 sec
+        Start  86: music_transport
+ 86/163 Test  #86: music_transport .........................   Passed    0.12 sec
+        Start  87: music_resource_rendezvous
+ 87/163 Test  #87: music_resource_rendezvous ...............   Passed    1.01 sec
+        Start  88: music_transport_wire
+ 88/163 Test  #88: music_transport_wire ....................   Passed    0.11 sec
+        Start  89: base_backpressure
+ 89/163 Test  #89: base_backpressure .......................   Passed    1.10 sec
+        Start  90: base_partial_writes
+ 90/163 Test  #90: base_partial_writes .....................   Passed    0.85 sec
+        Start  91: music_contracts
+ 91/163 Test  #91: music_contracts .........................   Passed    0.00 sec
+        Start  92: music_commands
+ 92/163 Test  #92: music_commands ..........................   Passed    0.00 sec
+        Start  93: music_dispatch_http
+ 93/163 Test  #93: music_dispatch_http .....................   Passed    0.10 sec
+        Start  94: music_wire_fixtures
+ 94/163 Test  #94: music_wire_fixtures .....................   Passed    0.19 sec
+        Start  95: music_fd_contract
+ 95/163 Test  #95: music_fd_contract .......................   Passed    0.04 sec
+        Start  96: music_scanner
+ 96/163 Test  #96: music_scanner ...........................   Passed    1.34 sec
+        Start  97: music_storage_foundation
+ 97/163 Test  #97: music_storage_foundation ................   Passed    0.29 sec
+        Start  98: music_storage_lua
+ 98/163 Test  #98: music_storage_lua .......................   Passed    0.00 sec
+        Start  99: music_integrity_worker
+ 99/163 Test  #99: music_integrity_worker ..................   Passed    0.01 sec
+        Start 100: music_library_storage
+100/163 Test #100: music_library_storage ...................   Passed    2.47 sec
+        Start 101: music_library_large
+101/163 Test #101: music_library_large .....................   Passed   25.17 sec
+        Start 102: music_queue
+102/163 Test #102: music_queue .............................   Passed    0.00 sec
+        Start 103: music_http_policy
+103/163 Test #103: music_http_policy .......................   Passed    0.00 sec
+        Start 104: music_stream
+104/163 Test #104: music_stream ............................   Passed    0.01 sec
+        Start 105: music_stream_pump
+105/163 Test #105: music_stream_pump .......................   Passed    0.07 sec
+        Start 106: music_playback
+106/163 Test #106: music_playback ..........................   Passed    5.51 sec
+        Start 107: music_playback_single_mp3
+107/163 Test #107: music_playback_single_mp3 ...............   Passed    0.25 sec
+        Start 108: music_load
+108/163 Test #108: music_load ..............................   Passed    0.50 sec
+        Start 109: music_ownership_lua
+109/163 Test #109: music_ownership_lua .....................   Passed    0.00 sec
+        Start 110: music_stream_http
+110/163 Test #110: music_stream_http .......................   Passed    1.20 sec
+        Start 111: music_playback_http
+111/163 Test #111: music_playback_http .....................***Failed    5.71 sec
+d=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+ACCEPT kind=2 fd=16 slot=1
+
+Traceback (most recent call last):
+  File "/tmp/sb-vpn-source/tests/music/test_playback_http.py", line 455, in <module>
+    run(*sys.argv[1:5])
+  File "/tmp/sb-vpn-source/tests/music/test_playback_http.py", line 402, in run
+    second_player = reconnect('f', data['second.flac'])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sb-vpn-source/tests/music/test_playback_http.py", line 372, in reconnect
+    wait(lambda: request('/test/music/adapter/idle')[0] == 200)
+  File "/tmp/sb-vpn-source/tests/music/test_playback_http.py", line 114, in wait
+    raise AssertionError('condition deadline')
+AssertionError: condition deadline
+
+        Start 112: music_playback_ownership
+112/163 Test #112: music_playback_ownership ................   Passed    1.37 sec
+        Start 113: music_browse_native
+113/163 Test #113: music_browse_native .....................   Passed    3.51 sec
+        Start 114: music_browse_http
+114/163 Test #114: music_browse_http .......................   Passed    2.79 sec
+        Start 115: music_browse_partial
+115/163 Test #115: music_browse_partial ....................   Passed    2.83 sec
+        Start 116: music_browse_empty
+116/163 Test #116: music_browse_empty ......................   Passed    1.48 sec
+        Start 117: music_browse_faults
+117/163 Test #117: music_browse_faults .....................   Passed    5.57 sec
+        Start 118: music_browse_disabled
+118/163 Test #118: music_browse_disabled ...................   Passed    0.11 sec
+        Start 119: music_slim_keepalive
+119/163 Test #119: music_slim_keepalive ....................   Passed    7.18 sec
+        Start 120: music_browse_overflow
+120/163 Test #120: music_browse_overflow ...................   Passed    2.97 sec
+        Start 121: music_backlog_drain
+121/163 Test #121: music_backlog_drain .....................   Passed    2.15 sec
+        Start 122: music_ownership_bridge
+122/163 Test #122: music_ownership_bridge ..................   Passed    0.05 sec
+        Start 123: music_idle_admission
+123/163 Test #123: music_idle_admission ....................   Passed    0.06 sec
+        Start 124: music_ownership_http
+124/163 Test #124: music_ownership_http ....................   Passed    0.16 sec
+        Start 125: tinysc_ui_heartbeat
+125/163 Test #125: tinysc_ui_heartbeat .....................   Passed    0.00 sec
+        Start 126: music_ownership_firmware_edges
+126/163 Test #126: music_ownership_firmware_edges ..........   Passed    0.01 sec
+        Start 127: music_store_launcher
+127/163 Test #127: music_store_launcher ....................   Passed    0.09 sec
+        Start 128: music_idle_fence
+128/163 Test #128: music_idle_fence ........................   Passed    0.49 sec
+        Start 129: music_firmware_adapters
+129/163 Test #129: music_firmware_adapters .................   Passed    0.43 sec
+        Start 130: music_production_bootstrap
+130/163 Test #130: music_production_bootstrap ..............   Passed    0.14 sec
+        Start 131: music_production_resource_ipc
+131/163 Test #131: music_production_resource_ipc ...........   Passed    1.19 sec
+        Start 132: music_rendezvous_pairing
+132/163 Test #132: music_rendezvous_pairing ................   Passed    0.28 sec
+        Start 133: music_store_pairing
+133/163 Test #133: music_store_pairing .....................   Passed    0.30 sec
+        Start 134: installer_transaction
+134/163 Test #134: installer_transaction ...................   Passed    1.97 sec
+        Start 135: base_service_identity
+135/163 Test #135: base_service_identity ...................   Passed    0.06 sec
+        Start 136: crash_archive_service
+136/163 Test #136: crash_archive_service ...................   Passed    0.05 sec
+        Start 137: upnp_native_network_profile
+137/163 Test #137: upnp_native_network_profile .............   Passed    0.29 sec
+        Start 138: maintenance_primitives
+138/163 Test #138: maintenance_primitives ..................   Passed    0.22 sec
+        Start 139: maintenance_probe
+139/163 Test #139: maintenance_probe .......................   Passed    0.13 sec
+        Start 140: maintenance_stack
+140/163 Test #140: maintenance_stack .......................   Passed    0.14 sec
+        Start 141: maintenance_executable_identity
+141/163 Test #141: maintenance_executable_identity .........   Passed    1.13 sec
+        Start 142: maintenance_music_generation
+142/163 Test #142: maintenance_music_generation ............   Passed    0.52 sec
+        Start 143: maintenance_coordinator
+143/163 Test #143: maintenance_coordinator .................***Failed   15.60 sec
+test_failed_recovery_preserves_explicit_maintenance_supervision (__main__.Coordinator.test_failed_recovery_preserves_explicit_maintenance_supervision) ... ok
+test_feeder_failure_before_handoff_is_refused (__main__.Coordinator.test_feeder_failure_before_handoff_is_refused) ... ok
+test_hung_preflight_is_bounded_before_handoff (__main__.Coordinator.test_hung_preflight_is_bounded_before_handoff) ... ok
+test_initialization_failure_recovers_once (__main__.Coordinator.test_initialization_failure_recovers_once) ... ok
+test_missing_new_identity_recovers_without_qualification (__main__.Coordinator.test_missing_new_identity_recovers_without_qualification) ... ok
+test_no_ui_progress_requires_recovery (__main__.Coordinator.test_no_ui_progress_requires_recovery) ... ok
+test_normal_detached_restart_and_pid_handoff (__main__.Coordinator.test_normal_detached_restart_and_pid_handoff) ... ok
+test_old_jive_exits_after_preflight_retains_orphan_decoder_identity (__main__.Coordinator.test_old_jive_exits_after_preflight_retains_orphan_decoder_identity) ... ok
+test_preflight_refusal_never_changes_watched_jive (__main__.Coordinator.test_preflight_refusal_never_changes_watched_jive) ... ok
+test_real_child_initialization_exit_is_captured (__main__.Coordinator.test_real_child_initialization_exit_is_captured) ... ERROR
+test_single_coordinator_owns_concurrent_requests (__main__.Coordinator.test_single_coordinator_owns_concurrent_requests) ... ok
+test_ssh_launcher_hup_does_not_destroy_coordinator (__main__.Coordinator.test_ssh_launcher_hup_does_not_destroy_coordinator) ... ok
+test_stale_watched_pid_is_refused (__main__.Coordinator.test_stale_watched_pid_is_refused) ... ok
+test_stop_failure_with_advancing_original_ui_restores_original (__main__.Coordinator.test_stop_failure_with_advancing_original_ui_restores_original) ... ok
+test_wrong_challenge_is_not_healthy_ui (__main__.Coordinator.test_wrong_challenge_is_not_healthy_ui) ... ok
+
+======================================================================
+ERROR: test_real_child_initialization_exit_is_captured (__main__.Coordinator.test_real_child_initialization_exit_is_captured)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/sb-vpn-source/tests/music/test_restart_coordinator.py", line 278, in test_real_child_initialization_exit_is_captured
+    evidence = (self.root / "jive.exit").read_text()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/sb-coordinator-xv5jxshd/jive.exit'
+
+----------------------------------------------------------------------
+Ran 15 tests in 15.548s
+
+FAILED (errors=1)
+
+        Start 144: maintenance_internal_files
+144/163 Test #144: maintenance_internal_files ..............   Passed    0.17 sec
+        Start 145: maintenance_deployment_rollback
+145/163 Test #145: maintenance_deployment_rollback .........   Passed    0.96 sec
+        Start 146: maintenance_music_deployment_rollback
+146/163 Test #146: maintenance_music_deployment_rollback ...   Passed    4.03 sec
+        Start 147: maintenance_music_recovery
+147/163 Test #147: maintenance_music_recovery ..............   Passed    0.25 sec
+        Start 148: applet_only_deployment
+148/163 Test #148: applet_only_deployment ..................   Passed    1.55 sec
+        Start 149: tinysc_lifecycle
+149/163 Test #149: tinysc_lifecycle ........................   Passed    5.60 sec
+        Start 150: vpn_security_storage
+150/163 Test #150: vpn_security_storage ....................   Passed    0.63 sec
+        Start 151: vpn_http_security
+151/163 Test #151: vpn_http_security .......................   Passed    1.13 sec
+        Start 152: vpn_jive_frontend
+152/163 Test #152: vpn_jive_frontend .......................   Passed    0.00 sec
+        Start 153: vpn_radio_playback_recovery
+153/163 Test #153: vpn_radio_playback_recovery .............   Passed    0.03 sec
+        Start 154: vpn_web_frontend
+154/163 Test #154: vpn_web_frontend ........................   Passed    1.47 sec
+        Start 155: vpn_traffic_verification
+155/163 Test #155: vpn_traffic_verification ................   Passed    0.00 sec
+        Start 156: secure_portal_frontend
+156/163 Test #156: secure_portal_frontend ..................   Passed    0.47 sec
+        Start 157: upnp_network
+157/163 Test #157: upnp_network ............................   Passed    5.63 sec
+        Start 158: upnp_network_playback
+158/163 Test #158: upnp_network_playback ...................   Passed    0.67 sec
+        Start 159: secure_portal_path_bounds
+159/163 Test #159: secure_portal_path_bounds ...............   Passed    0.00 sec
+        Start 160: upnp_network_profile
+160/163 Test #160: upnp_network_profile ....................   Passed    0.01 sec
+        Start 161: upnp_package_contract
+161/163 Test #161: upnp_package_contract ...................   Passed    0.07 sec
+        Start 162: terminal_normal
+162/163 Test #162: terminal_normal .........................   Passed   27.66 sec
+        Start 163: terminal_music
+163/163 Test #163: terminal_music ..........................   Passed   29.58 sec
+
+99% tests passed, 2 tests failed out of 163
+
+Total Test time (real) = 445.82 sec
+
+The following tests did not run:
+	  4 - upnp_vpn_interface (Skipped)
+
+The following tests FAILED:
+	111 - music_playback_http (Failed)
+	143 - maintenance_coordinator (Failed)
+[ERROR_MESSAGE]
+Errors while running CTest

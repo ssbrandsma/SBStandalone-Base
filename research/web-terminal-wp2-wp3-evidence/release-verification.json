@@ -1,0 +1,20 @@
+[
+  {
+    "target": "baby",
+    "version": "0.7.5",
+    "file": "StandaloneBase-0.7.5-baby.zip",
+    "bytes": 4676012,
+    "members": 104,
+    "executables": 12,
+    "sha256": "1d152a4918ddc70eae65333dfa85a6dc7afda8267a66c16fc0e5315d7ac3fa69"
+  },
+  {
+    "target": "fab4",
+    "version": "0.7.5",
+    "file": "StandaloneBase-0.7.5-fab4.zip",
+    "bytes": 4569221,
+    "members": 102,
+    "executables": 12,
+    "sha256": "7a05b17e4fdc9c4fd3b1d15fef030143b50a107238af42591c106656711d7351"
+  }
+]

@@ -7,6 +7,7 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 bin=$root/build-arm/rg35xxh
+export SB_CATALOG_SYNC_DISABLED=1
 tmp=$(mktemp -d /tmp/sb-rg35xxh-smoke.XXXXXX)
 cleanup() { kill "$proxy_pid" "$web_pid" "$base_pid" 2>/dev/null || true; rm -rf "$tmp"; }
 trap 'rc=$?; cleanup; exit $rc' EXIT INT TERM
@@ -14,7 +15,8 @@ proxy_pid=""; web_pid=""; base_pid=""
 if curl -s -o /dev/null -m 1 http://127.0.0.1:9000/ 2>/dev/null; then
   echo "port 9000 already in use; stop other sbbase instances first" >&2; exit 3
 fi
-printf '{"server":{"name":"smoke"},"applets":[{"name":"StandaloneBase","target":"rg35xxh","version":"0.7.5"}]}' > "$tmp/config.json"
+version=$(tr -d '\r\n' < "$root/VERSION")
+printf '{"server":{"name":"smoke"},"applets":[{"name":"StandaloneBase","target":"rg35xxh","version":"%s"}]}' "$version" > "$tmp/config.json"
 mkdir -p "$tmp/webconf"
 waitpid() { # pattern -> pid on stdout
   for i in $(seq 1 50); do
@@ -43,6 +45,7 @@ check "proxy artwork bad dims" 400 "$(curl -s -o /dev/null -w '%{http_code}' -m 
 check "proxy artwork not-http" 404 "$(curl -s -o /dev/null -w '%{http_code}' -m 5 'http://127.0.0.1:18765/artwork/64/64/18080/ftp/x')"
 check "web root" 200 "$(curl -s -o /dev/null -w '%{http_code}' -m 5 http://127.0.0.1:18080/)"
 check "web snapshot unauth" 401 "$(curl -s -o /dev/null -w '%{http_code}' -m 5 http://127.0.0.1:18080/api/monitor/snapshot)"
+check "terminal rejects HTTP" 426 "$(curl -s -o /dev/null -w '%{http_code}' -m 5 http://127.0.0.1:18080/terminal)"
 np=$(curl -s -m 5 http://127.0.0.1:9000/api/nowplaying)
 echo "-- base nowplaying: $(printf '%s' "$np" | head -c 160)"
 test -n "$np"

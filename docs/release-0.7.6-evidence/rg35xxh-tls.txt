@@ -1,0 +1,12 @@
+HTTPTRACE event=tls_diagnostics id=test-tls-1 host=example.com curl_code=35 tls_backend="wolfSSL/5.8.2" tls_detail="SSL_connect failed with error -328: malformed buffer input error_" verification=disabled attempt_ip=192.0.2.1 attempt_port=443
+TLS diagnostics opt-in, attempted peer, error detail and redaction passed
+rsa=2048 tls=--tls12 binary=/tmp/sb-release076-source/build-rg35xxh-deps/proxy-tls/tests/probe: code=0 status=200 bytes=0 peer=127.0.0.1:33807 verify=0 detail=
+rsa=2048 tls=--tls13 binary=/tmp/sb-release076-source/build-rg35xxh-deps/proxy-tls/tests/probe: code=0 status=200 bytes=0 peer=127.0.0.1:40365 verify=0 detail=
+rsa=4096 tls=--tls12 binary=/tmp/sb-release076-source/build-rg35xxh-deps/proxy-tls/tests/probe: code=0 status=200 bytes=0 peer=127.0.0.1:39329 verify=0 detail=
+rsa=4096 tls=--tls13 binary=/tmp/sb-release076-source/build-rg35xxh-deps/proxy-tls/tests/probe: code=0 status=200 bytes=0 peer=127.0.0.1:32967 verify=0 detail=
+RSA-2048/4096 TLS capacity regression passed
+AES128-GCM-SHA256: accepted
+AES256-GCM-SHA384: accepted
+AES256-SHA256: rejected
+ECDHE-RSA-AES128-GCM-SHA256: accepted
+Legacy RSA/AES-GCM-only compatibility regression passed

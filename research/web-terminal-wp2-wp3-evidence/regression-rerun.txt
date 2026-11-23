@@ -1,0 +1,107 @@
+[OUTPUT]
+Internal ctest changing into directory: /tmp/sb-upnp075-build
+
+[HANDLER_OUTPUT]
+Test project /tmp/sb-upnp075-build
+
+      Start  44: secure_portal_https
+ 1/11 Test  #44: secure_portal_https ..............   Passed   17.03 sec
+      Start  66: alarms_comet
+ 2/11 Test  #66: alarms_comet .....................   Passed    2.63 sec
+      Start  67: firmware_comet
+ 3/11 Test  #67: firmware_comet ...................   Passed    2.96 sec
+      Start  71: comet_catalog_targets
+ 4/11 Test  #71: comet_catalog_targets ............   Passed    0.15 sec
+      Start 112: music_playback_ownership
+ 5/11 Test #112: music_playback_ownership .........   Passed    2.04 sec
+      Start 114: music_browse_http
+ 6/11 Test #114: music_browse_http ................   Passed    3.55 sec
+      Start 117: music_browse_faults
+ 7/11 Test #117: music_browse_faults ..............   Passed    6.06 sec
+      Start 128: music_idle_fence
+ 8/11 Test #128: music_idle_fence .................***Failed    0.16 sec
+Traceback (most recent call last):
+  File "/tmp/sb-vpn-source/tests/music/test_music_idle_fence.py", line 11, in <module>
+    lua.execute(Path(__file__).with_suffix('.lua').read_text())
+  File "lupa/lua54.pyx", line 466, in lupa.lua54.LuaRuntime.execute
+  File "lupa/lua54.pyx", line 1897, in lupa.lua54.run_lua
+  File "lupa/lua54.pyx", line 1911, in lupa.lua54.call_lua
+  File "lupa/lua54.pyx", line 1938, in lupa.lua54.execute_lua_call
+  File "lupa/lua54.pyx", line 1819, in lupa.lua54.raise_lua_error
+lupa.lua54.LuaError: /mnt/c/Projects/SBSpotifyConnect/applet/SpotifyService.lua:4: module 'jive.utils.log' not found:
+	no field package.preload['jive.utils.log']
+	no file '/usr/local/share/lua/5.4/jive/utils/log.lua'
+	no file '/usr/local/share/lua/5.4/jive/utils/log/init.lua'
+	no file '/usr/local/lib/lua/5.4/jive/utils/log.lua'
+	no file '/usr/local/lib/lua/5.4/jive/utils/log/init.lua'
+	no file './jive/utils/log.lua'
+	no file './jive/utils/log/init.lua'
+	no file '/usr/local/lib/lua/5.4/jive/utils/log.so'
+	no file '/usr/local/lib/lua/5.4/loadall.so'
+	no file './jive/utils/log.so'
+	no file '/usr/local/lib/lua/5.4/jive.so'
+	no file '/usr/local/lib/lua/5.4/loadall.so'
+	no file './jive.so'
+stack traceback:
+	[C]: in function 'require'
+	/mnt/c/Projects/SBSpotifyConnect/applet/SpotifyService.lua:4: in main chunk
+	[string "<python>"]:26: in function <[string "<python>"]:22>
+	[C]: in function 'require'
+	/tmp/sb-vpn-source/applet/MusicIdleFence.lua:10: in field 'install'
+	[string "<python>"]:30: in main chunk
+
+      Start 129: music_firmware_adapters
+ 9/11 Test #129: music_firmware_adapters ..........***Failed    0.66 sec
+Traceback (most recent call last):
+  File "/tmp/sb-vpn-source/tests/music/test_firmware_ownership.py", line 179, in <module>
+    if __name__=='__main__':run(*sys.argv[1:6])
+                            ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sb-vpn-source/tests/music/test_firmware_ownership.py", line 96, in run
+    lua.execute(r'''
+  File "lupa/lua54.pyx", line 466, in lupa.lua54.LuaRuntime.execute
+  File "lupa/lua54.pyx", line 1897, in lupa.lua54.run_lua
+  File "lupa/lua54.pyx", line 1911, in lupa.lua54.call_lua
+  File "lupa/lua54.pyx", line 1938, in lupa.lua54.execute_lua_call
+  File "lupa/lua54.pyx", line 1819, in lupa.lua54.raise_lua_error
+lupa.lua54.LuaError: /mnt/c/Projects/SBSpotifyConnect/applet/SpotifyService.lua:4: module 'jive.utils.log' not found:
+	no field package.preload['jive.utils.log']
+	no file '/usr/local/share/lua/5.4/jive/utils/log.lua'
+	no file '/usr/local/share/lua/5.4/jive/utils/log/init.lua'
+	no file '/usr/local/lib/lua/5.4/jive/utils/log.lua'
+	no file '/usr/local/lib/lua/5.4/jive/utils/log/init.lua'
+	no file './jive/utils/log.lua'
+	no file './jive/utils/log/init.lua'
+	no file '/usr/local/lib/lua/5.4/jive/utils/log.so'
+	no file '/usr/local/lib/lua/5.4/loadall.so'
+	no file './jive/utils/log.so'
+	no file '/usr/local/lib/lua/5.4/jive.so'
+	no file '/usr/local/lib/lua/5.4/loadall.so'
+	no file './jive.so'
+stack traceback:
+	[C]: in function 'require'
+	/mnt/c/Projects/SBSpotifyConnect/applet/SpotifyService.lua:4: in main chunk
+	[string "<python>"]:31: in function 'loadApp'
+	[string "<python>"]:6: in main chunk
+
+      Start 143: maintenance_coordinator
+10/11 Test #143: maintenance_coordinator ..........   Passed   15.81 sec
+      Start 160: upnp_network_profile
+11/11 Test #160: upnp_network_profile .............***Failed    0.01 sec
+/usr/bin/lua: ...mp/sb-vpn-source/tests/upnp/test_network_profile.lua:60: /tmp/sb-vpn-source/applet/StandaloneBaseApplet.lua:187: attempt to call field 'dir' (a nil value)
+stack traceback:
+	[C]: in function 'assert'
+	...mp/sb-vpn-source/tests/upnp/test_network_profile.lua:60: in main chunk
+	[C]: ?
+Network profile: exact firmware/board admission and Touch arbitration passed
+
+
+73% tests passed, 3 tests failed out of 11
+
+Total Test time (real) =  51.15 sec
+
+The following tests FAILED:
+	128 - music_idle_fence (Failed)
+	129 - music_firmware_adapters (Failed)
+	160 - upnp_network_profile (Failed)
+[ERROR_MESSAGE]
+Errors while running CTest

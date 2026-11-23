@@ -1,81 +1,692 @@
-const app=document.querySelector('#app'),tabs=document.querySelector('#tabs');
-const esc=v=>String(v??'Unknown').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const url={overview:'/overview-information',installed:'/installed-applets',applets:'/api/applets',settings:'/webserver-settings',stations:'/api/radio/stations',radio:'/api/radio'};
-async function load(u,o){const r=await fetch(u,o),j=await r.json().catch(()=>({}));if(r.status===401&&window.showPairing){window.showPairing();throw new Error('Browser pairing required')}if(!r.ok)throw new Error(j.error||'Request failed ('+r.status+')');return j}
-async function write(u,o={}){return load(u,o)}
-function pairingPage(message=''){tabs.hidden=true;app.innerHTML='<section class="pairing card"><h2>Squeezebox Radio â€” Web Access</h2><p>Open <strong>Standalone Base â†’ Web Access</strong> on your physical Squeezebox Radio to obtain a pairing code.</p><form id="pair-form"><label for="pair-pin">Six-digit pairing code</label><input id="pair-pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required placeholder="000 000"><label class="remember-browser"><input id="pair-remember" type="checkbox"> Remember this browser</label><p class="muted">Keep this browser paired across Radio restarts. Logging out, revoking access or clearing cookies removes the pairing.</p><button>Pair browser</button><div id="pair-message" class="'+(message?'notice error':'')+'">'+esc(message)+'</div></form><p class="muted">Codes expire after two minutes and can only be used once. Use this interface only on a trusted local network.</p></section>';const f=document.querySelector('#pair-form'),pin=document.querySelector('#pair-pin');
- if(location.protocol==='https:'){
-  const help=document.createElement('p');help.textContent=(window.secureTrustHelp||'Verify the full certificate SHA-256 fingerprint against the physical device before entering the pairing code.')+' Then select Secure Web Pairing Code on the device.';f.before(help);
-  const label=document.createElement('label'),checked=document.createElement('input');checked.type='checkbox';checked.id='certificate-confirmed';label.append(checked,document.createTextNode(' I compared every fingerprint group with the physical device.'));f.before(label);
-  pin.disabled=true;f.querySelector('button').disabled=true;checked.onchange=()=>{pin.disabled=!checked.checked;f.querySelector('button').disabled=!checked.checked;if(checked.checked)pin.focus()};
-  document.querySelector('#pair-remember').disabled=true;
- }else pin.focus();pin.oninput=()=>{const d=pin.value.replace(/\D/g,'').slice(0,6);pin.value=d.length>3?d.slice(0,3)+' '+d.slice(3):d};f.onsubmit=async e=>{e.preventDefault();if(location.protocol==='https:'&&!document.querySelector('#certificate-confirmed')?.checked)return;const code=pin.value.replace(/\D/g,'');try{const r=await fetch('/api/auth/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:code,remember:document.querySelector('#pair-remember').checked})}),j=await r.json().catch(()=>({}));pin.value='';if(!r.ok)throw new Error(j.error||'Pairing failed');tabs.hidden=false;await initAuthenticated()}catch(x){const m=document.querySelector('#pair-message');m.className='notice error';m.textContent=x.message}}}
-window.showPairing=()=>{if(window.vpnPageCleanup)window.vpnPageCleanup();if(window.firmwarePageCleanup)window.firmwarePageCleanup();if(window.remotePageCleanup)window.remotePageCleanup();if(window.logsPageCleanup)window.logsPageCleanup();if(window.performancePageCleanup)window.performancePageCleanup();pairingPage()};
-function size(b){if(b==null)return'Unknown';const u=['B','KB','MB','GB'];let i=0,n=Number(b);while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i>1?1:0)+' '+u[i]}
-function duration(v){let s=Math.floor(Number(v)||0),d=Math.floor(s/86400);s%=86400;return(d?d+' days ':'')+Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'}
-function facts(a){return'<dl class="facts">'+a.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'}
-function card(t,b){return'<section class="card"><h3>'+esc(t)+'</h3>'+b+'</section>'}
-function disk(t,d){if(!d)return card(t,'<p>Not available</p>');return card(t,'<div class="big-number">'+esc(size(d.free_bytes))+' free</div><div class="meter"><span style="width:'+Number(d.used_percent||0)+'%"></span></div>'+facts([['Used',size(d.used_bytes)+' ('+d.used_percent+'%)'],['Total',size(d.total_bytes)],['Mount point',d.path]]))}
-async function overview(){const [s,a]=await Promise.all([load(url.overview),load(url.installed)]),active=s.network.interfaces.find(x=>x.up&&x.name!=='lo')||s.network.interfaces[0]||{},m=s.memory,installed=a.filter(x=>x.installed);app.innerHTML='<section class="hero"><div><h2>'+esc(s.device.product)+'</h2><div class="address">'+esc(active.ip_address||s.device.hostname)+'</div></div><div class="status">SBWebserver online</div></section><div class="grid">'+card('Device',facts([['Hostname',s.device.hostname],['Firmware',s.device.firmware],['Kernel',s.operating_system.kernel],['Architecture',s.cpu.architecture],['Uptime',duration(s.operating_system.uptime_seconds)]]))+card('Network',facts([['Interface',active.name],['IP address',active.ip_address],['Gateway',s.network.gateway],['DNS',s.network.dns]]))+card('Memory',facts([['Total',size(m.total_kb*1024)],['Free',size(m.free_kb*1024)]]))+disk('Persistent storage',s.storage.persistent)+(s.storage.extended?disk('Extended storage',s.storage.extended):card('Extended storage','<p class="muted">Not active</p>'))+card('Installed applets',installed.length?'<div class="applet-list">'+installed.map(x=>'<div class="interface"><strong>'+esc(x.name)+'</strong></div>').join('')+'</div>':'<p class="muted">No installed applets found.</p>')+'</div>'}
+// Standalone Base — web interface controller
+
+
+const app = document.querySelector('#app'),
+    tabs = document.querySelector('#tabs');
+
+const esc = v => String(v ?? 'Unknown').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+} [c]));
+
+const url = {
+    overview: '/overview-information',
+    installed: '/installed-applets',
+    applets: '/api/applets',
+    settings: '/webserver-settings',
+    stations: '/api/radio/stations',
+    radio: '/api/radio'
+};
+
+async function load(u, o) {
+    const r = await fetch(u, o),
+        j = await r.json().catch(() => ({}));
+    if (r.status === 401 && window.showPairing) {
+        window.showPairing();
+        throw new Error('Browser pairing required')
+    }
+    if (!r.ok) throw new Error(j.error || 'Request failed (' + r.status + ')');
+    return j
+}
+
+async function write(u, o = {}) {
+    return load(u, o)
+}
+
+/** Render the device pairing view. All dynamic text is HTML-escaped. */
+function pairingPage(message = '') {
+    tabs.hidden = true;
+    app.innerHTML = `
+        <section class="pairing card">
+            <h2>Squeezebox Radio — Web Access</h2>
+            <p>Open <strong>Standalone Base → Web Access</strong> on your physical Squeezebox Radio to obtain a pairing code.</p>
+            <form id="pair-form">
+                <label for="pair-pin">Six-digit pairing code</label>
+                <input id="pair-pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required placeholder="000 000">
+                <label class="remember-browser">
+                    <input id="pair-remember" type="checkbox"> Remember this browser
+                </label>
+                <p class="muted">Keep this browser paired across Radio restarts. Logging out, revoking access or clearing cookies removes the pairing.</p>
+                <button>Pair browser</button>
+                <div id="pair-message" class="${message ? 'notice error' : ''}">${esc(message)}</div>
+            </form>
+            <p class="muted">Codes expire after two minutes and can only be used once. Use this interface only on a trusted local network.</p>
+        </section>`;
+
+    const form = document.querySelector('#pair-form');
+    const pin = document.querySelector('#pair-pin');
+    const pairButton = form.querySelector('button');
+    const remember = document.querySelector('#pair-remember');
+
+    if (location.protocol === 'https:') {
+        const help = document.createElement('p');
+        help.textContent = (window.secureTrustHelp ||
+                'Verify the full certificate SHA-256 fingerprint against the physical device before entering the pairing code.') +
+            ' Then select Secure Web Pairing Code on the device.';
+        form.before(help);
+
+        const confirmation = document.createElement('input');
+        confirmation.type = 'checkbox';
+        confirmation.id = 'certificate-confirmed';
+        const label = document.createElement('label');
+        label.append(confirmation, document.createTextNode(
+            ' I compared every fingerprint group with the physical device.'));
+        form.before(label);
+
+        pin.disabled = true;
+        pairButton.disabled = true;
+        remember.disabled = true;
+        confirmation.onchange = () => {
+            pin.disabled = !confirmation.checked;
+            pairButton.disabled = !confirmation.checked;
+            if (confirmation.checked) pin.focus();
+        };
+    } else {
+        pin.focus();
+    }
+
+    pin.oninput = () => {
+        const digits = pin.value.replace(/\D/g, '').slice(0, 6);
+        pin.value = digits.length > 3 ? digits.slice(0, 3) + ' ' + digits.slice(3) : digits;
+    };
+
+    form.onsubmit = async event => {
+        event.preventDefault();
+        if (location.protocol === 'https:' &&
+            !document.querySelector('#certificate-confirmed')?.checked) return;
+
+        const code = pin.value.replace(/\D/g, '');
+        try {
+            const response = await fetch('/api/auth/pair', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    pin: code,
+                    remember: remember.checked
+                })
+            });
+            const result = await response.json().catch(() => ({}));
+            pin.value = '';
+            if (!response.ok) throw new Error(result.error || 'Pairing failed');
+            tabs.hidden = false;
+            await initAuthenticated();
+        } catch (error) {
+            const status = document.querySelector('#pair-message');
+            status.className = 'notice error';
+            status.textContent = error.message;
+        }
+    };
+}
+
+window.showPairing = () => {
+    for (const cleanup of [
+            window.vpnPageCleanup,
+            window.firmwarePageCleanup,
+            window.remotePageCleanup,
+            window.logsPageCleanup,
+            window.performancePageCleanup
+        ]) {
+        if (cleanup) cleanup();
+    }
+    pairingPage();
+};
+
+function size(b) {
+    if (b == null) return 'Unknown';
+    const u = ['B', 'KB', 'MB', 'GB'];
+    let i = 0,
+        n = Number(b);
+    while (n >= 1024 && i < 3) {
+        n /= 1024;
+        i++
+    }
+    return n.toFixed(i > 1 ? 1 : 0) + ' ' + u[i]
+}
+
+function duration(v) {
+    let s = Math.floor(Number(v) || 0),
+        d = Math.floor(s / 86400);
+    s %= 86400;
+    return (d ? d + ' days ' : '') + Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm'
+}
+
+function facts(a) {
+    return '<dl class="facts">' + a.map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>'
+}
+
+function card(t, b) {
+    return '<section class="card"><h3>' + esc(t) + '</h3>' + b + '</section>'
+}
+
+function disk(t, d) {
+    if (!d) return card(t, '<p>Not available</p>');
+    return card(t, '<div class="big-number">' + esc(size(d.free_bytes)) + ' free</div><div class="meter"><span style="width:' + Number(d.used_percent || 0) + '%"></span></div>' + facts([
+        ['Used', size(d.used_bytes) + ' (' + d.used_percent + '%)'],
+        ['Total', size(d.total_bytes)],
+        ['Mount point', d.path]
+    ]))
+}
+
+async function overview() {
+    const [s, a] = await Promise.all([load(url.overview), load(url.installed)]), active = s.network.interfaces.find(x => x.up && x.name !== 'lo') || s.network.interfaces[0] || {}, m = s.memory, installed = a.filter(x => x.installed);
+    app.innerHTML = '<section class="hero"><div><h2>' + esc(s.device.product) + '</h2><div class="address">' + esc(active.ip_address || s.device.hostname) + '</div></div><div class="status">SBWebserver online</div></section><div class="grid">' + card('Device', facts([
+        ['Hostname', s.device.hostname],
+        ['Firmware', s.device.firmware],
+        ['Kernel', s.operating_system.kernel],
+        ['Architecture', s.cpu.architecture],
+        ['Uptime', duration(s.operating_system.uptime_seconds)]
+    ])) + card('Network', facts([
+        ['Interface', active.name],
+        ['IP address', active.ip_address],
+        ['Gateway', s.network.gateway],
+        ['DNS', s.network.dns]
+    ])) + card('Memory', facts([
+        ['Total', size(m.total_kb * 1024)],
+        ['Free', size(m.free_kb * 1024)]
+    ])) + disk('Persistent storage', s.storage.persistent) + (s.storage.extended ? disk('Extended storage', s.storage.extended) : card('Extended storage', '<p class="muted">Not active</p>')) + card('Installed applets', installed.length ? '<div class="applet-list">' + installed.map(x => '<div class="interface"><strong>' + esc(x.name) + '</strong></div>').join('') + '</div>' : '<p class="muted">No installed applets found.</p>') + '</div>'
+}
+
 async function settings() {
- const [s,a]=await Promise.all([load(url.settings),load('/api/auth/status')]);
- app.innerHTML='<h2>Settings</h2><section class="card"><form id="settings-form"><div class="form-row"><label>Display name</label><input id="name" value="'+esc(s.name)+'"></div><div class="form-row"><label><input id="readonly" type="checkbox" '+(s.readonly?'checked':'')+'> Read-only mode</label></div><button>Save</button><div id="message"></div></form></section><section class="card"><h3>Web Access</h3><p>'+ (a.remembered?'This browser is remembered until you log out or revoke access.':'Browser paired. Session expires '+esc(new Date(a.expiresAt*1000).toLocaleString())+'.') +'</p><button id="auth-logout">Log out this browser</button> <button id="auth-revoke" class="danger">Revoke all web sessions</button></section>';
- document.querySelector('#settings-form').onsubmit=async e=>{
-  e.preventDefault();
-  try {
-   await write(url.settings,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({port:80,readonly:document.querySelector('#readonly').checked,name:document.querySelector('#name').value})});
-   document.querySelector('#message').textContent='Settings saved.';
-  } catch(x) { document.querySelector('#message').textContent=x.message; }
- };
- document.querySelector('#auth-logout').onclick=async()=>{await write('/api/auth/logout',{method:'POST'});pairingPage()};
- document.querySelector('#auth-revoke').onclick=async()=>{if(confirm('Revoke every paired browser session?')){await write('/api/auth/revoke-all',{method:'POST'});pairingPage()}};
- if(window.mountBackupControls)window.mountBackupControls(s.readonly);
+
+    const [s, a] = await Promise.all([load(url.settings), load('/api/auth/status')]);
+
+    app.innerHTML = '<h2>Settings</h2><section class="card"><form id="settings-form"><div class="form-row"><label>Display name</label><input id="name" value="' + esc(s.name) + '"></div><div class="form-row"><label><input id="readonly" type="checkbox" ' + (s.readonly ? 'checked' : '') + '> Read-only mode</label></div><button>Save</button><div id="message"></div></form></section><section class="card"><h3>Web Access</h3><p>' + (a.remembered ? 'This browser is remembered until you log out or revoke access.' : 'Browser paired. Session expires ' + esc(new Date(a.expiresAt * 1000).toLocaleString()) + '.') + '</p><button id="auth-logout">Log out this browser</button> <button id="auth-revoke" class="danger">Revoke all web sessions</button></section>';
+
+    document.querySelector('#settings-form').onsubmit = async e => {
+
+        e.preventDefault();
+
+        try {
+
+            await write(url.settings, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    port: 80,
+                    readonly: document.querySelector('#readonly').checked,
+                    name: document.querySelector('#name').value
+                })
+            });
+
+            document.querySelector('#message').textContent = 'Settings saved.';
+
+        } catch (x) {
+            document.querySelector('#message').textContent = x.message;
+        }
+
+    };
+
+    document.querySelector('#auth-logout').onclick = async () => {
+        await write('/api/auth/logout', {
+            method: 'POST'
+        });
+        pairingPage()
+    };
+
+    document.querySelector('#auth-revoke').onclick = async () => {
+        if (confirm('Revoke every paired browser session?')) {
+            await write('/api/auth/revoke-all', {
+                method: 'POST'
+            });
+            pairingPage()
+        }
+    };
+
+    if (window.mountBackupControls) window.mountBackupControls(s.readonly);
+
 }
-const defs=[['name','Internal name'],['title','Title'],['version','Version'],['target','Target'],['min_target_version','Minimum target version'],['desc','Description'],['changes','Changes'],['creator','Creator'],['email','Email']];
-function fields(x={}){return defs.map(([k,l])=>'<div class="form-row"><label>'+l+'</label><input name="'+k+'" maxlength="'+(k==='desc'||k==='changes'?512:128)+'" '+(k==='name'?'pattern="[A-Za-z][A-Za-z0-9_-]*" title="Letters, digits, underscore and hyphen only; no spaces"':'')+' value="'+esc(x[k]??(k==='target'?'baby':k==='min_target_version'?'7.7':''))+'"></div>').join('')}
-function values(f){return Object.fromEntries([...f.querySelectorAll('[name]')].filter(x=>x.name!=='package').map(x=>[x.name,x.value.trim()]))}
+
+const defs = [
+    ['name', 'Internal name'],
+    ['title', 'Title'],
+    ['version', 'Version'],
+    ['target', 'Target'],
+    ['min_target_version', 'Minimum target version'],
+    ['desc', 'Description'],
+    ['changes', 'Changes'],
+    ['creator', 'Creator'],
+    ['email', 'Email']
+];
+
+function fields(x = {}) {
+    return defs.map(([k, l]) => '<div class="form-row"><label>' + l + '</label><input name="' + k + '" maxlength="' + (k === 'desc' || k === 'changes' ? 512 : 128) + '" ' + (k === 'name' ? 'pattern="[A-Za-z][A-Za-z0-9_-]*" title="Letters, digits, underscore and hyphen only; no spaces"' : '') + ' value="' + esc(x[k] ?? (k === 'target' ? 'baby' : k === 'min_target_version' ? '7.7' : '')) + '"></div>').join('')
+}
+
+function values(f) {
+    return Object.fromEntries([...f.querySelectorAll('[name]')].filter(x => x.name !== 'package').map(x => [x.name, x.value.trim()]))
+}
+
 async function catalogControls() {
- const heading=app.querySelector('h2');
- if(!heading||heading.textContent!=='Applet Repository')return;
- const section=document.createElement('section');
- section.className='card';
- section.innerHTML='<h3>GitHub release catalog</h3><p>Merge newer releases without changing local settings or uploaded ZIPs.</p><button id="catalog-refresh">Check for updates</button><p id="catalog-status" role="status"></p>';
- heading.after(section);
- const button=section.querySelector('button'),message=section.querySelector('[role=status]');
- try{const status=await load('/api/catalog/status');if(section.isConnected)message.textContent=status.message}catch(error){if(section.isConnected)message.textContent=error.message}
- button.onclick=async()=>{
-  button.disabled=true;
-  try{
-   await write('/api/catalog/refresh',{method:'POST'});
-   for(let attempt=0;attempt<30;attempt++){
-    if(!section.isConnected)return;
-    const status=await load('/api/catalog/status');
-    if(!section.isConnected)return;
-    message.textContent=status.message;
-    if(!status.busy){if(status.state==='ok')await applets();return}
-    await new Promise(resolve=>setTimeout(resolve,1000));
-   }
-   message.textContent='Refresh continues in the background. Reopen this tab to check its result.';
-  }catch(error){if(section.isConnected)message.textContent=error.message}
-  finally{if(section.isConnected)button.disabled=false}
- };
+
+    const heading = app.querySelector('h2');
+
+    if (!heading || heading.textContent !== 'Applet Repository') return;
+
+    const section = document.createElement('section');
+
+    section.className = 'card';
+
+    section.innerHTML = '<h3>GitHub release catalog</h3><p>Merge newer releases without changing local settings or uploaded ZIPs.</p><button id="catalog-refresh">Check for updates</button><p id="catalog-status" role="status"></p>';
+
+    heading.after(section);
+
+    const button = section.querySelector('button'),
+        message = section.querySelector('[role=status]');
+
+    try {
+        const status = await load('/api/catalog/status');
+        if (section.isConnected) message.textContent = status.message
+    } catch (error) {
+        if (section.isConnected) message.textContent = error.message
+    }
+
+    button.onclick = async () => {
+
+        button.disabled = true;
+
+        try {
+
+            await write('/api/catalog/refresh', {
+                method: 'POST'
+            });
+
+            for (let attempt = 0; attempt < 30; attempt++) {
+
+                if (!section.isConnected) return;
+
+                const status = await load('/api/catalog/status');
+
+                if (!section.isConnected) return;
+
+                message.textContent = status.message;
+
+                if (!status.busy) {
+                    if (status.state === 'ok') await applets();
+                    return
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+            }
+
+            message.textContent = 'Refresh continues in the background. Reopen this tab to check its result.';
+
+        } catch (error) {
+            if (section.isConnected) message.textContent = error.message
+        } finally {
+            if (section.isConnected) button.disabled = false
+        }
+
+    };
+
 }
-async function applets(){const d=await load(url.applets);app.innerHTML='<h2>Applet Repository</h2><p>Uploading makes a package available to the Logitech Applet Installer; it does not install it.</p>'+(!d.storage_active?'<div class="notice error">There is not enough writable storage for a local ZIP upload.</div>':'')+'<section class="card"><h3>Catalog</h3><div class="table-wrap"><table><thead><tr><th>Title</th><th>Name</th><th>Version</th><th>Target</th><th>Source</th><th>SHA-1</th><th>Actions</th></tr></thead><tbody>'+d.applets.map((x,i)=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.version)+'</td><td>'+esc(x.target)+'</td><td><span class="badge '+(x.source==='local'?'':'off')+'">'+esc(x.source_label||x.source)+(x.conflict?' (conflict)':x.blocked?' (shadowed)':'')+'</span></td><td><code class="digest">'+esc(x.sha)+'</code></td><td><button data-edit="'+i+'">Edit</button> <button class="danger" data-remove="'+i+'">Remove</button>'+(x.source==='local'?' <a class="button" href="'+esc(x.url)+'">ZIP</a>':'')+'</td></tr>').join('')+'</tbody></table></div></section><section class="card"><h3>Upload applet ZIP</h3><form id="upload-form"><div class="form-row"><label>ZIP package</label><input name="package" type="file" accept=".zip" required></div>'+fields()+'<button '+(d.storage_active?'':'disabled')+'>Validate and add</button><progress id="progress" max="100" hidden></progress><div id="message"></div></form></section>';
- const f=document.querySelector('#upload-form'),msg=document.querySelector('#message'),p=document.querySelector('#progress');f.package.onchange=()=>{const m=f.package.files[0]?.name.match(/^([A-Za-z][A-Za-z0-9_-]*)-([A-Za-z0-9._+-]+)\.zip$/i);if(m){if(!f.elements.name.value)f.elements.name.value=m[1];if(!f.elements.version.value)f.elements.version.value=m[2]}};f.onsubmit=e=>{e.preventDefault();const file=f.package.files[0];if(!file)return;const fd=new FormData;fd.append('package',file,file.name);const xhr=new XMLHttpRequest;xhr.open('POST',url.applets+'/upload?'+new URLSearchParams(values(f)));p.hidden=false;xhr.upload.onprogress=e=>{if(e.lengthComputable)p.value=e.loaded*100/e.total};xhr.onload=()=>{let j={};try{j=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status===401){pairingPage();return}if(xhr.status>=200&&xhr.status<300)applets();else{msg.className='notice error';msg.textContent=j.error||'Upload failed'}};xhr.onerror=()=>{msg.className='notice error';msg.textContent='Upload connection failed'};xhr.send(fd)};
- app.querySelectorAll('[data-edit],[data-remove]').forEach(b=>{if(d.applets[+(b.dataset.edit??b.dataset.remove)].repository_id)b.disabled=true});app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editApplet(d.applets[+b.dataset.edit]));app.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{const x=d.applets[+b.dataset.remove];if(confirm('Remove '+x.title+' from the catalog? This does not uninstall it.')){await write('/api/applets/'+encodeURIComponent(x.name)+'?delete_package='+(x.source==='local'?1:0),{method:'DELETE'});applets()}});await catalogControls();await mountXmlRepositories()}
-async function editApplet(x){app.innerHTML='<h2>Edit '+esc(x.title)+'</h2><section class="card"><form id="edit-form">'+fields(x)+(x.source==='external'?'<div class="form-row"><label>External URL</label><input name="url" value="'+esc(x.url)+'"></div><div class="form-row"><label>SHA-1</label><input name="sha" value="'+esc(x.sha)+'"></div>':'<input type="hidden" name="url" value="'+esc(x.url)+'"><input type="hidden" name="sha" value="'+esc(x.sha)+'">')+'<button>Save metadata</button> <button type="button" id="cancel">Cancel</button><div id="message"></div></form></section>';const f=document.querySelector('#edit-form');f.elements.name.readOnly=true;document.querySelector('#cancel').onclick=applets;f.onsubmit=async e=>{e.preventDefault();try{await write('/api/applets/'+encodeURIComponent(x.name),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(values(f))});applets()}catch(y){document.querySelector('#message').textContent=y.message}}}
-let radioConfig=null;
-const radioHeaders=()=>({'Content-Type':'application/json'});
-function stationForm(x={}){return '<form id="station-form"><div class="form-row"><label>Type</label><select name="type"><option value="station">Radio station</option><option value="opml" '+(x.type==='opml'?'selected':'')+'>OPML directory</option></select></div><div class="form-row"><label>Name</label><input name="name" maxlength="256" required value="'+esc(x.name||'')+'"></div><div class="form-row"><label>Description</label><input name="description" maxlength="1024" value="'+esc(x.description||'')+'"></div><div class="form-row"><label id="station-url-label">Stream URL</label><textarea name="streamUrl" maxlength="8192" required>'+esc(x.streamUrl||'')+'</textarea></div><div class="form-row"><label>External logo URL</label><textarea name="logoUrl" maxlength="4096">'+esc(x.logoUrl||'')+'</textarea></div><div class="form-row"><label>Local logo</label><div><input name="logo" type="file" accept="image/png,image/jpeg,image/webp"><small>Uploaded artwork takes precedence over the external URL.</small></div></div><div class="form-row" id="station-codec-row"><label>Codec hint</label><select name="codec">'+['auto','mp3','aac','ogg','flac'].map(v=>'<option '+((x.codec||'auto')===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="form-row"><label>Order</label><input name="order" type="number" required value="'+esc(x.order||((radioConfig?.stations.length||0)+1)*10)+'"></div><div class="form-row"><label><input name="enabled" type="checkbox" '+(x.enabled===false?'':'checked')+'> Enabled</label></div><input name="logoFile" type="hidden" value="'+esc(x.logoFile||'')+'"><button>Save</button> <button type="button" id="station-cancel">Cancel</button><div id="station-message"></div></form>'}
-async function uploadStationLogo(file){if(!file)return'';const fd=new FormData;fd.append('logo',file,file.name);const r=await fetch(url.radio+'/logos',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));if(r.status===401){pairingPage();throw new Error('Browser pairing required')}if(!r.ok)throw new Error(j.error||'Logo upload failed');return j.logoFile}
-function editStation(x){app.innerHTML='<h2>'+(x?'Edit':'Add')+' Station</h2><section class="card">'+stationForm(x)+'</section>';const f=document.querySelector('#station-form');document.querySelector('#station-cancel').onclick=stations;const updateType=()=>{const directory=f.elements.type.value==='opml';document.querySelector('#station-url-label').textContent=directory?'OPML URL':'Stream URL';document.querySelector('#station-codec-row').hidden=directory};f.elements.type.onchange=updateType;updateType();f.onsubmit=async e=>{e.preventDefault();const msg=document.querySelector('#station-message');try{const logo=await uploadStationLogo(f.logo.files[0]);const body={expectedRevision:radioConfig.revision,type:f.elements.type.value,name:f.name.value,description:f.description.value,streamUrl:f.streamUrl.value,logoUrl:f.logoUrl.value,logoFile:logo||f.logoFile.value,codec:f.elements.type.value==='opml'?'auto':f.codec.value,enabled:f.enabled.checked,order:Number(f.order.value)};await write(x?url.stations+'/'+encodeURIComponent(x.id):url.stations,{method:x?'PUT':'POST',headers:radioHeaders(),body:JSON.stringify(body)});stations()}catch(y){msg.className='notice error';msg.textContent=y.message}}}
-async function reorderStation(i,d){const ids=radioConfig.stations.map(x=>x.id),j=i+d;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];await write(url.stations+'/reorder',{method:'POST',headers:radioHeaders(),body:JSON.stringify({expectedRevision:radioConfig.revision,ids})});stations()}
-function parseCsv(text){const rows=[];let row=[],v='',q=false;for(let i=0;i<=text.length;i++){const c=text[i]||'\n';if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));if(row.some(Boolean))rows.push(row);row=[];v=''}else v+=c}const h=rows.shift()||[],need=['id','name','description','streamUrl','logoUrl','logoFile','codec','enabled','order'];if(!need.every(x=>h.includes(x)))throw new Error('CSV header is not supported');return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,k==='enabled'?String(r[i]).toLowerCase()==='true':k==='order'?Number(r[i]):r[i]||''])))}
-async function importStations(file,mode){const text=await file.text();let cfg=file.name.toLowerCase().endsWith('.csv')?{schemaVersion:1,revision:0,stations:parseCsv(text)}:JSON.parse(text);if(!Array.isArray(cfg.stations))throw new Error('Import does not contain a stations array');const used=new Set([...radioConfig.stations,...cfg.stations].map(x=>x.id).filter(Boolean));cfg.stations.forEach((x,i)=>{if(!x.id){let base=(x.name||'station').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'station',id=base,n=2;while(used.has(id))id=base+'-'+n++;x.id=id;used.add(id)}if(!x.order)x.order=(i+1)*10;if(!x.codec)x.codec='auto'});if(!confirm('Import preview: '+cfg.stations.length+' station(s), mode '+mode+'. Continue?'))return;await write(url.radio+'/import',{method:'POST',headers:radioHeaders(),body:JSON.stringify({expectedRevision:radioConfig.revision,mode,config:cfg})});stations()}
-async function stations(){radioConfig=await write(url.stations);const a=radioConfig.stations;app.innerHTML='<div class="page-title"><h2>Standalone Radio</h2><p>Manage stations on extended storage. Revision '+esc(radioConfig.revision)+'.</p></div><div class="toolbar"><button id="station-add">Add Station</button><label class="button">Import <input id="station-import" type="file" accept=".json,.csv" hidden></label><select id="import-mode"><option value="replace">Replace import</option><option value="merge">Merge import</option></select><a class="button" id="export-json">Export JSON</a><a class="button" id="export-csv">Export CSV</a></div><div id="radio-message"></div><section class="card"><h3>Stations</h3>'+(a.length?'<div class="table-wrap"><table class="station-table"><thead><tr><th>Logo</th><th>Name</th><th>Type</th><th>Description</th><th>Stream URL</th><th>Codec</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+a.map((x,i)=>'<tr><td>'+(x.logoUrl?'<img class="station-logo" src="'+esc(x.logoUrl)+'" alt="">':x.logoFile?'<span class="badge">Local</span>':'â€”')+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+(x.type==='opml'?'OPML directory':'Station')+'</td><td>'+esc(x.description)+'</td><td><span class="url-cell" title="'+esc(x.streamUrl)+'">'+esc(x.streamUrl)+'</span></td><td>'+(x.type==='opml'?'?':esc(x.codec))+'</td><td><button data-toggle="'+i+'" class="badge '+(x.enabled?'':'off')+'">'+(x.enabled?'Enabled':'Disabled')+'</button></td><td class="actions"><button data-up="'+i+'">â†‘</button><button data-down="'+i+'">â†“</button><button data-edit="'+i+'">Edit</button><button data-test="'+i+'">Test</button><button class="danger" data-delete="'+i+'">Delete</button></td></tr>').join('')+'</tbody></table></div>':'<div class="station-empty"><p>No stations configured yet.</p><button id="station-empty-add">Add your first station</button></div>')+'</section><p class="muted">Exports reference logo filenames; image bytes are not included. Local artwork takes precedence over external artwork. Stream diagnostics are disabled on this build for network safety.</p>';
- document.querySelector('#station-add').onclick=()=>editStation();document.querySelector('#station-empty-add')?.addEventListener('click',()=>editStation());document.querySelector('#station-import').onchange=async e=>{try{if(e.target.files[0])await importStations(e.target.files[0],document.querySelector('#import-mode').value)}catch(x){const m=document.querySelector('#radio-message');m.className='notice error';m.textContent=x.message}};for(const [id,fmt] of [['export-json','json'],['export-csv','csv']])document.querySelector('#'+id).onclick=async e=>{e.preventDefault();const r=await fetch(url.radio+'/export?format='+fmt);if(r.status===401){pairingPage();return}if(!r.ok){const j=await r.json().catch(()=>({}));alert(j.error||'Export failed');return}const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='stations.'+fmt;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
- app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editStation(a[+b.dataset.edit]));app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>reorderStation(+b.dataset.up,-1));app.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>reorderStation(+b.dataset.down,1));app.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{const x=a[+b.dataset.toggle];await write(url.stations+'/'+encodeURIComponent(x.id),{method:'PUT',headers:radioHeaders(),body:JSON.stringify({...x,expectedRevision:radioConfig.revision,enabled:!x.enabled})});stations()});app.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const x=a[+b.dataset.delete];if(confirm('Delete '+x.name+'? Uploaded logos are retained if they may be shared.')){await write(url.stations+'/'+encodeURIComponent(x.id),{method:'DELETE',headers:radioHeaders(),body:JSON.stringify({expectedRevision:radioConfig.revision})});stations()}});app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>alert('Stream testing is disabled on this build for network safety.'))}
-async function show(p){if(window.vpnPageCleanup)window.vpnPageCleanup();if(window.firmwarePageCleanup)window.firmwarePageCleanup();if(window.remotePageCleanup)window.remotePageCleanup();if(window.logsPageCleanup)window.logsPageCleanup();if(window.performancePageCleanup)window.performancePageCleanup();tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));app.innerHTML='<div class="loading">Loading...</div>';try{await({overview,settings,stations,applets,remote:window.remotePage,logs:window.logsPage,performance:window.performancePage,firmware:window.firmwarePage,vpn:window.vpnPage}[p]||overview)();if(p==='stations'&&radioConfig?.storageAvailable===false){app.insertAdjacentHTML('afterbegin','<div class="notice error">Station configuration storage is unavailable.</div>');app.querySelectorAll('#station-add,#station-empty-add,#station-import,[data-edit],[data-delete],[data-toggle],[data-up],[data-down]').forEach(x=>x.disabled=true)}}catch(e){app.innerHTML='<div class="notice error">Could not load this page: '+esc(e.message)+'</div>'}}
-async function initAuthenticated(){tabs.hidden=false;tabs.querySelector('[data-page="stations"]')?.remove();const a=await load(url.installed);if(a.some(x=>x.id==='standalone-radio'&&x.installed&&x.supported))tabs.insertAdjacentHTML('beforeend','<button data-page="stations">Standalone Radio</button>');tabs.onclick=e=>{const b=e.target.closest('button');if(b){const p=b.dataset.page;if(history.replaceState)history.replaceState(null,'',p==='remote'?'/remote':'/');show(p)}};show(location.hash==='#vpn'?'vpn':location.pathname==='/remote'||location.hash==='#remote'?'remote':'overview')}
-async function init(){try{const a=await load('/api/auth/status');if(a.authenticated)await initAuthenticated();else pairingPage()}catch(e){pairingPage(e.message)}}
+
+async function applets() {
+    const d = await load(url.applets);
+    app.innerHTML = '<h2>Applet Repository</h2><p>Uploading makes a package available to the Logitech Applet Installer; it does not install it.</p>' + (!d.storage_active ? '<div class="notice error">There is not enough writable storage for a local ZIP upload.</div>' : '') + '<section class="card"><h3>Catalog</h3><div class="table-wrap"><table><thead><tr><th>Title</th><th>Name</th><th>Version</th><th>Target</th><th>Source</th><th>SHA-1</th><th>Actions</th></tr></thead><tbody>' + d.applets.map((x, i) => '<tr><td>' + esc(x.title) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.version) + '</td><td>' + esc(x.target) + '</td><td><span class="badge ' + (x.source === 'local' ? '' : 'off') + '">' + esc(x.source_label || x.source) + (x.conflict ? ' (conflict)' : x.blocked ? ' (shadowed)' : '') + '</span></td><td><code class="digest">' + esc(x.sha) + '</code></td><td><button data-edit="' + i + '">Edit</button> <button class="danger" data-remove="' + i + '">Remove</button>' + (x.source === 'local' ? ' <a class="button" href="' + esc(x.url) + '">ZIP</a>' : '') + '</td></tr>').join('') + '</tbody></table></div></section><section class="card"><h3>Upload applet ZIP</h3><form id="upload-form"><div class="form-row"><label>ZIP package</label><input name="package" type="file" accept=".zip" required></div>' + fields() + '<button ' + (d.storage_active ? '' : 'disabled') + '>Validate and add</button><progress id="progress" max="100" hidden></progress><div id="message"></div></form></section>';
+
+    const f = document.querySelector('#upload-form'),
+        msg = document.querySelector('#message'),
+        p = document.querySelector('#progress');
+    f.package.onchange = () => {
+        const m = f.package.files[0]?.name.match(/^([A-Za-z][A-Za-z0-9_-]*)-([A-Za-z0-9._+-]+)\.zip$/i);
+        if (m) {
+            if (!f.elements.name.value) f.elements.name.value = m[1];
+            if (!f.elements.version.value) f.elements.version.value = m[2]
+        }
+    };
+    f.onsubmit = e => {
+        e.preventDefault();
+        const file = f.package.files[0];
+        if (!file) return;
+        const fd = new FormData;
+        fd.append('package', file, file.name);
+        const xhr = new XMLHttpRequest;
+        xhr.open('POST', url.applets + '/upload?' + new URLSearchParams(values(f)));
+        p.hidden = false;
+        xhr.upload.onprogress = e => {
+            if (e.lengthComputable) p.value = e.loaded * 100 / e.total
+        };
+        xhr.onload = () => {
+            let j = {};
+            try {
+                j = JSON.parse(xhr.responseText)
+            } catch (e) {}
+            if (xhr.status === 401) {
+                pairingPage();
+                return
+            }
+            if (xhr.status >= 200 && xhr.status < 300) applets();
+            else {
+                msg.className = 'notice error';
+                msg.textContent = j.error || 'Upload failed'
+            }
+        };
+        xhr.onerror = () => {
+            msg.className = 'notice error';
+            msg.textContent = 'Upload connection failed'
+        };
+        xhr.send(fd)
+    };
+
+    app.querySelectorAll('[data-edit],[data-remove]').forEach(b => {
+        if (d.applets[+(b.dataset.edit ?? b.dataset.remove)].repository_id) b.disabled = true
+    });
+    app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editApplet(d.applets[+b.dataset.edit]));
+    app.querySelectorAll('[data-remove]').forEach(b => b.onclick = async () => {
+        const x = d.applets[+b.dataset.remove];
+        if (confirm('Remove ' + x.title + ' from the catalog? This does not uninstall it.')) {
+            await write('/api/applets/' + encodeURIComponent(x.name) + '?delete_package=' + (x.source === 'local' ? 1 : 0), {
+                method: 'DELETE'
+            });
+            applets()
+        }
+    });
+    await catalogControls();
+    await mountXmlRepositories()
+}
+
+async function editApplet(x) {
+    app.innerHTML = '<h2>Edit ' + esc(x.title) + '</h2><section class="card"><form id="edit-form">' + fields(x) + (x.source === 'external' ? '<div class="form-row"><label>External URL</label><input name="url" value="' + esc(x.url) + '"></div><div class="form-row"><label>SHA-1</label><input name="sha" value="' + esc(x.sha) + '"></div>' : '<input type="hidden" name="url" value="' + esc(x.url) + '"><input type="hidden" name="sha" value="' + esc(x.sha) + '">') + '<button>Save metadata</button> <button type="button" id="cancel">Cancel</button><div id="message"></div></form></section>';
+    const f = document.querySelector('#edit-form');
+    f.elements.name.readOnly = true;
+    document.querySelector('#cancel').onclick = applets;
+    f.onsubmit = async e => {
+        e.preventDefault();
+        try {
+            await write('/api/applets/' + encodeURIComponent(x.name), {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(values(f))
+            });
+            applets()
+        } catch (y) {
+            document.querySelector('#message').textContent = y.message
+        }
+    }
+}
+
+let radioConfig = null;
+
+const radioHeaders = () => ({
+    'Content-Type': 'application/json'
+});
+
+function stationForm(x = {}) {
+    return '<form id="station-form"><div class="form-row"><label>Type</label><select name="type"><option value="station">Radio station</option><option value="opml" ' + (x.type === 'opml' ? 'selected' : '') + '>OPML directory</option></select></div><div class="form-row"><label>Name</label><input name="name" maxlength="256" required value="' + esc(x.name || '') + '"></div><div class="form-row"><label>Description</label><input name="description" maxlength="1024" value="' + esc(x.description || '') + '"></div><div class="form-row"><label id="station-url-label">Stream URL</label><textarea name="streamUrl" maxlength="8192" required>' + esc(x.streamUrl || '') + '</textarea></div><div class="form-row"><label>External logo URL</label><textarea name="logoUrl" maxlength="4096">' + esc(x.logoUrl || '') + '</textarea></div><div class="form-row"><label>Local logo</label><div><input name="logo" type="file" accept="image/png,image/jpeg,image/webp"><small>Uploaded artwork takes precedence over the external URL.</small></div></div><div class="form-row" id="station-codec-row"><label>Codec hint</label><select name="codec">' + ['auto', 'mp3', 'aac', 'ogg', 'flac'].map(v => '<option ' + ((x.codec || 'auto') === v ? 'selected' : '') + '>' + v + '</option>').join('') + '</select></div><div class="form-row"><label>Order</label><input name="order" type="number" required value="' + esc(x.order || ((radioConfig?.stations.length || 0) + 1) * 10) + '"></div><div class="form-row"><label><input name="enabled" type="checkbox" ' + (x.enabled === false ? '' : 'checked') + '> Enabled</label></div><input name="logoFile" type="hidden" value="' + esc(x.logoFile || '') + '"><button>Save</button> <button type="button" id="station-cancel">Cancel</button><div id="station-message"></div></form>'
+}
+
+async function uploadStationLogo(file) {
+    if (!file) return '';
+    const fd = new FormData;
+    fd.append('logo', file, file.name);
+    const r = await fetch(url.radio + '/logos', {
+            method: 'POST',
+            body: fd
+        }),
+        j = await r.json().catch(() => ({}));
+    if (r.status === 401) {
+        pairingPage();
+        throw new Error('Browser pairing required')
+    }
+    if (!r.ok) throw new Error(j.error || 'Logo upload failed');
+    return j.logoFile
+}
+
+function editStation(x) {
+    app.innerHTML = '<h2>' + (x ? 'Edit' : 'Add') + ' Station</h2><section class="card">' + stationForm(x) + '</section>';
+    const f = document.querySelector('#station-form');
+    document.querySelector('#station-cancel').onclick = stations;
+    const updateType = () => {
+        const directory = f.elements.type.value === 'opml';
+        document.querySelector('#station-url-label').textContent = directory ? 'OPML URL' : 'Stream URL';
+        document.querySelector('#station-codec-row').hidden = directory
+    };
+    f.elements.type.onchange = updateType;
+    updateType();
+    f.onsubmit = async e => {
+        e.preventDefault();
+        const msg = document.querySelector('#station-message');
+        try {
+            const logo = await uploadStationLogo(f.logo.files[0]);
+            const body = {
+                expectedRevision: radioConfig.revision,
+                type: f.elements.type.value,
+                name: f.name.value,
+                description: f.description.value,
+                streamUrl: f.streamUrl.value,
+                logoUrl: f.logoUrl.value,
+                logoFile: logo || f.logoFile.value,
+                codec: f.elements.type.value === 'opml' ? 'auto' : f.codec.value,
+                enabled: f.enabled.checked,
+                order: Number(f.order.value)
+            };
+            await write(x ? url.stations + '/' + encodeURIComponent(x.id) : url.stations, {
+                method: x ? 'PUT' : 'POST',
+                headers: radioHeaders(),
+                body: JSON.stringify(body)
+            });
+            stations()
+        } catch (y) {
+            msg.className = 'notice error';
+            msg.textContent = y.message
+        }
+    }
+}
+
+async function reorderStation(i, d) {
+    const ids = radioConfig.stations.map(x => x.id),
+        j = i + d;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    await write(url.stations + '/reorder', {
+        method: 'POST',
+        headers: radioHeaders(),
+        body: JSON.stringify({
+            expectedRevision: radioConfig.revision,
+            ids
+        })
+    });
+    stations()
+}
+
+function parseCsv(text) {
+    const rows = [];
+    let row = [],
+        v = '',
+        q = false;
+    for (let i = 0; i <= text.length; i++) {
+        const c = text[i] || '\n';
+        if (q) {
+            if (c === '"' && text[i + 1] === '"') {
+                v += '"';
+                i++
+            } else if (c === '"') q = false;
+            else v += c
+        } else if (c === '"') q = true;
+        else if (c === ',') {
+            row.push(v);
+            v = ''
+        } else if (c === '\n') {
+            row.push(v.replace(/\r$/, ''));
+            if (row.some(Boolean)) rows.push(row);
+            row = [];
+            v = ''
+        } else v += c
+    }
+    const h = rows.shift() || [],
+        need = ['id', 'name', 'description', 'streamUrl', 'logoUrl', 'logoFile', 'codec', 'enabled', 'order'];
+    if (!need.every(x => h.includes(x))) throw new Error('CSV header is not supported');
+    return rows.map(r => Object.fromEntries(h.map((k, i) => [k, k === 'enabled' ? String(r[i]).toLowerCase() === 'true' : k === 'order' ? Number(r[i]) : r[i] || ''])))
+}
+
+async function importStations(file, mode) {
+    const text = await file.text();
+    let cfg = file.name.toLowerCase().endsWith('.csv') ? {
+        schemaVersion: 1,
+        revision: 0,
+        stations: parseCsv(text)
+    } : JSON.parse(text);
+    if (!Array.isArray(cfg.stations)) throw new Error('Import does not contain a stations array');
+    const used = new Set([...radioConfig.stations, ...cfg.stations].map(x => x.id).filter(Boolean));
+    cfg.stations.forEach((x, i) => {
+        if (!x.id) {
+            let base = (x.name || 'station').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'station',
+                id = base,
+                n = 2;
+            while (used.has(id)) id = base + '-' + n++;
+            x.id = id;
+            used.add(id)
+        }
+        if (!x.order) x.order = (i + 1) * 10;
+        if (!x.codec) x.codec = 'auto'
+    });
+    if (!confirm('Import preview: ' + cfg.stations.length + ' station(s), mode ' + mode + '. Continue?')) return;
+    await write(url.radio + '/import', {
+        method: 'POST',
+        headers: radioHeaders(),
+        body: JSON.stringify({
+            expectedRevision: radioConfig.revision,
+            mode,
+            config: cfg
+        })
+    });
+    stations()
+}
+
+async function stations() {
+    radioConfig = await write(url.stations);
+    const a = radioConfig.stations;
+    app.innerHTML = '<div class="page-title"><h2>Standalone Radio</h2><p>Manage stations on extended storage. Revision ' + esc(radioConfig.revision) + '.</p></div><div class="toolbar"><button id="station-add">Add Station</button><label class="button">Import <input id="station-import" type="file" accept=".json,.csv" hidden></label><select id="import-mode"><option value="replace">Replace import</option><option value="merge">Merge import</option></select><a class="button" id="export-json">Export JSON</a><a class="button" id="export-csv">Export CSV</a></div><div id="radio-message"></div><section class="card"><h3>Stations</h3>' + (a.length ? '<div class="table-wrap"><table class="station-table"><thead><tr><th>Logo</th><th>Name</th><th>Type</th><th>Description</th><th>Stream URL</th><th>Codec</th><th>Status</th><th>Actions</th></tr></thead><tbody>' + a.map((x, i) => '<tr><td>' + (x.logoUrl ? '<img class="station-logo" src="' + esc(x.logoUrl) + '" alt="">' : x.logoFile ? '<span class="badge">Local</span>' : '—') + '</td><td><strong>' + esc(x.name) + '</strong></td><td>' + (x.type === 'opml' ? 'OPML directory' : 'Station') + '</td><td>' + esc(x.description) + '</td><td><span class="url-cell" title="' + esc(x.streamUrl) + '">' + esc(x.streamUrl) + '</span></td><td>' + (x.type === 'opml' ? '?' : esc(x.codec)) + '</td><td><button data-toggle="' + i + '" class="badge ' + (x.enabled ? '' : 'off') + '">' + (x.enabled ? 'Enabled' : 'Disabled') + '</button></td><td class="actions"><button data-up="' + i + '">↑</button><button data-down="' + i + '">↓</button><button data-edit="' + i + '">Edit</button><button data-test="' + i + '">Test</button><button class="danger" data-delete="' + i + '">Delete</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="station-empty"><p>No stations configured yet.</p><button id="station-empty-add">Add your first station</button></div>') + '</section><p class="muted">Exports reference logo filenames; image bytes are not included. Local artwork takes precedence over external artwork. Stream diagnostics are disabled on this build for network safety.</p>';
+
+    document.querySelector('#station-add').onclick = () => editStation();
+    document.querySelector('#station-empty-add')?.addEventListener('click', () => editStation());
+    document.querySelector('#station-import').onchange = async e => {
+        try {
+            if (e.target.files[0]) await importStations(e.target.files[0], document.querySelector('#import-mode').value)
+        } catch (x) {
+            const m = document.querySelector('#radio-message');
+            m.className = 'notice error';
+            m.textContent = x.message
+        }
+    };
+    for (const [id, fmt] of [
+            ['export-json', 'json'],
+            ['export-csv', 'csv']
+        ]) document.querySelector('#' + id).onclick = async e => {
+        e.preventDefault();
+        const r = await fetch(url.radio + '/export?format=' + fmt);
+        if (r.status === 401) {
+            pairingPage();
+            return
+        }
+        if (!r.ok) {
+            const j = await r.json().catch(() => ({}));
+            alert(j.error || 'Export failed');
+            return
+        }
+        const b = await r.blob(),
+            a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'stations.' + fmt;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    };
+
+    app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editStation(a[+b.dataset.edit]));
+    app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => reorderStation(+b.dataset.up, -1));
+    app.querySelectorAll('[data-down]').forEach(b => b.onclick = () => reorderStation(+b.dataset.down, 1));
+    app.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
+        const x = a[+b.dataset.toggle];
+        await write(url.stations + '/' + encodeURIComponent(x.id), {
+            method: 'PUT',
+            headers: radioHeaders(),
+            body: JSON.stringify({
+                ...x,
+                expectedRevision: radioConfig.revision,
+                enabled: !x.enabled
+            })
+        });
+        stations()
+    });
+    app.querySelectorAll('[data-delete]').forEach(b => b.onclick = async () => {
+        const x = a[+b.dataset.delete];
+        if (confirm('Delete ' + x.name + '? Uploaded logos are retained if they may be shared.')) {
+            await write(url.stations + '/' + encodeURIComponent(x.id), {
+                method: 'DELETE',
+                headers: radioHeaders(),
+                body: JSON.stringify({
+                    expectedRevision: radioConfig.revision
+                })
+            });
+            stations()
+        }
+    });
+    app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => alert('Stream testing is disabled on this build for network safety.'))
+}
+
+async function show(p) {
+    if (window.vpnPageCleanup) window.vpnPageCleanup();
+    if (window.firmwarePageCleanup) window.firmwarePageCleanup();
+    if (window.remotePageCleanup) window.remotePageCleanup();
+    if (window.logsPageCleanup) window.logsPageCleanup();
+    if (window.performancePageCleanup) window.performancePageCleanup();
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+    app.innerHTML = '<div class="loading">Loading...</div>';
+    try {
+        await ({
+            overview,
+            settings,
+            stations,
+            applets,
+            remote: window.remotePage,
+            logs: window.logsPage,
+            performance: window.performancePage,
+            firmware: window.firmwarePage,
+            vpn: window.vpnPage
+        } [p] || overview)();
+        if (p === 'stations' && radioConfig?.storageAvailable === false) {
+            app.insertAdjacentHTML('afterbegin', '<div class="notice error">Station configuration storage is unavailable.</div>');
+            app.querySelectorAll('#station-add,#station-empty-add,#station-import,[data-edit],[data-delete],[data-toggle],[data-up],[data-down]').forEach(x => x.disabled = true)
+        }
+    } catch (e) {
+        app.innerHTML = '<div class="notice error">Could not load this page: ' + esc(e.message) + '</div>'
+    }
+}
+
+async function initAuthenticated() {
+    tabs.hidden = false;
+    tabs.querySelector('[data-page="stations"]')?.remove();
+    const a = await load(url.installed);
+    if (a.some(x => x.id === 'standalone-radio' && x.installed && x.supported)) tabs.insertAdjacentHTML('beforeend', '<button data-page="stations">Standalone Radio</button>');
+    tabs.onclick = e => {
+        const b = e.target.closest('button');
+        if (b) {
+            const p = b.dataset.page;
+            if (history.replaceState) history.replaceState(null, '', p === 'remote' ? '/remote' : '/');
+            show(p)
+        }
+    };
+    show(location.hash === '#vpn' ? 'vpn' : location.pathname === '/remote' || location.hash === '#remote' ? 'remote' : 'overview')
+}
+
+async function init() {
+    try {
+        const a = await load('/api/auth/status');
+        if (a.authenticated) await initAuthenticated();
+        else pairingPage()
+    } catch (e) {
+        pairingPage(e.message)
+    }
+}
+
 init();

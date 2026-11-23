@@ -12,3 +12,11 @@ window.secureTrustHelp='Before entering a pairing code, open Standalone Base > W
  else box.textContent='Secure management unavailable. Sensitive provisioning is disabled on LAN HTTP.';
  document.querySelector('header').after(box);
 }catch(e){}})();
+
+const terminalLink=document.getElementById('system-terminal');
+if(terminalLink&&location.protocol!=='https:')terminalLink.onclick=async event=>{
+ event.preventDefault();try{const res=await fetch('/api/secure-portal',{cache:'no-store'}),info=await res.json();
+ if(!info.available)throw Error('Secure portal unavailable');const url=new URL(location.href);url.protocol='https:';
+ url.port=info.port===443?'':String(info.port);url.pathname='/terminal';url.search='';url.hash='';location.href=url.href;
+ }catch(error){alert('Terminal requires the secure HTTPS portal. '+error.message);}
+};

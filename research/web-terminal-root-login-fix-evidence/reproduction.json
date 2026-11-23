@@ -1,0 +1,8 @@
+{
+  "original_helper": "unchanged pre-fix host build",
+  "factory_profile": "9.0.2 r17160",
+  "shadow_mode": "0644",
+  "root_hash_algorithm": "MD5-crypt",
+  "shells_absent": true,
+  "correct_synthetic_password_rejected": true
+}

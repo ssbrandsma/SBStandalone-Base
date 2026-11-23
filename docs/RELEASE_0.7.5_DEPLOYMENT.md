@@ -29,3 +29,7 @@ Both target packages passed inventory, architecture, static ABI, Lua/source matc
 The deployment script checked live-file hashes before writes and retained rollback material at `/var/backups/standalonebase/0.7.5-20261117-072408` on the server. Original 0.7.3 archive hashes and unrelated catalog entries were checked again after publication. Private staging and verification evidence is under `.local/release075/publish/` and contains no files intended for public packaging.
 
 Hardware failure/recovery details remain in [the recovery record](RELEASE_0.7.5_RECOVERY.md). Source/distribution review limitations in [the release report](RELEASE_0.7.5.md) remain unresolved by publication.
+
+## Withdrawal on 18 November 2026
+
+The live installation feeds now offer stable 0.7.3 again. This document records the historical publication, not the current advertised version. See [the withdrawal record](RELEASE_0.7.5_WITHDRAWAL.md) for verification and scope.

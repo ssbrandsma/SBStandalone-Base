@@ -1,0 +1,238 @@
+{
+  "date": "2026-11-22",
+  "scope": "Unprivileged host fixture; no target execution or production integration",
+  "host": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64; GCC 13.3.0; UID/GID 65534",
+  "tests": {
+    "integration": 15,
+    "seconds": 26.963,
+    "unit": 1,
+    "browser": {
+      "actual_browser": true,
+      "engine": "Chromium",
+      "xterm_keyboard": true,
+      "controlling_tty": true,
+      "top": true,
+      "vi_write": true,
+      "resize": true,
+      "ctrl_c": true,
+      "disconnect": true,
+      "console_errors": []
+    },
+    "root_refusal": true,
+    "missing_compile_guard_rejected": true
+  },
+  "host_measurements": {
+    "slow_browser": {
+      "active": 0,
+      "sessions": 37,
+      "rejected": 17,
+      "protocol_failures": 7,
+      "send_peak": 61486,
+      "recv_peak": 332,
+      "input_peak": 88
+    },
+    "idle": {
+      "seconds": 3.004851598991081,
+      "cpu_ticks": 3,
+      "process_rss_kib": [
+        {
+          "cpu_ticks": 22,
+          "child_cpu_ticks": 14,
+          "rss_kib": 2176
+        },
+        {
+          "cpu_ticks": 1,
+          "child_cpu_ticks": 0,
+          "rss_kib": 1664
+        },
+        {
+          "cpu_ticks": 0,
+          "child_cpu_ticks": 0,
+          "rss_kib": 1792
+        }
+      ]
+    },
+    "rates": [
+      {
+        "requested_bytes_per_second": 1024,
+        "payload_bytes": 2040,
+        "seconds": 1.9994810849893838,
+        "cpu_ticks": 1,
+        "rss_kib": [
+          2176,
+          1664,
+          1792
+        ]
+      },
+      {
+        "requested_bytes_per_second": 10240,
+        "payload_bytes": 20480,
+        "seconds": 1.9978156760334969,
+        "cpu_ticks": 2,
+        "rss_kib": [
+          2176,
+          1664,
+          1792
+        ]
+      },
+      {
+        "requested_bytes_per_second": 51200,
+        "payload_bytes": 102400,
+        "seconds": 1.9994515390135348,
+        "cpu_ticks": 3,
+        "rss_kib": [
+          2176,
+          1664,
+          1792
+        ]
+      }
+    ],
+    "clock_ticks_per_second": 100,
+    "final_buffers": {
+      "active": 1,
+      "sessions": 38,
+      "rejected": 17,
+      "protocol_failures": 7,
+      "send_peak": 61486,
+      "recv_peak": 332,
+      "input_peak": 88
+    },
+    "binary_input": {
+      "bytes": 65536,
+      "seconds": 0.09822515200357884,
+      "bytes_per_second": 667201.8181006449,
+      "sha256_matches": true,
+      "buffers": {
+        "active": 1,
+        "sessions": 39,
+        "rejected": 17,
+        "protocol_failures": 7,
+        "send_peak": 61486,
+        "recv_peak": 4096,
+        "input_peak": 4104
+      }
+    }
+  },
+  "arm_link_checks": {
+    "baby": {
+      "harness": 136268,
+      "supervisor": 54036,
+      "baseline": 37808,
+      "abi-check": 25360,
+      "increment_over_baseline": 152496,
+      "sha256": {
+        "harness": "98222d88fa4834aa0b6daff91d05c1c4bca128be26d298ae18e4b720e7e3c884",
+        "supervisor": "a72b925f62e7f79555d44ce092cd094a1b43653b9fafbc6a63e225cef70318cb",
+        "abi-check": "eb458abc784d9b9fc1163996cb47e529bc85d5686d3140afb9fc291d2c54c87e"
+      }
+    },
+    "fab4": {
+      "harness": 136268,
+      "supervisor": 54036,
+      "baseline": 37808,
+      "abi-check": 25360,
+      "increment_over_baseline": 152496,
+      "sha256": {
+        "harness": "59adfc12bad876b0dcae4af87f983ead84c8ac78f20b33160c9e17a48d523ea6",
+        "supervisor": "f6eba937a97d5dac3bbbf25f4497d2a568c3bccccdc50ef6c526b8154c10a9d6",
+        "abi-check": "65ecdf0689b7f439ad5b5e78a1f260d2914e4873fe76c8b60915d16b32b2081a"
+      }
+    }
+  },
+  "files": {
+    "abi-check.c": {
+      "bytes": 852,
+      "sha256": "67b2413ce9c1d47158826a5af1a3b9282b071f47ceed4391a7b089541ff19859"
+    },
+    "baseline.c": {
+      "bytes": 444,
+      "sha256": "3424a29b0f8c6b9bc4a6aefe1550ce5b71ed272663909a25aa79c78dfd6b658f"
+    },
+    "CMakeLists.txt": {
+      "bytes": 1352,
+      "sha256": "fb433558f4acca992716ace2be3a068192f82a92eb4338063eefd825806c9ecb"
+    },
+    "cross-check.sh": {
+      "bytes": 3173,
+      "sha256": "a001d87629373600be97b91a092c3e3be4921a241d20be09ad642bc13b8eecbd"
+    },
+    "fetch-assets.py": {
+      "bytes": 1528,
+      "sha256": "60e71168a6ce277535097cf06fc19ea0259b9487cbea2e461caae152d9402150"
+    },
+    "harness.c": {
+      "bytes": 18038,
+      "sha256": "0397f413cd8e5d04ec813dad2bf8a5f29c9b45c3d6f03b50a2d08308e38d3e4a"
+    },
+    "lifecycle.h": {
+      "bytes": 1174,
+      "sha256": "efbeb20dd5e49bffde7034516bde0da7985e9ffab9b43a66335d4dbf63244a60"
+    },
+    "protocol.h": {
+      "bytes": 2538,
+      "sha256": "12dc16f02e61edb416beb35ab1ba5575de70e2a83e0e9cd3446076f915e7706a"
+    },
+    "README.md": {
+      "bytes": 7063,
+      "sha256": "14b10ea0376b9ef1a5571d8e4ebed26c3da0ac1802340e6dea959f942609e8d6"
+    },
+    "run.py": {
+      "bytes": 1949,
+      "sha256": "11eeb00fced03f43ec4d8a5406af289784bea062a2f095a3513fb8303b60cfe8"
+    },
+    "supervisor.c": {
+      "bytes": 6556,
+      "sha256": "0eef350a78e9768eb17d32ab526340c089cd637068530f1c8aea6864512fbca1"
+    },
+    "tests/test_browser.py": {
+      "bytes": 2715,
+      "sha256": "6995e098effb8e6f13d55c6bd56ede6a3f8dea3a91f493809974a9c27e3c1969"
+    },
+    "tests/test_poc.py": {
+      "bytes": 19643,
+      "sha256": "1cff41209027aa560b4e87a6f48ca52434afefcacca8e945f0d2e2442dcc776d"
+    },
+    "tests/test_protocol.c": {
+      "bytes": 633,
+      "sha256": "7eef48ab822619fe093d33ec60b09f60a734652fc4b98d9a6d7959764bcf3fa6"
+    },
+    "web/index.html": {
+      "bytes": 792,
+      "sha256": "faccbdcd1d23fe937e6e7423ab18b56af933b8a4626ab62167cbf54dbef87037"
+    },
+    "web/terminal.js": {
+      "bytes": 2672,
+      "sha256": "d9d58909ccbeadc40f5efdb75be447f5473849942810ee57d3f59ded22301ac3"
+    },
+    "web/vendor/addon-fit.js": {
+      "bytes": 1521,
+      "sha256": "ba3ea256ce0620a0992a197d6c9baea64823fc93d8da07a9e366ca9943c18527"
+    },
+    "web/vendor/FIT-LICENSE": {
+      "bytes": 1103,
+      "sha256": "e256f01188af527e4d06d21d06fbf785ae9c50d4b328bf03cbe0ba7f0aa4228f"
+    },
+    "web/vendor/XTERM-LICENSE": {
+      "bytes": 1261,
+      "sha256": "b569f629d00f2626a8100df2a1798210535621e42164dfd426a6fe5aac7b0ccd"
+    },
+    "web/vendor/xterm.css": {
+      "bytes": 7112,
+      "sha256": "854a7c0fb70e8b1a083c16797ab827299fb18744f5ad34f227b48337e33293c6"
+    },
+    "web/vendor/xterm.js": {
+      "bytes": 488663,
+      "sha256": "14903579ff54664cd72f8e8699e6961a6272c21863ec1c3b118cdc8af5d4a972"
+    }
+  },
+  "host_artifacts": {
+    "wp1-harness": {
+      "bytes": 110904,
+      "sha256": "682428f3ec5973ed43a6c9603e26fcf9d0659159dc6ebaf39b1d262604a0c891"
+    },
+    "wp1-supervisor": {
+      "bytes": 26704,
+      "sha256": "21e26897de6111fd97c4e6ad91bb4e43df9b784cd6c309bba2ef2972730f77cc"
+    }
+  }
+}

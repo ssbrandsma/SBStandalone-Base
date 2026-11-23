@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(sbwebserver C)
-add_executable(sbwebserver src/main.c src/portal.c src/http_server.c src/vpn_http.c src/auth.c src/system_info.c src/settings.c src/applets.c src/repository.c src/repository_sources.c src/repository_xml.c third_party/yxml/yxml.c src/catalog_sync.c src/radio_stations.c src/remote.c src/remote_framebuffer.c src/logs.c src/monitor.c src/image_render.c src/firmware.c src/firmware_image.c src/backup.c ../sbbase/src/alarms.c ../sbbase/src/nowplaying.c third_party/mongoose.c)
+add_executable(sbwebserver src/main.c src/portal.c src/http_server.c src/vpn_http.c src/auth.c src/system_info.c src/settings.c src/applets.c src/repository.c src/repository_sources.c src/repository_xml.c third_party/yxml/yxml.c src/catalog_sync.c src/radio_stations.c src/remote.c src/remote_framebuffer.c src/logs.c ../common/crash_archive.c src/monitor.c src/image_render.c src/firmware.c src/firmware_image.c src/backup.c ../sbbase/src/alarms.c ../sbbase/src/nowplaying.c third_party/mongoose.c)
+target_sources(sbwebserver PRIVATE src/terminal.c)
 target_include_directories(sbwebserver PRIVATE src third_party third_party/yxml ../sbbase/include)
 target_compile_definitions(sbwebserver PRIVATE _GNU_SOURCE _POSIX_C_SOURCE=200809L MG_ENABLE_EPOLL=0 MG_ENABLE_POLL=1 MG_ENABLE_DIRLIST=0 MG_ENABLE_SSI=0)
 find_package(Threads REQUIRED)
@@ -13,7 +14,7 @@ if(BUILD_TESTING)
     src/music_stream.c src/music_stream_http.c ../common/music_resource_ipc.c ../common/music_http.c)
   target_include_directories(sbwebserver_music_test PRIVATE src third_party third_party/yxml ../sbbase/include)
   target_compile_definitions(sbwebserver_music_test PRIVATE _GNU_SOURCE _POSIX_C_SOURCE=200809L
-    _FILE_OFFSET_BITS=64 SB_MUSIC_PLAYBACK_TESTING=1 MG_ENABLE_EPOLL=0 MG_ENABLE_POLL=1 MG_ENABLE_DIRLIST=0 MG_ENABLE_SSI=0)
+    _FILE_OFFSET_BITS=64 SB_MUSIC_PLAYBACK_TESTING=1 SB_TERMINAL_TESTING MG_ENABLE_EPOLL=0 MG_ENABLE_POLL=1 MG_ENABLE_DIRLIST=0 MG_ENABLE_SSI=0)
   target_link_libraries(sbwebserver_music_test PRIVATE Threads::Threads ZLIB::ZLIB)
 endif()
 

@@ -35,9 +35,14 @@ in 1301-byte chunks through the actual adapter, and checksum/disk-full faults
 retain the old tree and block stock activation. Network transport and platform
 identity are simulated; ZIP decompression, stream hashing and filesystem commit
 are real. These reference modules are test inputs, not product dependencies.
-An older completed transaction is archived to `.standalone-previous`; another
-install fails closed when both rollback slots are occupied. No backup is silently
-deleted. Budget space for two old applet trees plus the new tree and ZIP.
+An older completed transaction is archived to `.standalone-previous`.
+The 18 November 2026 installer correction rotates an occupied older slot after
+validating its completed receipt and complete SHA-1 inventory. It first renames
+that slot to `.standalone-retired`, then expires it, keeping its receipt until
+last so interrupted cleanup can resume. The latest completed rollback is
+preserved. Unfinished, changed, or unsafe transactions still require recovery.
+Budget space for two old applet trees plus the new tree and ZIP. This replaces
+the original two-slot restriction that blocked repeated installs and updates.
 
 ## Activation and owner installation boundary
 

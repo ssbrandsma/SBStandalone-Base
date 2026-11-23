@@ -646,7 +646,12 @@ static void portal_try_start(void *unused)
 		return;
 	}
 	char url[64];
-	snprintf(url, sizeof url, "http://0.0.0.0:%d", P.port);
+
+#ifdef SB_TERMINAL_TESTING
+    snprintf(url,sizeof url,"http://%s:%d",getenv("SB_TERMINAL_TEST_ROOT")?"127.0.0.1":"0.0.0.0",P.port);
+#else
+    snprintf(url, sizeof url, "http://0.0.0.0:%d", P.port);
+#endif
 	struct mg_connection *listener = mg_http_listen(G.mgr, url, G.fn, G.data);
 	if (listener) {
 		listener->data[0] = 1;
@@ -817,7 +822,12 @@ int portal_handle(struct mg_connection *c,
 		int ok = rotate_identity();
 		if (ok && !P.available && P.port > 0 && P.port <= 65535) {
 			char url[64];
-			snprintf(url, sizeof url, "http://0.0.0.0:%d", P.port);
+
+#ifdef SB_TERMINAL_TESTING
+    snprintf(url,sizeof url,"http://%s:%d",getenv("SB_TERMINAL_TEST_ROOT")?"127.0.0.1":"0.0.0.0",P.port);
+#else
+    snprintf(url, sizeof url, "http://0.0.0.0:%d", P.port);
+#endif
 			struct mg_connection *listener =
 				mg_http_listen(G.mgr, url, G.fn, G.data);
 			if (listener) {

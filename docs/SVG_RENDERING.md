@@ -177,7 +177,7 @@ use a random mode-0700 directory under `/tmp` and are removed after the job.
 
 SHA-256 keys include normalized source (scheme/host case and default ports),
 dimensions, source kind and a renderer-options revision. POST uses the SVG
-content hash. TTL is seven days from file modification; hits do not refresh
+content hash. TTL is one day from file modification; hits do not refresh
 it. Changing renderer semantics requires incrementing the key revision.
 Hits read the PNG without downloading or invoking the renderer. The disk
 budget is 20 MiB and at most 256 entries. Oldest entries are removed before

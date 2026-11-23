@@ -1,0 +1,17 @@
+{
+  "actual_https_wss": true,
+  "browser": "Chrome",
+  "disabled_default": true,
+  "password_cleared": true,
+  "bad_password_denied": true,
+  "authenticated_root": true,
+  "top": true,
+  "vi": true,
+  "resize": true,
+  "ctrl_c": true,
+  "paste": true,
+  "system_navigation": true,
+  "baby_md5_0644_profile": true,
+  "disable_disconnect": true,
+  "page_errors": []
+}

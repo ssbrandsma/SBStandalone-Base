@@ -142,7 +142,7 @@ def main():
                 status, repeat, headers = request('/api/image/render?width=64&height=64', SVG, upload)
                 assert status == 200 and repeat == png and headers['X-SB-Image-Cache'] == 'hit'
                 cache_file = next((root / 'cache').glob('*.png'))
-                os.utime(cache_file, (time.time() - 8 * 86400,) * 2)
+                os.utime(cache_file, (time.time() - 2 * 86400,) * 2)
                 assert request('/api/image/render?width=64&height=64', SVG, upload)[2]['X-SB-Image-Cache'] == 'miss'
                 assert request('/api/image/render', SVG, {'Content-Type': 'image/svg+xml'})[0] == 401
                 assert request('/api/image/render', b'<svg><text>x</text></svg>', upload)[0] == 415

@@ -4,6 +4,11 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 target=${1:-all}
 case "$target" in baby|fab4|rg35xxh|all) ;; *) echo 'usage: build-release.sh baby|fab4|rg35xxh|all' >&2;exit 2;; esac
+if [ "$target" = all ]; then
+ for platform in baby fab4 rg35xxh; do sh "$0" "$platform"; done
+ python3 "$root/scripts/verify-release.py" "$root" "${SB_RELEASE_OUTPUT:-$root/build-package/$(tr -d '\r\n' < "$root/VERSION")}" all
+ exit
+fi
 if [ "$target" != rg35xxh ]; then
  portal=${ARM_PORTAL_TLS_PREFIX:-$root/build-portal-tls/prefix}
  if [ ! -f "$portal/lib/libwolfssl.a" ]; then sh "$root/scripts/build-portal-tls.sh"; fi

@@ -42,6 +42,7 @@ window.firmwarePage = async function () {
     '<progress id="firmware-progress" max="100" value="0" aria-label="Firmware upload progress"></progress>' +
     '<p id="firmware-progress-text"></p><button id="firmware-cancel" type="button" hidden>Cancel Upload</button></div>' +
     '<p id="firmware-message" role="status" aria-live="polite"></p></section>' +
+    '<section class="card"><h3>Stored firmware files</h3><p>Uploaded and downloaded installation files on Extended Storage. Deleting these files frees space and leaves the installed firmware unchanged.</p><p id="firmware-files-status"></p><ul id="firmware-files"></ul></section>' +
     '<section class="card"><h3>Installation on the Radio</h3><p>To install the validated firmware, enable Custom Firmware Updates on the physical Radio, ' +
     'then select Review Update. The Radio’s built-in installer will handle the installation.</p>' +
     '<p class="muted">The web interface cannot initiate firmware installation. Review does not start installation.</p>' +
@@ -101,8 +102,28 @@ window.firmwarePage = async function () {
     }
     controls();
   }
+  async function refreshFiles() {
+    try {
+      const result = await load('/api/firmware/files');
+      if (!active) return;
+      const list = find('firmware-files'); list.textContent = '';
+      find('firmware-files-status').textContent = result.files.length ? (result.truncated ? 'Showing first 128 files.' : '') : 'No stored firmware files.';
+      for (const file of result.files) {
+        const row = document.createElement('li'), label = document.createElement('span'), button = document.createElement('button');
+        label.style.overflowWrap = 'anywhere';
+        label.textContent = file.name + ' — ' + size(file.size) + ' '; button.textContent = 'Delete';
+        button.disabled = result.busy || requestBusy || !!upload;
+        button.onclick = async () => {
+          if (!confirm('Delete this stored firmware file to free ' + size(file.size) + '?')) return;
+          await action('/api/firmware/files?file=' + encodeURIComponent(file.name), {method: 'DELETE'}, 'Stored firmware deleted.');
+          await refreshFiles();
+        };
+        row.appendChild(label);row.appendChild(button);list.appendChild(row);
+      }
+    } catch (error) { if (active) find('firmware-files-status').textContent = error.message; }
+  }
   async function refresh() {
-    try { render(await load('/api/firmware/status')); }
+    try { render(await load('/api/firmware/status')); await refreshFiles(); }
     catch (error) { if (active) message.textContent = error.message; }
     if (active) timer = setTimeout(refresh, 3000);
   }
@@ -111,6 +132,7 @@ window.firmwarePage = async function () {
   form.elements.url.value = initial.url || '';
   form.elements.checksum.value = initial.urlChecksum || initial.urlSha256 || (initial.source !== 'upload' ? initial.checksum || initial.sha256 : '') || '';
   render(initial);
+  await refreshFiles();
   async function action(path, options, success) {
     requestBusy = true; controls();
     try {

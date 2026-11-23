@@ -1232,6 +1232,10 @@ done:
 int main(int argc, char **argv)
 {
 	info_t i;
+	if (argc == 2 && !strcmp(argv[1], "archive-crashlogs")) {
+		extern int sb_crash_archive_run(void);
+		return sb_crash_archive_run();
+	}
 	if (argc == 2 && !strcmp(argv[1], "--version")) {
 		puts("sb-storage-helper 0.7.3 dynamic-layout-v1");
 		return 0;

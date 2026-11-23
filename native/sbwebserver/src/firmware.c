@@ -654,6 +654,10 @@ int firmware_remote_locked(void)
 {
 	return F.remote_lock;
 }
+int firmware_terminal_locked(void)
+{
+    return F.worker||U.active||F.handoff>mg_millis()||(F.enabled&&mg_millis()<F.lease);
+}
 
 /** Serialize safe browser/device status; never include internal capabilities.
  */
@@ -708,6 +712,62 @@ static void status_reply(struct mg_connection *c)
 		MG_ESC(F.url_sha),
 		(long long)F.last_validated,
 		retained ? "true" : "false");
+}
+
+/** Only digest-named regular staged images are exposed or removable. */
+static int staged_name(const char *name)
+{
+    char digest[65];
+    if (strlen(name)!=68 || strcmp(name+64,".bin")) return 0;
+    memcpy(digest,name,64);digest[64]=0;
+    return digest_valid(digest);
+}
+static void staged_files(struct mg_connection *c)
+{
+    char directory[400], json[32768];
+    size_t used=0;unsigned count=0;int truncated=0;
+    int busy=F.worker || U.active || F.handoff>mg_millis();
+    used=(size_t)snprintf(json,sizeof json,"{\"busy\":%s,\"files\":[",busy?"true":"false");
+    DIR *dir=stage_directory(directory,sizeof directory)?opendir(directory):NULL;
+    struct dirent *entry;
+    if(dir){while((entry=readdir(dir))){
+        struct stat st;
+        if(!staged_name(entry->d_name) || fstatat(dirfd(dir),entry->d_name,&st,AT_SYMLINK_NOFOLLOW) ||
+           !S_ISREG(st.st_mode) || st.st_uid!=geteuid() || st.st_nlink!=1)continue;
+        if(count==128){truncated=1;break;}
+        used+=(size_t)snprintf(json+used,sizeof json-used,
+            "%s{\"name\":\"%s\",\"size\":%lld,\"modified\":%lld}",count?",":"",entry->d_name,
+            (long long)st.st_size,(long long)st.st_mtime);count++;
+    }closedir(dir);}
+    snprintf(json+used,sizeof json-used,"],\"truncated\":%s}",truncated?"true":"false");
+    mg_http_reply(c,200,FW_HEADERS,"%s",json);
+}
+static void delete_staged(struct mg_connection *c,struct mg_http_message *m)
+{
+    char name[80],directory[400];
+    if(F.worker || U.active || F.handoff>mg_millis()){
+        mg_http_reply(c,409,FW_HEADERS,"{\"error\":\"Firmware preparation/handoff is active\"}");return;
+    }
+    int n=mg_http_get_var(&m->query,"file",name,sizeof name);
+    if(n<=0 || (size_t)n!=strlen(name) || !staged_name(name)){
+        mg_http_reply(c,400,FW_HEADERS,"{\"error\":\"Invalid firmware filename\"}");return;
+    }
+    int fd=stage_directory(directory,sizeof directory)?open(directory,O_RDONLY|O_DIRECTORY|O_NOFOLLOW):-1;
+    struct stat st;
+    if(fd<0 || fstatat(fd,name,&st,AT_SYMLINK_NOFOLLOW) || !S_ISREG(st.st_mode) ||
+       st.st_uid!=geteuid() || st.st_nlink!=1){
+        if(fd>=0)close(fd);
+        mg_http_reply(c,404,FW_HEADERS,"{\"error\":\"Staged firmware not found\"}");return;
+    }
+    if(unlinkat(fd,name,0)){
+        close(fd);mg_http_reply(c,500,FW_HEADERS,"{\"error\":\"Cannot delete staged firmware\"}");return;
+    }
+    fsync(fd);close(fd);
+    if(!strncmp(name,F.sha,64) || (F.candidate[0] && !strcmp(strrchr(F.candidate,'/')+1,name))){
+        F.valid=0;F.candidate[0]=0;F.bytes=0;memset(&F.image,0,sizeof F.image);
+        F.error[0]=0;snprintf(F.status,sizeof F.status,"unchecked");publish_state();
+    }
+    staged_files(c);
 }
 
 /** End one upload, preserving the old candidate unless a new one passes all
@@ -1352,6 +1412,7 @@ int firmware_handle(struct mg_connection *c,
 		return 1;
 	}
 	if (equals(m->method, "GET")) {
+        if(equals(m->uri,"/api/firmware/files")){staged_files(c);return 1;}
 		status_reply(c);
 		return 1;
 	}
@@ -1362,6 +1423,7 @@ int firmware_handle(struct mg_connection *c,
 			      "{\"error\":\"Write authorization denied\"}");
 		return 1;
 	}
+    if(equals(m->uri,"/api/firmware/files") && equals(m->method,"DELETE")){delete_staged(c,m);return 1;}
 	if (equals(m->uri, "/api/firmware/config") &&
 	    equals(m->method, "PUT")) {
 		char url[2048], sha[65];

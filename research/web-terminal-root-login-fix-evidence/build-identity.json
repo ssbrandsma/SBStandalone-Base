@@ -1,0 +1,14 @@
+{
+  "toolchain": "armv5-eabi--musl--stable-2020.02-2",
+  "compiler": "GCC 8.4.0",
+  "static_musl_libc_archive_sha256": "45d217e37d23bf174c249326a599c6e9a3a15df93d995e9b1b629b9eea2b7fad",
+  "sources": {
+    "native/sbterminal/diagnostic.h": "b5f53c5dc561479d474a5d920d9b34e65911c8af4b21bb1cf320a24ac366bb67",
+    "native/sbterminal/policy.h": "b78a91e62a086bbb947c9e793da0852061ee63419af30058e44358218e11f44d",
+    "native/sbterminal/account.c": "8233af1eb26b1066b28d00c17c149d4996e309dd289b198f74df7a00da2fa596",
+    "native/sbterminal/account.h": "ebee515b74cc245b823c951b8264876fb0f53341b42b49e2d149f94688c19a40",
+    "native/sbterminal/helper.c": "060933b188b9cdc8158b7512204b465fb7ef7a435cb2e99628aa0c05052b6cc8",
+    "native/sbwebserver/src/terminal.c": "0eeeddd4a3f6d6026d7f453130e4d80d7f1047b0594d327d7eaab0b962c1ceed"
+  },
+  "public_device_busybox_sha256": "3d1cef7c888c04551c6191c53eeb0db24fcbca03f4acb56c732729e1c2daeada"
+}

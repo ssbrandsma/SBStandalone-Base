@@ -19,7 +19,7 @@ esac
 
 platform=${1:-baby}
 case "$platform" in
- all) sh "$0" baby; sh "$0" fab4; exit ;;
+ all) sh "$0" baby; sh "$0" fab4; sh "$0" rg35xxh; exit ;;
  baby|fab4|rg35xxh) ;;
  *) echo "Usage: $0 [baby|fab4|rg35xxh|all]" >&2; exit 2 ;;
 esac
@@ -59,10 +59,13 @@ if [ "$platform" != rg35xxh ]; then
  cp "$root/build-arm/$platform/sb-storage-helper" "$root/build-arm/$platform/sb-storage-updater" "$stage/"
 fi
 cp "$root/build-arm/$platform/svgpngrenderer" "$stage/"
+cp "$root/build-arm/$platform/sb-terminal-helper" "$stage/"
+chmod 0755 "$stage/sb-terminal-helper"
 cp "$root/applet/ImageRender.lua" "$root/applet/ArtworkUrlNormalizer.lua" "$stage/"
 cp "$root/applet/Artwork.lua" "$stage/"
 cp "$root/applet/InstallerCompat.lua" "$stage/"
 cp "$root/applet/InstallerTransaction.lua" "$stage/"
+cp "$root/applet/CrashArchive.lua" "$stage/"
 cp "$root/applet/HttpTrace.lua" "$stage/"
 cp "$root/applet/FirmwareUpdates.lua" "$stage/"
 cp "$root/applet/AlarmPlayback.lua" "$stage/"
@@ -82,6 +85,10 @@ if [ "$platform" = baby ]; then
  cp "$image" "$stage/sbdata-empty.ubifs"
 fi
 cp "$root/native/sbwebserver/web/index.html" "$stage/index.html"
+for asset in terminal.html terminal.js terminal.css terminal-xterm.js terminal-xterm.css terminal-fit.js XTERM-LICENSE XTERM-FIT-LICENSE; do
+  cp "$root/native/sbwebserver/web/$asset" "$stage/$asset"
+done
+printf '%s\n' '{"web_terminal_enabled":false,"web_terminal_allow_root":false,"web_terminal_allow_remote":false,"web_terminal_idle_seconds":300}' > "$stage/terminal-defaults.json"
 cp "$root/native/sbwebserver/web/css/style.css" "$stage/style.css"
 cp "$root/native/sbwebserver/third_party/yxml/COPYING" "$stage/YXML-LICENSE"
 if [ "$platform" = rg35xxh ] && [ -z "${ARM_PORTAL_TLS_PREFIX:-}" ]; then
@@ -126,7 +133,7 @@ python3 - "$stage" "$zipfile" "$platform" <<'PYZIP'
 import sys, zipfile, stat
 from pathlib import Path
 stage=Path(sys.argv[1])
-shared={'sbvpn','sbbase','sbproxy','sbwebserver','svgpngrenderer','patch-squeezeplay-artwork.sh','sbupnp','sbbase-network','sbwebserver-network'}
+shared={'sb-terminal-helper','sbvpn','sbbase','sbproxy','sbwebserver','svgpngrenderer','patch-squeezeplay-artwork.sh','sbupnp','sbbase-network','sbwebserver-network'}
 squeezeos_only={'sb-tinysc-control','sb-storage-helper','sb-storage-updater','storage-setup.sh','storage-boot.sh'}
 executables=shared if sys.argv[3]=='rg35xxh' else shared|squeezeos_only
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as z:
