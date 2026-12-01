@@ -1,0 +1,38 @@
+{
+  "baseline": "517858370a70846e7f43ca75f898be587e9b9c0f",
+  "native_upstream": "031ea8c9d75d2230355df5c3317088ea85874611",
+  "repositories": [
+    {
+      "repository": "StandaloneBase",
+      "path": "C:\\Projects\\SBStandaloneBase\\StandaloneBase",
+      "branch": "audio-diagnostics",
+      "commit": "129dc5710e9c2cf7e7e682077884b815e776e0df",
+      "tag": "audio-diagnostics-archive-20261201"
+    },
+    {
+      "repository": "squeezeos-squeezeplay",
+      "path": "C:/Projects/squeezeos-squeezeplay",
+      "branch": "audio-diagnostics",
+      "commit": "47bc6fe2a1e8daf707df7da24b2b358abc689804",
+      "tag": "audio-diagnostics-archive-20261201"
+    },
+    {
+      "repository": "squeezeos",
+      "path": "C:/Projects/squeezeos",
+      "branch": "audio-diagnostics",
+      "commit": "631d1b97f226dee187c394092b05d94607db70c6",
+      "tag": "audio-diagnostics-archive-20261201"
+    },
+    {
+      "repository": "squeezeos2",
+      "path": "C:/Projects/squeezeos2",
+      "branch": "audio-diagnostics",
+      "commit": "28e39df24677326d6677b0f4b74cd24c97480f23",
+      "tag": "audio-diagnostics-archive-20261201"
+    }
+  ],
+  "sdk_source": "Ubuntu-24.04:/home/sjoerd/squeeze_userbuild/source (same native archive commit/tag)",
+  "private_archive": "C:\\Projects\\SBStandaloneBase\\engineering-archives\\audio-diagnostics-20261201",
+  "working_source_policy": "Native original working trees and branches remain untouched; pre-existing unrelated changes captured privately. No pushes or history rewrites.",
+  "quarantine": "Failed Flow native activation; all native candidate artifacts remain outside Git and non-deployable."
+}
