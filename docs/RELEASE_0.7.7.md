@@ -9,6 +9,10 @@ Connection fields. ICY metadata headers reach SqueezePlay's existing filter,
 resolving the reproduced periodic P3 AAC corruption while preserving metadata.
 No decoder, concealment, buffer, priority or recovery change is included.
 
+Packaging also stamps the network profile with the release version, matching
+its compatibility metadata. Release verification rejects a stale profile version.
+This corrects the startup rejection found while deploying 0.7.7 to Baby.
+
 Audio Diagnostics remains on its separate engineering archive branch. These
 packages contain no diagnostics runtime, instrumented Jive/ALSA or native capture
 components and use the normal Community Firmware interfaces. The pre-existing
@@ -44,7 +48,17 @@ binaries, and the user confirmed that the recurring interruptions disappeared.
 - ZIP integrity, architecture/dependency checks, executable permissions, metadata,
   catalog consistency and checksums passed for all three packages.
 - Production packages were scanned for archived diagnostics runtime signatures.
-- New release artifacts were not deployed or physically qualified.
+- Initial build verification was offline; the deployment follow-up is below.
+
+Deployment follow-up: the corrected Baby package and the independent Radio
+underrun fix (`f339664`) were installed on 192.168.1.83. All 104 Base members,
+the Radio source, running service binaries, official Jive/ALSA and preserved
+configuration were verified. Web and playback API smoke checks returned 200;
+the boot ID was unchanged. Two SqueezePlay restarts were required because the
+first exposed the stale profile version. No reboot occurred. The corrected
+packages differ only in the stamped profile; their release checks and three
+profile/package regression tests pass. Listening, controlled starvation and
+extended playback acceptance remain outstanding.
 
 Detailed results: dist/StandaloneBase-0.7.7-validation.json and
 build-package/0.7.7/host-tests.log. SHA256 checksums are in

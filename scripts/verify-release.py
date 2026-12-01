@@ -52,6 +52,8 @@ def verify(root, directory, target):
         assert members["build-target"].decode().strip() == target
         assert members["build-version"].decode().strip() == version
         compat = json.loads(members["network-music.compat.json"])
+        profile_version = re.search(rb'local M=\{VERSION="([^"]+)"\}', members["NetworkProfile.lua"])
+        assert profile_version and profile_version.group(1).decode() == version, "Stale network profile version"
         assert compat == dict(schema="SB_NETWORK_MUSIC_1", version=version, target=target,
                               resource_wire=3, upnp_ipc=1, ownership_wire=1,
                               queue_limit=256, renderer_default=False)
@@ -78,7 +80,11 @@ def verify(root, directory, target):
         for name in names:
             source = root / "applet" / name if name.endswith(".lua") else None
             if source and source.exists():
-                assert members[name] == source.read_bytes(), f"Stale Lua: {name}"
+                expected = source.read_bytes()
+                if name == "NetworkProfile.lua":
+                    expected = re.sub(r'local M=\{VERSION="[^"]+"\}',
+                                      'local M={VERSION="'+version+'"}', source.read_text(), count=1).encode()
+                assert members[name] == expected, f"Stale Lua: {name}"
         for name, source in {"secure.js": "js/secure.js", "vpn.js": "js/vpn.js",
                              "app.js": "js/app.js", "index.html": "index.html"}.items():
             assert members[name] == (root / "native/sbwebserver/web" / source).read_bytes()

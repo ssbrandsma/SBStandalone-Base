@@ -32,8 +32,13 @@ for module in NetworkProfile OwnershipHooks OwnershipRuntime OwnershipClient Own
  cp "$root/applet/$module.lua" "$stage/"
 done
 python3 - "$stage" "$platform" <<'PYCOMPAT'
-import json,sys,os
+import json,sys,os,re
 from pathlib import Path
+profile=Path(sys.argv[1], 'NetworkProfile.lua')
+text,count=re.subn(r'local M=\{VERSION="[^"]+"\}',
+                  'local M={VERSION="'+os.environ['SB_PACKAGE_VERSION']+'"}',profile.read_text(),count=1)
+assert count==1, 'Missing network profile version declaration'
+profile.write_text(text)
 Path(sys.argv[1], 'network-music.compat.json').write_text(json.dumps(dict(
  schema='SB_NETWORK_MUSIC_1',version=os.environ['SB_PACKAGE_VERSION'],target=sys.argv[2],resource_wire=3,upnp_ipc=1,
  ownership_wire=1,queue_limit=256,renderer_default=False),sort_keys=True)+'\n')
