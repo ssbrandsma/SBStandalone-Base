@@ -17,13 +17,13 @@ StandaloneBase is a three-process native runtime plus SqueezePlay applet for a L
 
 Browser management uses physical six-digit PIN pairing, with optional remembered browsers and HttpOnly cookies; see [Web Access pairing](docs/WEB_ACCESS_PAIRING.md).
 
-The local LMS service now supplies the stock **Settings → Alarm Clock** menus
+The local LMS service now supplies the stock **Settings Ã¢â€ â€™ Alarm Clock** menus
 and alarm scheduling, reusing the Radio's resident AlarmSnooze UI and fallback
 sound. See [alarms](docs/ALARMS.md) for sources, persistence, tests and the
 physical acceptance checklist. Hardware validation is still pending.
 
-The local **Settings → Sleep** menu provides a monotonic sleep countdown.
-The browser's **Settings → Backup & Restore** section exports and validates
+The local **Settings Ã¢â€ â€™ Sleep** menu provides a monotonic sleep countdown.
+The browser's **Settings Ã¢â€ â€™ Backup & Restore** section exports and validates
 configuration-only backups and can restore them with a SqueezePlay restart.
 See [sleep timer](docs/SLEEP_TIMER.md) and [backup/restore](docs/BACKUP_RESTORE.md)
 for behavior, exclusions and the remaining physical test checklist.
@@ -123,3 +123,64 @@ Supports the validated primary-first 7.7.3 r16676 Radio storage layout, retainin
 Adds persistent XML applet repositories with public URL downloads, cached refreshes, source conflict handling and model/firmware filtering. Includes the remaining WP4a.6 research documents and diagnostic tools, with experimental playback inactive. See [release notes](docs/RELEASE_0.7.3.md).
 
 Secure management development: [user guide](docs/SECURE_WEB_PORTAL.md), [TLS architecture](docs/TLS_ARCHITECTURE.md). HTTPS provisioning replaces the mandatory SSH tunnel; physical certificate verification and HTTPS pairing are required. See the acceptance notes before release.
+## Audio pipeline diagnostics
+
+Audio Diagnostics v3 targets **Baby and Fab4 firmware 9.0.2**. It adds actual
+native telemetry, bounded server-side history, authenticated incremental APIs,
+synchronized local charts, native event timestamps and a redacted offline report.
+No decoder behavior, audio buffers, concealment, priorities or recovery logic
+is changed, and no LMS runtime dependency is added.
+
+The native `jive` and `jive_alsa` builds now use the matching legacy GCC 4.4 SDK
+and separate platform recipes. Installable Base overlay ZIPs and reversible
+native installation tooling are built with `SB_PACKAGE_AUDIO_DIAGNOSTICS=1`.
+They are qualification candidates, not flashable OS images or hardware-qualified
+releases. Both native binaries **and the Lua hooks** must be installed together.
+The installer checks firmware/platform/source/ABI prerequisites and journals a
+persistent rollback copy before replacing files.
+
+See [firmware, deployment, rollback and qualification instructions](docs/audio-diagnostics/FIRMWARE_AND_QUALIFICATION.md)
+for build commands, API endpoints, configuration, metric definitions, measured
+zero versus unavailable/stale values, limitations, and the five-condition device
+campaign. [Native metric definitions](docs/audio-diagnostics/metric-definitions.json)
+are embedded in exported reports. Default collection is 1 Hz with 15 minutes of
+history; history, event and session storage have fixed bounds. Collection does
+not depend on a browser; polling stops on inactive/hidden pages.
+
+Executed host/emulation checks cover real AAC/MP3 callbacks and native PCM
+shortage accounting, baseline equivalence, authenticated telemetry delivery,
+wraparound/restarts, interval extrema, redaction, page lifecycle and sandboxed
+installation/rollback. Real damaged AAC input produced six native concealment
+warnings and six matching increments. These are **not hardware performance or
+playback qualification**. Baby native/BSP preflight and real producer-to-report delivery have now been
+verified on 9.0.2 r17160. Full overhead qualification, scrolling/stress and
+extended playback remain open; Fab4 still needs physical qualification.
+
+For the P3 issue: play `https://live1.sr.se/p3-aac-320`, note the session and symptom
+time, compare static versus scrolling Now Playing, and immediately export Audio
+Diagnostics. Repeat with `https://live1.sr.se/p3-mp3-96` and local test fixtures.
+`sync error 4096 0` reports supplied block size and unconsumed input bytes, not
+missing PCM frames. ICY metadata in the observed proxy body reproduces the warnings; the exact header-loss branch and its relation to audible stutters still require confirmation. No decoder fix is included.
+
+The v3 dashboard separates audio response throughput from total proxy bodies,
+adds process/thread CPU history and native-independent controller sessions, and
+labels old-kernel free/reclaimable memory separately from kernel MemAvailable.
+Producer ABI, freshness and failure reasons are visible. See the qualification
+instructions for limits and actual hardware evidence; a populated dashboard
+alone does not establish playback stability or the AAC root cause.
+
+The [dashboard update and AAC investigation](docs/audio-diagnostics/AAC_INVESTIGATION_AND_UI.md)
+documents the live Baby deployment without reboots, same-device-library replay,
+ICY evidence, opt-in bounded capture, updated testing steps and remaining hardware
+qualification. New capture hooks are packaged but were not activated on the Baby.
+
+The [PCM consumption and telemetry investigation](docs/audio-diagnostics/PCM_STALL_INVESTIGATION.md)
+documents independent producer/consumer/ALSA accounting, FIFO generations,
+execution states, real kernel hardware pointers, corrected CPU sampling and
+SlimProto timeout sources, plus bounded capture and screenshot-free hardware
+observation procedures. See its hardware evidence section for executed tests
+and unresolved qualification; do not infer a stall from occupancy alone.
+
+Audio diagnostics qualification status: the latest native Flow payload is quarantined after a failed Baby activation. The collector/UI hotfix is active on 192.168.1.83 with restored legacy native binaries; independent Flow counters remain unavailable. See [the PCM stall investigation](docs/audio-diagnostics/PCM_STALL_INVESTIGATION.md) for measured findings, rollback and remaining tests. No updated deployment was made to 192.168.1.230 in this pass.
+
+The [periodic AAC/ICY investigation](docs/audio-diagnostics/ICY_PERIODIC_CORRUPTION.md) confirms the 16,384-byte ICY/header-loss mechanism offline using the saved deployed ARM proxy and exact device FDK library. The minimal proxy source fix is prepared and tested, not deployed; neither Squeezebox was contacted during this investigation.

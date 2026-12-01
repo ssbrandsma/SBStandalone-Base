@@ -1,0 +1,48 @@
+{
+  "kink": {
+    "executed": "short actual hardware observation, not listening qualification",
+    "configured_output_hz": 44100,
+    "hardware_pointer_frames_per_second": 44007.65398223698,
+    "output_process_cpu_mean_percent": 13.928,
+    "invalid_cpu_pairs_added": 0,
+    "pcm_first_bytes": 0,
+    "pcm_last_bytes": 3080248,
+    "compressed_first_bytes": 0,
+    "compressed_last_bytes": 31594,
+    "native_independent_consumption_counter": "unavailable after rollback"
+  },
+  "npo2": {
+    "executed": "short actual hardware observation, not listening qualification",
+    "configured_output_hz": 48000,
+    "hardware_pointer_frames_per_second": 47908.7105363256,
+    "output_process_cpu_mean_percent": 31.458571428571428,
+    "invalid_cpu_pairs_added": 6,
+    "pcm_first_bytes": 1312432,
+    "pcm_last_bytes": 3492016,
+    "compressed_first_bytes": 438145,
+    "compressed_last_bytes": 301243,
+    "native_independent_consumption_counter": "unavailable after rollback"
+  },
+  "p3-aac": {
+    "executed": "short actual hardware observation, not listening qualification",
+    "configured_output_hz": 48000,
+    "hardware_pointer_frames_per_second": 48000.0,
+    "output_process_cpu_mean_percent": 0.0,
+    "invalid_cpu_pairs_added": 0,
+    "pcm_first_bytes": 289792,
+    "pcm_last_bytes": 3497984,
+    "compressed_first_bytes": 12376,
+    "compressed_last_bytes": 1052408,
+    "native_independent_consumption_counter": "unavailable after rollback"
+  },
+  "p3_read_only_fifo": {
+    "observations": 30,
+    "span_ms": 29030,
+    "all_positions_identical": true,
+    "pcm_occupancy_bytes": 3497984,
+    "native_state_bits": 2,
+    "running": false,
+    "elapsed_music_clock_frames_delta": 0,
+    "scope": "read-only stable double-read snapshot, not locked transactional accounting"
+  }
+}

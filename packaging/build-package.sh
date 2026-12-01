@@ -109,6 +109,7 @@ cp "$root/native/sbwebserver/web/js/backup.js" "$stage/backup.js"
 cp "$root/native/sbwebserver/web/js/firmware.js" "$stage/firmware.js"
 cp "$root/native/sbwebserver/web/js/remote.js" "$stage/remote.js"
 cp "$root/native/sbwebserver/web/js/logs.js" "$stage/logs.js"
+cp "$root/native/sbwebserver/web/js/audio-diagnostics.js" "$stage/audio-diagnostics.js"
 cp "$root/native/sbwebserver/web/js/performance.js" "$stage/performance.js"
 cp "$root/native/sbwebserver/web/vendor/uplot/uPlot.iife.min.js" "$stage/uPlot.iife.min.js"
 cp "$root/native/sbwebserver/web/vendor/uplot/uPlot.min.css" "$stage/uPlot.min.css"
@@ -128,12 +129,16 @@ printf '%s\n' "$version" > "$stage/build-version"
 if [ "${SB_PACKAGE_UPNP:-0}" = 1 ]; then
   sh "$root/packaging/stage-upnp.sh" "$platform" "$stage"
 fi
+if [ "${SB_PACKAGE_AUDIO_DIAGNOSTICS:-0}" = 1 ]; then
+ test "$platform" != rg35xxh || { echo 'No native audio firmware profile for rg35xxh';exit 2; }
+ python3 "$root/packaging/stage-audio.py" "$root" "$platform" "$stage"
+fi
 rm -f "$zipfile"
 python3 - "$stage" "$zipfile" "$platform" <<'PYZIP'
 import sys, zipfile, stat
 from pathlib import Path
 stage=Path(sys.argv[1])
-shared={'sb-terminal-helper','sbvpn','sbbase','sbproxy','sbwebserver','svgpngrenderer','patch-squeezeplay-artwork.sh','sbupnp','sbbase-network','sbwebserver-network'}
+shared={'sb-terminal-helper','sbvpn','sbbase','sbproxy','sbwebserver','svgpngrenderer','patch-squeezeplay-artwork.sh','sbupnp','sbbase-network','sbwebserver-network','audio-install.sh','audio-jive','audio-jive_alsa'}
 squeezeos_only={'sb-tinysc-control','sb-storage-helper','sb-storage-updater','storage-setup.sh','storage-boot.sh'}
 executables=shared if sys.argv[3]=='rg35xxh' else shared|squeezeos_only
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as z:

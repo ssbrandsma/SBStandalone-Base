@@ -1,0 +1,22 @@
+[
+  {
+    "stream": "https://live1.sr.se/p3-aac-320",
+    "test": "proxy transport only",
+    "status": 200,
+    "content_type": "audio/aac",
+    "bytes": 303104,
+    "elapsed_seconds": 6.099,
+    "received_payload_bps": 397555,
+    "result": "passed"
+  },
+  {
+    "stream": "https://live1.sr.se/p3-mp3-96",
+    "test": "proxy transport only",
+    "status": 200,
+    "content_type": "audio/mpeg",
+    "bytes": 204800,
+    "elapsed_seconds": 6.251,
+    "received_payload_bps": 262094,
+    "result": "passed"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "path": "src/squeezeplay/src/audio/streambuf.c",
+    "identical": true,
+    "old_sha256": "2a3a61a784c65527943e6aeac1f18df867a9d35b47a49f82e3aabe3c1a110dbe",
+    "fresh_sha256": "2a3a61a784c65527943e6aeac1f18df867a9d35b47a49f82e3aabe3c1a110dbe"
+  },
+  {
+    "path": "src/squeezeplay/src/audio/decode/decode.c",
+    "identical": true,
+    "old_sha256": "9bf8ed0c2dc34493712b2f19b287ef60f5305383d007587d7a6d2240cd7c79de",
+    "fresh_sha256": "9bf8ed0c2dc34493712b2f19b287ef60f5305383d007587d7a6d2240cd7c79de"
+  },
+  {
+    "path": "src/squeezeplay/src/audio/decode/decode_aac.c",
+    "identical": true,
+    "old_sha256": "b8b8bcf9a814faf4ec719b80f190d344a70829def4571a73b5b8de42bb3d09ff",
+    "fresh_sha256": "b8b8bcf9a814faf4ec719b80f190d344a70829def4571a73b5b8de42bb3d09ff"
+  },
+  {
+    "path": "src/squeezeplay/src/audio/decode/decode_mad.c",
+    "identical": true,
+    "old_sha256": "fb9c50b1cb3c3b98ebbb8e02a26ffdbfbeca49b13a7043d5a322cf3220f1007d",
+    "fresh_sha256": "fb9c50b1cb3c3b98ebbb8e02a26ffdbfbeca49b13a7043d5a322cf3220f1007d"
+  },
+  {
+    "path": "src/squeezeplay/src/audio/decode/decode_output.c",
+    "identical": true,
+    "old_sha256": "1a9ea51246b006dbb27220623543141eeba5d73ff20e0bfd69d88e68a5e8ac5d",
+    "fresh_sha256": "1a9ea51246b006dbb27220623543141eeba5d73ff20e0bfd69d88e68a5e8ac5d"
+  },
+  {
+    "path": "src/squeezeplay/src/audio/decode/decode_alsa_backend.c",
+    "identical": true,
+    "old_sha256": "549ac564b587a72ad01374de8c0e46645362d814c9821a4810941705162b21c3",
+    "fresh_sha256": "549ac564b587a72ad01374de8c0e46645362d814c9821a4810941705162b21c3"
+  },
+  {
+    "path": "src/squeezeplay/src/audio/decode/decode_priv.h",
+    "identical": true,
+    "old_sha256": "053c04b976f9135ed47137777f721673e7996b4bc4998dd85e7e2d7a014ff48c",
+    "fresh_sha256": "053c04b976f9135ed47137777f721673e7996b4bc4998dd85e7e2d7a014ff48c"
+  },
+  {
+    "path": "src/squeezeplay/src/audio/decode/audio_helper.c",
+    "identical": true,
+    "old_sha256": "4c548df4ee15cc8ac5ffd1d3349e02a44af5c416109a9c84ff7a3ad5bb2f1109",
+    "fresh_sha256": "4c548df4ee15cc8ac5ffd1d3349e02a44af5c416109a9c84ff7a3ad5bb2f1109"
+  }
+]

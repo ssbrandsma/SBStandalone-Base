@@ -1,0 +1,19 @@
+Standalone Base native audio diagnostics qualification overlay
+
+SqueezePlay / jive and jive_alsa: https://github.com/ralph-irving/squeezeplay
+Pinned source revision: 031ea8c9d75d2230355df5c3317088ea85874611
+Copyright Logitech and respective contributors. See SQUEEZEPLAY-LICENSE.
+Embedded Speex components: see SPEEX-LICENSE.
+
+Matching platform recipes, reproducible instrumentation generator and patch,
+build instructions and source-unit hashes accompany this repository under
+packaging/audio-diagnostics, scripts and docs/audio-diagnostics.
+
+The binaries dynamically use the existing firmware SDL, ALSA, FLAC, libmad,
+FDK AAC, Tremor, tolua++ and system libraries. This overlay does not redistribute
+or replace these shared libraries, the device BSP, kernel or root filesystem.
+Dependency lists and binary SHA-256 hashes are in audio-firmware-manifest.json.
+The existing Base notices cover its separately built executables.
+
+Builds are 9.0.2 qualification candidates; physical-device compatibility and
+performance qualification are pending. No LMS server runtime is required.

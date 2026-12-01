@@ -1,0 +1,29 @@
+{
+  "scope": "Host idle webserver; no audio playback or browser chart execution. Eight-second observations have coarse CPU resolution.",
+  "measurements": [
+    {
+      "mode": "disabled",
+      "seconds": 8.002,
+      "cpu_percent_one_core": 0.0,
+      "rss_bytes": 2621440,
+      "peak_observed_rss_bytes": 2621440,
+      "api_calls": 0
+    },
+    {
+      "mode": "enabled",
+      "seconds": 8.003,
+      "cpu_percent_one_core": 0.0,
+      "rss_bytes": 2752512,
+      "peak_observed_rss_bytes": 2752512,
+      "api_calls": 0
+    },
+    {
+      "mode": "enabled_api_polling",
+      "seconds": 8.033,
+      "cpu_percent_one_core": 0.0,
+      "rss_bytes": 2883584,
+      "peak_observed_rss_bytes": 2883584,
+      "api_calls": 8
+    }
+  ]
+}

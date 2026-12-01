@@ -1,0 +1,8 @@
+{
+  "original_md5": "e9fa953a2923c3bf7863d259be3d7694",
+  "normalized_original_md5": "399b8de7df08ababe30bb649a20a23b1",
+  "original_sha256": "4658334eb3274123b61b7d0ff04c782862130e16086073a85f572ef8a998ebfe",
+  "instrumented_sha256": "d99a204e23e1375cf9bf05f4c860822d82bee7f523efcab08abc6a2a5d5d1b23",
+  "source": "StandaloneRadio/StreamPlayer.lua",
+  "changes": "optional native metadata call before the existing unchanged decode:start"
+}

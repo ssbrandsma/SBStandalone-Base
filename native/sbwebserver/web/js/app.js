@@ -129,7 +129,8 @@ window.showPairing = () => {
             window.firmwarePageCleanup,
             window.remotePageCleanup,
             window.logsPageCleanup,
-            window.performancePageCleanup
+            window.performancePageCleanup,
+            window.audioDiagnosticsPageCleanup
         ]) {
         if (cleanup) cleanup();
     }
@@ -640,6 +641,7 @@ async function show(p) {
     if (window.remotePageCleanup) window.remotePageCleanup();
     if (window.logsPageCleanup) window.logsPageCleanup();
     if (window.performancePageCleanup) window.performancePageCleanup();
+    if (window.audioDiagnosticsPageCleanup) window.audioDiagnosticsPageCleanup();
     tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
     app.innerHTML = '<div class="loading">Loading...</div>';
     try {
@@ -651,6 +653,7 @@ async function show(p) {
             remote: window.remotePage,
             logs: window.logsPage,
             performance: window.performancePage,
+            'audio-diagnostics': window.audioDiagnosticsPage,
             firmware: window.firmwarePage,
             vpn: window.vpnPage
         } [p] || overview)();

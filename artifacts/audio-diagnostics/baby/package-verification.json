@@ -1,0 +1,11 @@
+[
+  {
+    "target": "baby",
+    "version": "0.7.6",
+    "file": "StandaloneBase-0.7.6-baby.zip",
+    "bytes": 3859118,
+    "members": 120,
+    "executables": 12,
+    "sha256": "f831a4dbe227f64150543f285f63f982cdd3e65edb637e6bf7be1c88d130a057"
+  }
+]

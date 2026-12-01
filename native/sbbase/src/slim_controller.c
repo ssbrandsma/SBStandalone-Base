@@ -1,3 +1,8 @@
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+#define SB_AD_SOURCE "slimproto"
+#include "../../common/audio_diag.h"
 #include "slim_controller.h"
 #include "sbbase.h"
 #include <stdio.h>
@@ -250,6 +255,7 @@ static int id_equal(const sb_music_stream_id *a, const sb_music_stream_id *b)
 static void
 terminal(sb_transport *t, sb_transport_error error, sb_music_event event)
 {
+	if (error == SB_T_TIMEOUT) { sb_ad_add(0, SB_AD_TIMEOUTS, 1); sb_ad_set(0, SB_AD_UPDATED_MS, sb_ad_now_ms()); }
 	if (sb_music_stream_event(&t->stream, &t->stream.id, event))
 		t->terminal_notifications++;
 	t->error = error;

@@ -1,0 +1,1975 @@
+{
+  "scope": "Offline TLS fixture replays exact captured SR headers/body through saved deployed ARM executable and corrected proxy. Redirect/chunking are explicit transport fixtures, not observed live SR framing. No device contacted.",
+  "proxies": {
+    "deployed": {
+      "file": "/mnt/c/Projects/SBStandaloneBase/StandaloneBase/.local/pcm-stall-deploy/sbproxy.before",
+      "sha256": "4dcb8f10ae693bd628bfbe9c3118dbde315bdacd71b4b987ae38019f21f6e697"
+    },
+    "corrected": {
+      "file": "/mnt/c/Projects/SBStandaloneBase/StandaloneBase/.local/icy-periodicity/sbproxy-corrected-arm",
+      "sha256": "9728adca15a6304482ce0f9370b72d8c148607c529888f316d7dc49eda170303"
+    }
+  },
+  "cases": [
+    {
+      "proxy": "deployed",
+      "mode": "1",
+      "route": "plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/plain/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "1",
+      "route": "chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/chunked/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "1",
+      "route": "redirect/plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/plain/1",
+          "icy_request": "1"
+        },
+        {
+          "path": "/plain/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "1",
+      "route": "redirect/chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/chunked/1",
+          "icy_request": "1"
+        },
+        {
+          "path": "/chunked/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "absent",
+      "route": "plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/plain/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "absent",
+      "route": "chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/chunked/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "absent",
+      "route": "redirect/plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/plain/absent",
+          "icy_request": null
+        },
+        {
+          "path": "/plain/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "absent",
+      "route": "redirect/chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/chunked/absent",
+          "icy_request": null
+        },
+        {
+          "path": "/chunked/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "0",
+      "route": "plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/plain/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "0",
+      "route": "chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/chunked/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "0",
+      "route": "redirect/plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/plain/0",
+          "icy_request": "0"
+        },
+        {
+          "path": "/plain/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "deployed",
+      "mode": "0",
+      "route": "redirect/chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/chunked/0",
+          "icy_request": "0"
+        },
+        {
+          "path": "/chunked/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "1",
+      "route": "plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "icy-metaint",
+          "16384"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/plain/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 16384,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "1",
+      "route": "chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "icy-metaint",
+          "16384"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/chunked/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 16384,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "1",
+      "route": "redirect/plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "icy-metaint",
+          "16384"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/plain/1",
+          "icy_request": "1"
+        },
+        {
+          "path": "/plain/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 16384,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "1",
+      "route": "redirect/chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "icy-metaint",
+          "16384"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/chunked/1",
+          "icy_request": "1"
+        },
+        {
+          "path": "/chunked/1",
+          "icy_request": "1"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 16384,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "absent",
+      "route": "plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/plain/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "absent",
+      "route": "chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/chunked/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "absent",
+      "route": "redirect/plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/plain/absent",
+          "icy_request": null
+        },
+        {
+          "path": "/plain/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "absent",
+      "route": "redirect/chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/chunked/absent",
+          "icy_request": null
+        },
+        {
+          "path": "/chunked/absent",
+          "icy_request": null
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "0",
+      "route": "plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/plain/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "0",
+      "route": "chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/chunked/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "0",
+      "route": "redirect/plain",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Content-Length",
+          "1048576"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/plain/0",
+          "icy_request": "0"
+        },
+        {
+          "path": "/plain/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    },
+    {
+      "proxy": "corrected",
+      "mode": "0",
+      "route": "redirect/chunked",
+      "status": 200,
+      "response_headers": [
+        [
+          "Server",
+          "rocketstreamingserver"
+        ],
+        [
+          "Content-Type",
+          "audio/aac"
+        ],
+        [
+          "icy-br",
+          "280"
+        ],
+        [
+          "ice-audio-info",
+          "channels=2;samplerate=48000"
+        ],
+        [
+          "icy-description",
+          ""
+        ],
+        [
+          "icy-genre",
+          ""
+        ],
+        [
+          "icy-name",
+          ""
+        ],
+        [
+          "icy-pub",
+          "0"
+        ],
+        [
+          "icy-samplerate",
+          "48000"
+        ],
+        [
+          "icy-url",
+          ""
+        ],
+        [
+          "Accept-Ranges",
+          "none"
+        ],
+        [
+          "Cache-Control",
+          "max-age=0, no-cache, no-store"
+        ],
+        [
+          "Date",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Expires",
+          "Tue,  1 Dec 2026 11:38:19 GMT"
+        ],
+        [
+          "Pragma",
+          "no-cache"
+        ],
+        [
+          "Access-Control-Allow-Origin",
+          "*"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "upstream_requests": [
+        {
+          "path": "/redirect/chunked/0",
+          "icy_request": "0"
+        },
+        {
+          "path": "/chunked/0",
+          "icy_request": "0"
+        }
+      ],
+      "body_bytes": 1048576,
+      "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+      "body_equal_upstream": true,
+      "decoder_filter_metaint": 0,
+      "transfer_framing_removed": true
+    }
+  ]
+}

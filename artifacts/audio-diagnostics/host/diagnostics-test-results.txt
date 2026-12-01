@@ -1,0 +1,18 @@
+Internal ctest changing into directory: /tmp/sb-audio-build
+Test project /tmp/sb-audio-build
+    Start 155: audio_diagnostics
+1/6 Test #155: audio_diagnostics ................   Passed    1.34 sec
+    Start 156: audio_diagnostics_ring
+2/6 Test #156: audio_diagnostics_ring ...........   Passed    0.00 sec
+    Start 157: audio_diagnostics_frontend
+3/6 Test #157: audio_diagnostics_frontend .......   Passed    0.25 sec
+    Start 158: audio_diagnostics_integrity
+4/6 Test #158: audio_diagnostics_integrity ......   Passed    5.88 sec
+    Start 159: audio_diagnostics_installer
+5/6 Test #159: audio_diagnostics_installer ......   Passed    0.18 sec
+    Start 160: audio_diagnostics_redaction
+6/6 Test #160: audio_diagnostics_redaction ......   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   7.68 sec

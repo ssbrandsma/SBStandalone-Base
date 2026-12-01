@@ -1,0 +1,16 @@
+{
+  "host_diagnostics_suites": 11,
+  "host_diagnostics_passed": 11,
+  "live_dom_charts": 14,
+  "live_dom_javascript_errors": 0,
+  "polling_stops_on_navigation": true,
+  "screenshots_taken": false,
+  "native_builds": "Baby and Fab4 rebuilt; not hardware qualified",
+  "native_activation": "failed watchdog startup; restored legacy binaries; new payload quarantined",
+  "stable_boot_id": "56723d96-8805-4215-9d63-226d0b72329a",
+  "stable_uptime_seconds": 2391.87,
+  "jive_pid": 820,
+  "alsa_pid": 836,
+  "proxy_header_source_fix_deployed": false,
+  "player_recovery_logic_changed": false
+}

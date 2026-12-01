@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-01T17:38:25.540300+00:00",
+  "supported_firmware": "9.0.2",
+  "artifact_type": "installable Standalone Base firmware overlays, not flashable OS images",
+  "published": false,
+  "device_contacted": true,
+  "hardware_qualified": false,
+  "packages": [
+    {
+      "target": "baby",
+      "version": "0.7.6",
+      "file": "StandaloneBase-0.7.6-baby.zip",
+      "bytes": 3839525,
+      "members": 120,
+      "executables": 12,
+      "sha256": "f7a2335b8b1e582fde278052bfd9b4c8755f16e4362825f11d1a67ff1c9aa2fd"
+    },
+    {
+      "target": "fab4",
+      "version": "0.7.6",
+      "file": "StandaloneBase-0.7.6-fab4.zip",
+      "bytes": 3734434,
+      "members": 118,
+      "executables": 12,
+      "sha256": "0ec6da5df9ca07f4a132f3257023659744fc79e240000f0d3a4ce62e1adb7d5c"
+    }
+  ],
+  "executed": [
+    "Baby and Fab4 GCC 4.4 native SqueezePlay and ALSA baseline/instrumented builds",
+    "Same-profile config, CPU/ABI, dynamic dependency, symbol and stripped-payload checks",
+    "Baby saved 9.0.2 r17146 ABI comparison",
+    "Both full native Jive eager Lua/telemetry binding checks under matching QEMU CPU models (device BSP excluded)",
+    "Actual ARM FDK/libmad good/corrupt fixture equivalence and native telemetry through authenticated collector/report",
+    "Both native ALSA playback callback accounting tests with controlled FIFO and declared conversion adapter",
+    "Six host diagnostics suites: HTTP, ring, frontend/event alignment, integrity, installer, redaction",
+    "TLS, HLS, artwork, monitor and SlimProto keepalive regression tests",
+    "Nine applet deployment/rollback tests under Linux",
+    "Both release validation and offline deployment dry-runs",
+    "70-second real collector retention wrap and three-condition idle host overhead smoke",
+    "Nine host diagnostics suites including capture and legacy ABI compatibility",
+    "Six monitor/HLS regression suites",
+    "Actual Baby browser DOM checks without screenshots; page polling stops on navigation",
+    "Actual installed ARM FDK library replay: ICY raw versus stripped upstream/proxy bodies",
+    "Native FIFO/ICY filter four block/wrap cases with byte-identical output",
+    "Independent FFmpeg validation of complete captured ADTS frames",
+    "Four short live Baby observation phases; see limitations"
+  ],
+  "hardware_required": [
+    "Activate new capture hooks at a planned native producer startup",
+    "Same-connection three-stage capture and controlled header preservation comparison",
+    "Diagnostics-disabled hardware baseline",
+    "Controlled isolated five-condition overhead campaign, listening and extended playback",
+    "Fab4 physical installation, BSP/ABI validation and complete hardware qualification",
+    "Network/CPU stress and static/scrolling Now Playing comparison"
+  ],
+  "limitations": [
+    "Short observations include SSH monitoring and may overlap deployment transfer or unrelated browser activity; they cannot establish instrumentation overhead or causal underrun attribution",
+    "Native output underrun increments occurred in short observations; no no-underrun or hardware stability claim is made",
+    "Exact installed FDK vendor source commit cannot be proven from ELF; copied device binary was replayed directly",
+    "Observed ICY/header mismatch reproduces decoder warnings; full audible stutter root cause remains unqualified",
+    "Fab4 has no physical hardware qualification",
+    "Watchdog reboots occurred after native activation despite the no-reboot constraint; pre-update files were restored and stable uptime was observed",
+    "New native payloads are quarantined and are not deployable releases"
+  ],
+  "documentation": "docs/audio-diagnostics/PCM_STALL_INVESTIGATION.md",
+  "deployment_scope": "192.168.1.83 collector/UI hotfix only after native activation failure and rollback; .230 unchanged",
+  "capture_activation": "New capture producers inactive; native payload quarantined",
+  "aac_evidence": "Offline confirmed: actual saved deployed ARM proxy drops icy-metaint; 62/62 sync/corrupt pairs map to successive 16384-byte ICY boundaries using exact device FDK. Preserved header plus existing native filter gives zero errors and matching control PCM. Media cadence 409.530ms. No physical device contacted during this follow-up.",
+  "deployment_receipt": "artifacts/audio-diagnostics/baby-live/deployment-receipt.json",
+  "native_activation": "rejected; restored pre-update native binaries and Base files",
+  "native_artifacts": "artifacts/audio-diagnostics/quarantined/DO_NOT_DEPLOY.txt",
+  "aac_root_cause": "ICY header-loss corruption mechanism confirmed offline; supplied audible symptom and active physical decoder-ingress connection remain unqualified.",
+  "pcm_stall_root_cause": "Measured paused music FIFO with continuing ALSA clock; reproduced deployed recovery-latch defect; exact hardware caller trace remains outstanding",
+  "icy_followup_report": "docs/audio-diagnostics/ICY_PERIODIC_CORRUPTION.md",
+  "fix_deployed": false
+}

@@ -28,6 +28,25 @@
 #include "hls.h"
 #include "tls_diagnostics.h"
 #include "tls_policy.h"
+#define SB_AD_SOURCE "proxy"
+#include "../common/audio_diag.h"
+#define SB_CAPTURE_PRODUCER 1
+#define SB_CAPTURE_PROXY 1
+#include "../common/audio_capture.h"
+static __thread unsigned diag_slot;
+static unsigned diag_slots;
+static __thread int diag_body, diag_audio;
+static __thread uint64_t diag_forwarded_offset;
+static __thread uint32_t diag_last;
+void sb_proxy_diag_received(size_t bytes) {
+ if (sb_ad_memory && bytes) {uint32_t now=sb_ad_now_ms();sb_ad_add(diag_slot,SB_AD_INPUT_BYTES,(uint32_t)bytes);if(diag_audio)sb_ad_add(diag_slot,SB_AD_AUDIO_INPUT_BYTES,(uint32_t)bytes);
+ if(diag_last)sb_ad_max(diag_slot,SB_AD_MAX_GAP_MS,now-diag_last);diag_last=now;sb_ad_set(diag_slot,SB_AD_UPDATED_MS,now);}
+}
+void sb_proxy_diag_sent(size_t bytes) {sb_ad_add(diag_slot,SB_AD_OUTPUT_BYTES,(uint32_t)bytes);sb_ad_add(diag_slot,SB_AD_AUDIO_OUTPUT_BYTES,(uint32_t)bytes); }
+void sb_proxy_diag_audio_received(size_t bytes) {sb_ad_add(diag_slot,SB_AD_AUDIO_INPUT_BYTES,(uint32_t)bytes);}
+uint64_t sb_proxy_diag_start(void) {return sb_ad_memory?sb_ad_now_us():0;}
+void sb_proxy_diag_duration(uint64_t start) {if(start)sb_ad_max(diag_slot,SB_AD_MAX_WRITE_US,(uint32_t)(sb_ad_now_us()-start));}
+
 
 /** Enforce opt-in public destinations on actual sockets, including redirects.
  */
@@ -90,6 +109,7 @@ typedef struct {
 	const char *artwork_source;
 	unsigned width, height, web_port;
 	int svg, svg_redirect, repository_fetch;
+ const char *audio_url;
 } transfer_ctx;
 
 static pthread_mutex_t worker_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -133,7 +153,12 @@ static int send_all(int fd, const void *data, size_t length)
 	const unsigned char *p = data;
 
 	while (length > 0) {
+		uint64_t diag_start = sb_ad_memory && diag_body ? sb_ad_now_us() : 0;
 		ssize_t n = send(fd, p, length, MSG_NOSIGNAL);
+		if (diag_start) {
+			sb_ad_max(diag_slot, SB_AD_MAX_WRITE_US, (uint32_t)(sb_ad_now_us() - diag_start));
+			if (n > 0) {if(diag_audio)sb_capture_write(1,p,(size_t)n,diag_forwarded_offset,diag_slot,sb_ad_get(diag_slot,SB_AD_SESSION));if(diag_audio)diag_forwarded_offset+=(size_t)n;sb_ad_add(diag_slot, SB_AD_OUTPUT_BYTES, (uint32_t)n);if(diag_audio)sb_ad_add(diag_slot,SB_AD_AUDIO_OUTPUT_BYTES,(uint32_t)n);}
+		}
 
 		if (n < 0 && errno == EINTR) {
 			continue;
@@ -234,8 +259,8 @@ static int token_contains(const char *tokens, const char *name)
 {
 	size_t name_length = strlen(name);
 
-	while (*tokens) {
-		const char *end;
+	while (*tokens && *tokens != '\r' && *tokens != '\n') {
+		const char *end, *delimiter;
 
 		while (*tokens == ' ' || *tokens == '\t' || *tokens == ',') {
 			tokens++;
@@ -247,6 +272,7 @@ static int token_contains(const char *tokens, const char *name)
 			end++;
 		}
 
+		delimiter = end;
 		while (end > tokens && (end[-1] == ' ' || end[-1] == '\t')) {
 			end--;
 		}
@@ -256,7 +282,9 @@ static int token_contains(const char *tokens, const char *name)
 			return 1;
 		}
 
-		tokens = *end ? end + 1 : end;
+		/* Connection tokens end at this header's line boundary. */
+		if (*delimiter != ',') break;
+		tokens = delimiter + 1;
 	}
 
 	return 0;
@@ -328,12 +356,25 @@ static const char *reason_phrase(int status)
  * @param ctx Operation context.
  * @return Zero on success; otherwise a nonzero status or error code.
  */
+static int response_audio(const char *headers)
+{
+ const char *line=headers;
+ while(line&&*line){const char *next=strstr(line,"\r\n");
+  if(!strncasecmp(line,"Content-Type:",13)){const char *value=line+13;while(*value==' '||*value=='\t')value++;return !strncasecmp(value,"audio/",6);}
+  if(!next)break;line=next+2;
+ }return 0;
+}
+static void capture_forwarded_header(const char *text)
+{
+ if(sb_cap_ctl&&sb_cap_ctl->armed){char clean[4096];sb_ad_redact_log(text,clean,sizeof clean);sb_capture_record(1,clean,strlen(clean),0,diag_slot,sb_ad_get(diag_slot,SB_AD_SESSION),2);}
+}
 static int emit_headers(transfer_ctx *ctx)
 {
 	char status_line[96];
 	const char *tokens = connection_tokens(ctx->headers);
 	const char *line = ctx->headers;
 	int length;
+	int capture_audio=(ctx->status==200||ctx->status==206)&&response_audio(ctx->headers);
 
 	length = snprintf(status_line,
 			  sizeof(status_line),
@@ -345,6 +386,7 @@ static int emit_headers(transfer_ctx *ctx)
 	    send_all(ctx->fd, status_line, (size_t)length) != 0) {
 		return -1;
 	}
+	if(capture_audio)capture_forwarded_header(status_line);
 
 	while (line && *line) {
 		const char *next = strstr(line, "\r\n");
@@ -370,6 +412,7 @@ static int emit_headers(transfer_ctx *ctx)
 			    send_all(ctx->fd, "\r\n", 2) != 0) {
 				return -1;
 			}
+			if(capture_audio)capture_forwarded_header(copy);
 		}
 
 		if (!next) {
@@ -382,6 +425,7 @@ static int emit_headers(transfer_ctx *ctx)
 	if (send_all(ctx->fd, "Connection: close\r\n\r\n", 21) != 0) {
 		return -1;
 	}
+	if(capture_audio)capture_forwarded_header("Connection: close\r\n\r\n");
 
 	ctx->started = 1;
 
@@ -510,6 +554,11 @@ static size_t body_cb(char *data, size_t size, size_t count, void *opaque)
 {
 	transfer_ctx *ctx = opaque;
 	size_t length = size * count;
+	diag_audio = ctx->started && (ctx->status==200||ctx->status==206) && response_audio(ctx->headers);
+	if(diag_audio){if(!ctx->bytes&&sb_cap_ctl&&sb_cap_ctl->armed){char clean[4096];sb_ad_redact_log(ctx->headers,clean,sizeof clean);sb_capture_record(0,clean,strlen(clean),0,diag_slot,sb_ad_get(diag_slot,SB_AD_SESSION),2);}
+	 sb_capture_write(0,data,length,ctx->bytes,diag_slot,sb_ad_get(diag_slot,SB_AD_SESSION));}
+	sb_proxy_diag_received(length);
+	if (!ctx->bytes && ctx->audio_url && response_audio(ctx->headers)) sb_ad_stream_url(diag_slot,ctx->audio_url);
 	if (ctx->svg_redirect)
 		return 0;
 
@@ -526,7 +575,10 @@ static size_t body_cb(char *data, size_t size, size_t count, void *opaque)
 		return 0;
 	}
 
-	if (send_all(ctx->fd, data, length) != 0) {
+	diag_body = 1;
+	int diag_result = send_all(ctx->fd, data, length);
+	diag_body = 0;
+	if (diag_result != 0) {
 		return 0;
 	}
 
@@ -890,6 +942,15 @@ static void *worker_main(void *opaque)
 	struct timespec end;
 
 	free(arg);
+	pthread_mutex_lock(&worker_lock);
+	for (diag_slot = 0; diag_slot < SB_AD_SLOTS; ++diag_slot)
+		if (!(diag_slots & (1u << diag_slot))) break;
+	diag_slots |= 1u << diag_slot;
+	pthread_mutex_unlock(&worker_lock);
+	diag_audio = diag_body = 0;diag_last=0;diag_forwarded_offset=0;
+	sb_ad_stream_url(diag_slot, "");
+	sb_ad_add(diag_slot, SB_AD_SESSION, 1);
+	sb_ad_set(diag_slot, SB_AD_ACTIVE, 1);
 
 	/*
 	 * Receive and validate the client's HTTP request.
@@ -1104,6 +1165,7 @@ static void *worker_main(void *opaque)
 			}
 			line = end;
 		}
+		if (!is_head) sb_ad_stream_url(diag_slot,url);
 		hls_relay(curl, fd, url, is_head, is_head ? 0 : expected_codec, transfer.trace.id);
         sb_trace_log("event=session_end id=%s source=hls",transfer.trace.id);
 		goto done;
@@ -1112,6 +1174,7 @@ static void *worker_main(void *opaque)
 
 	clock_gettime(CLOCK_MONOTONIC, &start);
 
+	transfer.audio_url = url;
 	result = curl_easy_perform(curl);
 
 	clock_gettime(CLOCK_MONOTONIC, &end);
@@ -1142,6 +1205,10 @@ done:
 	curl_slist_free_all(headers);
 
 	close(fd);
+	sb_ad_set(diag_slot, SB_AD_ACTIVE, 0);
+	pthread_mutex_lock(&worker_lock);
+	diag_slots &= ~(1u << diag_slot);
+	pthread_mutex_unlock(&worker_lock);
 	release_worker();
 
 	return NULL;

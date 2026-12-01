@@ -41,6 +41,8 @@ REQUIRED = {
 }
 EXECUTABLES = {
     "sb-terminal-helper",
+    "audio-install.sh", "audio-jive", "audio-jive_alsa",
+    "sbupnp", "sbbase-network", "sbwebserver-network",
     "sb-tinysc-control",
     "sbvpn",
     "svgpngrenderer",
@@ -109,7 +111,11 @@ def validate_package(path: Path, applet_only=False, applet_target="fab4") -> tup
             raise ValueError("package contains duplicate entries")
         if any("/" in name or "\\" in name or name in (".", "..") for name in names):
             raise ValueError("package entries must all be flat file names")
-        missing = sorted((APPLET_FILES if applet_only else REQUIRED).difference(names))
+        package_target = archive.read("build-target").strip().decode() if "build-target" in names else "baby"
+        if package_target not in ("baby", "fab4", "rg35xxh") or (match.group(2) and package_target != match.group(2)):
+            raise ValueError("package filename and build-target disagree")
+        required = REQUIRED if package_target == "baby" else REQUIRED - {"sbubifs-authorized.ko", "sbdata-empty.ubifs"}
+        missing = sorted((APPLET_FILES if applet_only else required).difference(names))
         if not applet_only and tuple(map(int, match.group(1).split('-')[0].split('.'))) >= (0, 5, 7) and "InstallerCompat.lua" not in names:
             missing.append("InstallerCompat.lua")
         if missing:
@@ -393,8 +399,8 @@ def main() -> int:
         names, version = validate_package(args.zip_file, args.applet_only,args.applet_only_target)
         if not args.applet_only and not args.dry_run:
             with zipfile.ZipFile(args.zip_file) as package:
-                if "sbupnp" in package.namelist():
-                    raise ValueError("network runtime packages require the transactional stock installer; use applet-only only for the backed-up Lua bootstrap")
+                if "build-target" in package.namelist() and package.read("build-target").strip() != b"baby":
+                    raise ValueError("non-Baby runtime packages require the transactional stock installer")
         user, host = split_target(args.target)
     except (ValueError, zipfile.BadZipFile) as exc:
         sys.stderr.write(f"deploy_dist: {exc}\n")

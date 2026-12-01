@@ -23,6 +23,7 @@
 #include "auth.h"
 #include "logs.h"
 #include "monitor.h"
+#include "audio_diagnostics.h"
 #include "image_render.h"
 #include "firmware.h"
 #include "backup.h"
@@ -592,6 +593,8 @@ normal(Server *s, struct mg_connection *c, struct mg_http_message *m)
 	if (repo_sources_download(c, m)) return;
 	if (logs_handle(c, m))
 		return;
+	if (m->uri.len>=23&&!memcmp(m->uri.buf,"/api/audio-diagnostics/",23)&&!is(m->method,"GET")&&!is(m->method,"HEAD")&&!writable(s,c,m))return;
+	if (audio_diagnostics_handle(c, m)) return;
 	if (monitor_handle(c, m))
 		return;
 	if (radio_is_api(m->uri)) {
@@ -724,7 +727,7 @@ normal(Server *s, struct mg_connection *c, struct mg_http_message *m)
 			return;
 		}
 	}
-	struct mg_http_serve_opts o = {.root_dir = s->root ? s->root : "web"};
+	struct mg_http_serve_opts o = {.root_dir = s->root ? s->root : "web", .extra_headers = "Cache-Control: no-cache\r\n", .mime_types = "html=text/html; charset=utf-8,js=text/javascript; charset=utf-8,css=text/css; charset=utf-8,json=application/json; charset=utf-8"};
 	if (is(m->uri, "/remote")) {
 		char p[700];
 		snprintf(p, sizeof p, "%s/index.html", o.root_dir);
@@ -837,6 +840,7 @@ int http_server_run(int port, const char *root)
 	fprintf(stderr, "SBWebserver: bound %s\n", url);
  portal_init(&mgr,port,fn,&s);
  remote_init(d);
+ audio_diagnostics_init();
 	while (!shutdown_requested || terminal_active()) {
         if(shutdown_requested)terminal_shutdown();
         terminal_tick();
@@ -853,6 +857,7 @@ int http_server_run(int port, const char *root)
 		remote_tick();
 		firmware_tick();
 	}
+	audio_diagnostics_free();
 	mg_mgr_free(&mgr);
 	remote_free();auth_free();
 #if defined(SB_MUSIC_PLAYBACK_TESTING) || defined(SB_MUSIC_RUNTIME)

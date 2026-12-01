@@ -1,0 +1,6 @@
+{
+  "source_sha256": "d99a204e23e1375cf9bf05f4c860822d82bee7f523efcab08abc6a2a5d5d1b23",
+  "function_sha256": "749229867c83d4db91331c0b88aad3e62d89e7460b9129e2e499e92d0f380874",
+  "unchanged_function": true,
+  "scope": "Code-path reproduction with synthetic statuses; no production metric values are generated"
+}

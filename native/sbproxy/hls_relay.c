@@ -92,6 +92,7 @@ static int send_bytes(relay *r, const void *data, size_t size)
 			r->cancelled = 1;
 			return -1;
 		}
+		if (r->started) sb_proxy_diag_sent((size_t)n);
 		p += n;
 		size -= (size_t)n;
 		deadline = milliseconds() + 15000;
@@ -135,8 +136,10 @@ output(void *opaque, const unsigned char *frame, size_t size, int codec)
 		r->head_done = 1;
 		return -1;
 	}
-	if (send_bytes(r, frame, size))
-		return -1;
+	uint64_t diag_start = sb_proxy_diag_start();
+	int diag_result = send_bytes(r, frame, size);
+	sb_proxy_diag_duration(diag_start);
+	if (diag_result) return -1;
 	r->bytes += size;
 	r->last_audio_ms = milliseconds();
 	return 0;
@@ -219,6 +222,7 @@ static size_t manifest_body(char *data, size_t size, size_t count, void *opaque)
 {
 	relay *r = opaque;
 	size_t n = size * count;
+	sb_proxy_diag_received(n);
 	if (r->status != 200)
 		return n;
 	if (n > HLS_MANIFEST - r->manifest_size || memchr(data, 0, n)) {
@@ -239,8 +243,10 @@ static size_t segment_body(char *data, size_t size, size_t count, void *opaque)
 {
 	relay *r = opaque;
 	size_t n = size * count;
+	sb_proxy_diag_received(n);
 	if (r->status != 200 && r->status != 206)
 		return n;
+	sb_proxy_diag_audio_received(n);
 	if (n > 16u * 1024u * 1024u - r->offset) {
 		r->bad = 1;
 		r->error = "oversized HLS segment";

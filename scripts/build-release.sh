@@ -9,6 +9,11 @@ if [ "$target" = all ]; then
  python3 "$root/scripts/verify-release.py" "$root" "${SB_RELEASE_OUTPUT:-$root/build-package/$(tr -d '\r\n' < "$root/VERSION")}" all
  exit
 fi
+if [ "${SB_PACKAGE_AUDIO_DIAGNOSTICS:-0}" = 1 ]; then
+ test "$target" != rg35xxh || { echo 'Audio firmware supports baby/fab4 only';exit 2; }
+ bash "$root/scripts/build-audio-firmware.sh" "$target"
+ python3 "$root/scripts/prepare-audio-radio.py" --source "${SB_AUDIO_RADIO_SOURCE:?Set SB_AUDIO_RADIO_SOURCE to the matching StreamPlayer.lua}" --output "$root/artifacts/audio-diagnostics/radio"
+fi
 if [ "$target" != rg35xxh ]; then
  portal=${ARM_PORTAL_TLS_PREFIX:-$root/build-portal-tls/prefix}
  if [ ! -f "$portal/lib/libwolfssl.a" ]; then sh "$root/scripts/build-portal-tls.sh"; fi

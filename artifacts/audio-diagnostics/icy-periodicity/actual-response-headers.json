@@ -1,0 +1,745 @@
+{
+  "edge-absent": {
+    "scope": "Host capture; HTTP transfer framing removed by Python http.client, ICY stripping explicit; not a device decoder-ingress capture",
+    "mode": "absent",
+    "hops": [
+      {
+        "url": "https://edge1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close"
+        },
+        "status": 200,
+        "response_headers": [
+          [
+            "Server",
+            "rocketstreamingserver"
+          ],
+          [
+            "Content-Type",
+            "audio/aac"
+          ],
+          [
+            "icy-br",
+            "280"
+          ],
+          [
+            "ice-audio-info",
+            "channels=2;samplerate=48000"
+          ],
+          [
+            "icy-description",
+            ""
+          ],
+          [
+            "icy-genre",
+            ""
+          ],
+          [
+            "icy-name",
+            ""
+          ],
+          [
+            "icy-pub",
+            "0"
+          ],
+          [
+            "icy-samplerate",
+            "48000"
+          ],
+          [
+            "icy-url",
+            ""
+          ],
+          [
+            "Accept-Ranges",
+            "none"
+          ],
+          [
+            "Connection",
+            "Close"
+          ],
+          [
+            "Cache-Control",
+            "max-age=0, no-cache, no-store"
+          ],
+          [
+            "Date",
+            "Tue,  1 Dec 2026 11:38:19 GMT"
+          ],
+          [
+            "Expires",
+            "Tue,  1 Dec 2026 11:38:19 GMT"
+          ],
+          [
+            "Pragma",
+            "no-cache"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "*"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      }
+    ],
+    "body_bytes": 1048576,
+    "audio_bytes": 1048576,
+    "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+    "audio_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+    "icy_metaint": 0,
+    "elapsed_seconds": 24.68129420000332
+  },
+  "edge-0": {
+    "scope": "Host capture; HTTP transfer framing removed by Python http.client, ICY stripping explicit; not a device decoder-ingress capture",
+    "mode": "0",
+    "hops": [
+      {
+        "url": "https://edge1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close",
+          "Icy-MetaData": "0"
+        },
+        "status": 200,
+        "response_headers": [
+          [
+            "Server",
+            "rocketstreamingserver"
+          ],
+          [
+            "Content-Type",
+            "audio/aac"
+          ],
+          [
+            "icy-br",
+            "280"
+          ],
+          [
+            "ice-audio-info",
+            "channels=2;samplerate=48000"
+          ],
+          [
+            "icy-description",
+            ""
+          ],
+          [
+            "icy-genre",
+            ""
+          ],
+          [
+            "icy-name",
+            ""
+          ],
+          [
+            "icy-pub",
+            "0"
+          ],
+          [
+            "icy-samplerate",
+            "48000"
+          ],
+          [
+            "icy-url",
+            ""
+          ],
+          [
+            "Accept-Ranges",
+            "none"
+          ],
+          [
+            "Connection",
+            "Close"
+          ],
+          [
+            "Cache-Control",
+            "max-age=0, no-cache, no-store"
+          ],
+          [
+            "Date",
+            "Tue,  1 Dec 2026 11:38:19 GMT"
+          ],
+          [
+            "Expires",
+            "Tue,  1 Dec 2026 11:38:19 GMT"
+          ],
+          [
+            "Pragma",
+            "no-cache"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "*"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      }
+    ],
+    "body_bytes": 1048576,
+    "audio_bytes": 1048576,
+    "body_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+    "audio_sha256": "a793dc02c069048653ccb90ad5d56277bff8e558de541c65996abddda7b50724",
+    "icy_metaint": 0,
+    "elapsed_seconds": 24.650852899998426
+  },
+  "edge-1": {
+    "scope": "Host capture; HTTP transfer framing removed by Python http.client, ICY stripping explicit; not a device decoder-ingress capture",
+    "mode": "1",
+    "hops": [
+      {
+        "url": "https://edge1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close",
+          "Icy-MetaData": "1"
+        },
+        "status": 200,
+        "response_headers": [
+          [
+            "Server",
+            "rocketstreamingserver"
+          ],
+          [
+            "Content-Type",
+            "audio/aac"
+          ],
+          [
+            "icy-br",
+            "280"
+          ],
+          [
+            "ice-audio-info",
+            "channels=2;samplerate=48000"
+          ],
+          [
+            "icy-description",
+            ""
+          ],
+          [
+            "icy-genre",
+            ""
+          ],
+          [
+            "icy-name",
+            ""
+          ],
+          [
+            "icy-pub",
+            "0"
+          ],
+          [
+            "icy-samplerate",
+            "48000"
+          ],
+          [
+            "icy-url",
+            ""
+          ],
+          [
+            "Accept-Ranges",
+            "none"
+          ],
+          [
+            "Connection",
+            "Close"
+          ],
+          [
+            "icy-metaint",
+            "16384"
+          ],
+          [
+            "Cache-Control",
+            "max-age=0, no-cache, no-store"
+          ],
+          [
+            "Date",
+            "Tue,  1 Dec 2026 11:38:19 GMT"
+          ],
+          [
+            "Expires",
+            "Tue,  1 Dec 2026 11:38:19 GMT"
+          ],
+          [
+            "Pragma",
+            "no-cache"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "*"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      }
+    ],
+    "body_bytes": 1048576,
+    "audio_bytes": 1048417,
+    "body_sha256": "06598e176046b04f45607f5ee549ca0eaa55d30ee0daae264c9c8424eba8971f",
+    "audio_sha256": "aa11a4e687ccc964c3fdf665de7dc1da9b7f6f31ba66fc8b8a83e1ef879d644c",
+    "icy_metaint": 16384,
+    "elapsed_seconds": 24.908554200002982
+  },
+  "live-redirect-absent": {
+    "scope": "Host capture; HTTP transfer framing removed by Python http.client, ICY stripping explicit; not a device decoder-ingress capture",
+    "mode": "absent",
+    "hops": [
+      {
+        "url": "https://live1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close"
+        },
+        "status": 302,
+        "response_headers": [
+          [
+            "Server",
+            "nginx"
+          ],
+          [
+            "Date",
+            "Tue, 01 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "314"
+          ],
+          [
+            "Connection",
+            "close"
+          ],
+          [
+            "Location",
+            "https://edge2.sr.se/p3-aac-320"
+          ],
+          [
+            "X-Robots-Tag",
+            "noindex, nofollow, nosnippet, noarchive"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      },
+      {
+        "url": "https://edge2.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close"
+        },
+        "status": 200,
+        "response_headers": [
+          [
+            "Server",
+            "rocketstreamingserver"
+          ],
+          [
+            "Content-Type",
+            "audio/aac"
+          ],
+          [
+            "icy-br",
+            "128"
+          ],
+          [
+            "ice-audio-info",
+            "channels=2;samplerate=48000"
+          ],
+          [
+            "icy-description",
+            ""
+          ],
+          [
+            "icy-genre",
+            ""
+          ],
+          [
+            "icy-name",
+            ""
+          ],
+          [
+            "icy-pub",
+            "0"
+          ],
+          [
+            "icy-samplerate",
+            "44100"
+          ],
+          [
+            "icy-url",
+            ""
+          ],
+          [
+            "Accept-Ranges",
+            "none"
+          ],
+          [
+            "Connection",
+            "Close"
+          ],
+          [
+            "Cache-Control",
+            "max-age=0, no-cache, no-store"
+          ],
+          [
+            "Date",
+            "Tue,  1 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Expires",
+            "Tue,  1 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Pragma",
+            "no-cache"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "*"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      }
+    ],
+    "body_bytes": 32768,
+    "audio_bytes": 32768,
+    "body_sha256": "6205d0aa7191fc0f3ce00579944ee0171fa9dbf463dc483a7ddb637a645ada39",
+    "audio_sha256": "6205d0aa7191fc0f3ce00579944ee0171fa9dbf463dc483a7ddb637a645ada39",
+    "icy_metaint": 0,
+    "elapsed_seconds": 1.5090225000021746
+  },
+  "live-redirect-0": {
+    "scope": "Host capture; HTTP transfer framing removed by Python http.client, ICY stripping explicit; not a device decoder-ingress capture",
+    "mode": "0",
+    "hops": [
+      {
+        "url": "https://live1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close",
+          "Icy-MetaData": "0"
+        },
+        "status": 302,
+        "response_headers": [
+          [
+            "Server",
+            "nginx"
+          ],
+          [
+            "Date",
+            "Tue, 01 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "314"
+          ],
+          [
+            "Connection",
+            "close"
+          ],
+          [
+            "Location",
+            "https://edge1.sr.se/p3-aac-320"
+          ],
+          [
+            "X-Robots-Tag",
+            "noindex, nofollow, nosnippet, noarchive"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      },
+      {
+        "url": "https://edge1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close",
+          "Icy-MetaData": "0"
+        },
+        "status": 200,
+        "response_headers": [
+          [
+            "Server",
+            "rocketstreamingserver"
+          ],
+          [
+            "Content-Type",
+            "audio/aac"
+          ],
+          [
+            "icy-br",
+            "280"
+          ],
+          [
+            "ice-audio-info",
+            "channels=2;samplerate=48000"
+          ],
+          [
+            "icy-description",
+            ""
+          ],
+          [
+            "icy-genre",
+            ""
+          ],
+          [
+            "icy-name",
+            ""
+          ],
+          [
+            "icy-pub",
+            "0"
+          ],
+          [
+            "icy-samplerate",
+            "48000"
+          ],
+          [
+            "icy-url",
+            ""
+          ],
+          [
+            "Accept-Ranges",
+            "none"
+          ],
+          [
+            "Connection",
+            "Close"
+          ],
+          [
+            "Cache-Control",
+            "max-age=0, no-cache, no-store"
+          ],
+          [
+            "Date",
+            "Tue,  1 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Expires",
+            "Tue,  1 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Pragma",
+            "no-cache"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "*"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      }
+    ],
+    "body_bytes": 32768,
+    "audio_bytes": 32768,
+    "body_sha256": "b7291c426814a3aadfb9fe541dd8b80659639edc1299db5791a00b85338b8643",
+    "audio_sha256": "b7291c426814a3aadfb9fe541dd8b80659639edc1299db5791a00b85338b8643",
+    "icy_metaint": 0,
+    "elapsed_seconds": 1.4916053999986616
+  },
+  "live-redirect-1": {
+    "scope": "Host capture; HTTP transfer framing removed by Python http.client, ICY stripping explicit; not a device decoder-ingress capture",
+    "mode": "1",
+    "hops": [
+      {
+        "url": "https://live1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close",
+          "Icy-MetaData": "1"
+        },
+        "status": 302,
+        "response_headers": [
+          [
+            "Server",
+            "nginx"
+          ],
+          [
+            "Date",
+            "Tue, 01 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Content-Type",
+            "text/html; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "314"
+          ],
+          [
+            "Connection",
+            "close"
+          ],
+          [
+            "Location",
+            "https://edge1.sr.se/p3-aac-320"
+          ],
+          [
+            "X-Robots-Tag",
+            "noindex, nofollow, nosnippet, noarchive"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      },
+      {
+        "url": "https://edge1.sr.se/p3-aac-320",
+        "request_headers": {
+          "User-Agent": "SqueezePlay StandaloneRadio",
+          "Accept": "audio/aac",
+          "Connection": "close",
+          "Icy-MetaData": "1"
+        },
+        "status": 200,
+        "response_headers": [
+          [
+            "Server",
+            "rocketstreamingserver"
+          ],
+          [
+            "Content-Type",
+            "audio/aac"
+          ],
+          [
+            "icy-br",
+            "280"
+          ],
+          [
+            "ice-audio-info",
+            "channels=2;samplerate=48000"
+          ],
+          [
+            "icy-description",
+            ""
+          ],
+          [
+            "icy-genre",
+            ""
+          ],
+          [
+            "icy-name",
+            ""
+          ],
+          [
+            "icy-pub",
+            "0"
+          ],
+          [
+            "icy-samplerate",
+            "48000"
+          ],
+          [
+            "icy-url",
+            ""
+          ],
+          [
+            "Accept-Ranges",
+            "none"
+          ],
+          [
+            "Connection",
+            "Close"
+          ],
+          [
+            "icy-metaint",
+            "16384"
+          ],
+          [
+            "Cache-Control",
+            "max-age=0, no-cache, no-store"
+          ],
+          [
+            "Date",
+            "Tue,  1 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Expires",
+            "Tue,  1 Dec 2026 11:44:24 GMT"
+          ],
+          [
+            "Pragma",
+            "no-cache"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "*"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Type, icy-metaint, icy-br, ice-audio-info, icy-description, icy-genre, icy-name, icy-samplerate, icy-url"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "http_version": 11,
+        "http_client_dechunks": false
+      }
+    ],
+    "body_bytes": 32768,
+    "audio_bytes": 32671,
+    "body_sha256": "cb286c504be75fd73ac918dfa5bd7c0f85109e0ddc28cbae19674ff277400db7",
+    "audio_sha256": "bd74fea1c511d6edc5a4a4590241cd4a64e70dccc7dc9708271e3dee9666b9f7",
+    "icy_metaint": 16384,
+    "elapsed_seconds": 1.9003707000010763
+  }
+}

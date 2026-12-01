@@ -7,6 +7,13 @@
 #include <stdint.h>
 #include "hls_metadata.h"
 
+/* Worker-local native telemetry; implemented by sbproxy. */
+void sb_proxy_diag_received(size_t bytes);
+void sb_proxy_diag_audio_received(size_t bytes);
+void sb_proxy_diag_sent(size_t bytes);
+uint64_t sb_proxy_diag_start(void);
+void sb_proxy_diag_duration(uint64_t start);
+
 #define HLS_URL 4096
 #define HLS_MANIFEST 65536
 #define HLS_SEGMENTS 128

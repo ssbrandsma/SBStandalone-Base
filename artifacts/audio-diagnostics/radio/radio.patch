@@ -1,0 +1,10 @@
+--- a/StreamPlayer.lua
++++ b/StreamPlayer.lua
+@@ -1031,6 +1031,7 @@
+ 			playback.decodeThreshold = 2048
+ 			Stream:icyMetaInterval(0)
+ 
++			if decode.diagnosticStream then decode:diagnosticStream(playStation.url or "") end
+ 			decode:start(
+ 				string.byte(decoder.mode), 0, 0, 0, 0, 0, 0,
+ 				string.byte(decoder.sampleSize or "0"),

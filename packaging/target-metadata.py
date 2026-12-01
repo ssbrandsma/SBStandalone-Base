@@ -31,6 +31,10 @@ ET.SubElement(a, "desc", lang="EN").text = "Local standalone services for Squeez
 ET.SubElement(a, "changes", lang="EN").text = "Validate Radio Extended Storage dynamically from the live UBI inventory, mapped MTD geometry and free capacity, with strict firmware-volume protection."
 if os.environ.get('SB_PACKAGE_UPNP') == '1':
     a.find('changes').text='UPnP My Music, original Now Playing playlist, optional renderer and transactional installer; controlled hardware acceptance candidate.'
+if os.environ.get('SB_PACKAGE_AUDIO_DIAGNOSTICS') == '1':
+    a.set('minTarget','9.0.2');a.set('maxTarget','9.0.2')
+    a.find('desc').text += ' Audio Diagnostics native overlay qualification candidate (9.0.2 only).'
+    a.find('changes').text='Measured native audio telemetry with bounded history and report export. Manual native preflight/installation required; hardware qualification pending.'
 ET.SubElement(a, "creator").text = "Sjoerd Brandsma"
 ET.SubElement(a, "url").text = url
 ET.SubElement(a, "sha").text = sha

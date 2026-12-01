@@ -1,0 +1,11 @@
+[
+  {
+    "target": "fab4",
+    "version": "0.7.6",
+    "file": "StandaloneBase-0.7.6-fab4.zip",
+    "bytes": 3754413,
+    "members": 118,
+    "executables": 12,
+    "sha256": "ad4a291ca050c0d9019297a7f74365a44b5c904c92fc4ad630d88c0934ca3f87"
+  }
+]

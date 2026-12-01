@@ -1,0 +1,1 @@
+{"scope":"native playback_callback with controlled FIFO and test ALSA byte-conversion adapter; no hardware qualification","underruns":1,"missing_frames":112,"recovery_ms":27,"paused_and_planned_silence_excluded":true}

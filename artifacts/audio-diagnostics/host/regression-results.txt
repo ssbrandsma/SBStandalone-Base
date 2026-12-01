@@ -1,0 +1,18 @@
+Internal ctest changing into directory: /tmp/sb-audio-build
+Test project /tmp/sb-audio-build
+    Start 36: process_monitor_frontend
+1/6 Test #36: process_monitor_frontend .........   Passed    0.32 sec
+    Start 58: hls_id3
+2/6 Test #58: hls_id3 ..........................   Passed    0.01 sec
+    Start 59: hls_metadata_wait
+3/6 Test #59: hls_metadata_wait ................   Passed    1.00 sec
+    Start 60: hls_native
+4/6 Test #60: hls_native .......................   Passed    0.02 sec
+    Start 61: hls_streaming
+5/6 Test #61: hls_streaming ....................   Passed   40.00 sec
+    Start 85: process_monitor
+6/6 Test #85: process_monitor ..................   Passed    0.24 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =  41.62 sec

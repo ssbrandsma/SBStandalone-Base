@@ -1,0 +1,11 @@
+{
+  "executed": true,
+  "target": "http://192.168.1.83",
+  "charts": 14,
+  "default_decoder_overlays": false,
+  "javascript_errors": [],
+  "polls_while_active": 1,
+  "polling_stopped_after_navigation": true,
+  "screenshots_taken": false,
+  "stutter_button_not_pressed": true
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "platform": "baby",
+    "jive_sha256": "e99fd790464ecd9c9c41592c8cc10710c7904b8da566e674d50efcfc073c995a",
+    "reason": "Native activation followed by watchdog reboots during startup; pre-update native and Base files restored. Exact startup failure cause unresolved. Do not deploy this byte-identical native payload.",
+    "native_flow_deployment_blocked": true,
+    "qualification_required": "Resolve startup/watchdog failure and obtain controlled hardware qualification before clearing this platform gate. A different ELF hash alone does not clear it."
+  }
+]

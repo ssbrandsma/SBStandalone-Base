@@ -95,14 +95,33 @@ def verify(root, directory, target):
                        "CURL-COPYING", "GPL-2.0", "GPL-3.0", "MPL-2.0", "CA-BUNDLE-NOTICE",
                        "MUSL-COPYRIGHT", "GCC-RUNTIME-EXCEPTION", "SBPROXY-LICENSE"):
             assert len(members[notice]) > 100, notice
+        if "audio-firmware-manifest.json" in members:
+            audio=json.loads(members["audio-firmware-manifest.json"])
+            assert audio['platform']==target and audio['supported_firmware']=='9.0.2'
+            assert audio['native_header_sha256']==hashlib.sha256((root/'native/common/audio_diag.h').read_bytes()).hexdigest()
+            assert audio['redaction_header_sha256']==hashlib.sha256((root/'native/common/audio_diag_redact.h').read_bytes()).hexdigest()
+            assert audio['flow_header_sha256']==hashlib.sha256((root/'native/common/audio_flow.h').read_bytes()).hexdigest()
+            assert audio['capture_header_sha256']==hashlib.sha256((root/'native/common/audio_capture.h').read_bytes()).hexdigest()
+            for exe in ('jive','jive_alsa'):
+                name='audio-'+exe;data=members[name]
+                assert data[:6]==b'\x7fELF\x01\x01' and int.from_bytes(data[18:20],'little')==40
+                assert hashlib.sha256(data).hexdigest()==audio['binaries'][exe]
+                assert stat.S_IMODE(z.getinfo(name).external_attr >> 16)==0o755
+                assert b'SB_AUDIO_DIAG_DIR' in data
+            for line in members['audio-payload.md5'].decode().splitlines():
+                expected,name=line.split();assert hashlib.md5(members[name]).hexdigest()==expected
+            assert members['audio-install.sh']==(root/'packaging/audio-diagnostics/audio-install.sh').read_bytes()
+            assert members['audio-diagnostics.js']==(root/'native/sbwebserver/web/js/audio-diagnostics.js').read_bytes()
         applet = ET.parse(archive.with_suffix(".xml")).find("./applets/applet")
         assert applet.attrib["version"] == version and applet.attrib["target"] == target
+        if "audio-firmware-manifest.json" in members:
+            assert applet.attrib['minTarget']==applet.attrib['maxTarget']=='9.0.2'
         assert applet.findtext("sha") == hashlib.sha1(archive.read_bytes()).hexdigest()
     component = root / "build-upnp" / target
     qemu = ["qemu-aarch64"] if target == "rg35xxh" else ["qemu-arm", "-cpu", "arm926" if target == "baby" else "arm1136"]
     component_version = subprocess.check_output(qemu + [str(component / "sbupnp"), "--version"], text=True, timeout=20)
     assert component_version.startswith("sbupnp 0.3.1;")
-    subprocess.run(qemu + [str(component / "test_sbupnp_core")], check=True, timeout=60)
+    subprocess.run(qemu + [str(component / "test_sbupnp_core")], check=True, timeout=60, stdout=subprocess.PIPE)
     return dict(target=target, version=version, file=archive.name,
                 bytes=archive.stat().st_size, members=len(names), executables=len(binaries),
                 sha256=hashlib.sha256(archive.read_bytes()).hexdigest())

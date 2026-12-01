@@ -1,0 +1,250 @@
+{
+  "schema": 2,
+  "platform": "baby",
+  "instrumentation": "audio-diag-3",
+  "source_revision": "031ea8c9d75d2230355df5c3317088ea85874611",
+  "reported_firmware_version": "9.0.2 r17160",
+  "firmware_profile": "9.0.2 public-source reconstruction",
+  "exact_installed_firmware_match": false,
+  "hardware_qualified": false,
+  "deployment_status": "targets Baby/Fab4 firmware 9.0.2 only; requires device ABI/library preflight and hardware qualification",
+  "flow_header_sha256": "c7829310c4893588dedbf6b053d3341ef9f5a48508970bfed74b78fb88e4d408",
+  "capture_header_sha256": "4fd5b6a053bb9b136f33726cb4692f5615879dc0d91170066d5b320d52e9bc4d",
+  "redaction_header_sha256": "300d4a6396922a3c3420c13a3c655b49ee96e08b5c7362c8f4c4f3e8e037012e",
+  "native_header_sha256": "3051aee91701e47e73e21d2111c27664b37920f59a75343d7d0bd668cf02012e",
+  "recipes": {
+    "0001-Initialize-effects-resampler-while-pcm-closed.patch": "b2c2c74989482cfd952e8e89098775afb30c6362d868bc941fb3dfe53c084637",
+    "0002-Eliminate-bass-drop-out-by-disabling-XRUN-and-substi.patch": "a4db3230184805046c96ddbfbbc3e7316d86b789c349a1d6436548bf02811113"
+  },
+  "binaries": {
+    "jive": {
+      "baseline": {
+        "sha256": "029b060c821537a8bb75763a98ac185e7ebbe5015380f94fdd96b28f27f2e064",
+        "size_bytes": 1353022,
+        "needed": [
+          "libFLAC.so.8",
+          "libSDL-1.2.so.0",
+          "libSDL_gfx.so.0",
+          "libSDL_image-1.2.so.0",
+          "libSDL_ttf-2.0.so.0",
+          "libasound.so.2",
+          "libc.so.6",
+          "libdl.so.2",
+          "libfdk-aac.so.2",
+          "libgcc_s.so.1",
+          "libm.so.6",
+          "libmad.so.0",
+          "libpthread.so.0",
+          "libresolv.so.2",
+          "librt.so.1",
+          "libtolua++.so",
+          "libvorbisidec.so.1"
+        ],
+        "symbol_versions": [
+          "GCC_3.5",
+          "GLIBC_2.4",
+          "libvorbisidec.so.1"
+        ],
+        "interpreter": [
+          "/lib/ld-linux.so.3"
+        ],
+        "cpu_arch": [
+          "v5TE"
+        ],
+        "flags": [
+          "0x5000002, has entry point, Version5 EABI"
+        ],
+        "exports": [],
+        "rpath": [
+          "(RPATH)                      Library rpath: [/usr/lib]"
+        ]
+      },
+      "instrumented": {
+        "sha256": "d8b007d48856e87612b34423fbc371a37f161b788805b5a07d4f61fc43d614c9",
+        "size_bytes": 1486339,
+        "needed": [
+          "libFLAC.so.8",
+          "libSDL-1.2.so.0",
+          "libSDL_gfx.so.0",
+          "libSDL_image-1.2.so.0",
+          "libSDL_ttf-2.0.so.0",
+          "libasound.so.2",
+          "libc.so.6",
+          "libdl.so.2",
+          "libfdk-aac.so.2",
+          "libgcc_s.so.1",
+          "libm.so.6",
+          "libmad.so.0",
+          "libpthread.so.0",
+          "libresolv.so.2",
+          "librt.so.1",
+          "libtolua++.so",
+          "libvorbisidec.so.1"
+        ],
+        "symbol_versions": [
+          "GCC_3.5",
+          "GLIBC_2.4",
+          "libvorbisidec.so.1"
+        ],
+        "interpreter": [
+          "/lib/ld-linux.so.3"
+        ],
+        "cpu_arch": [
+          "v5TE"
+        ],
+        "flags": [
+          "0x5000002, has entry point, Version5 EABI"
+        ],
+        "exports": [],
+        "rpath": [
+          "(RPATH)                      Library rpath: [/usr/lib]"
+        ]
+      },
+      "payload": {
+        "sha256": "3664ccd9af5bc0a27670b9ca1a8c4194b9e8b5201ffd7571ff16496fbf1c1f47",
+        "size_bytes": 462704,
+        "needed": [
+          "libFLAC.so.8",
+          "libSDL-1.2.so.0",
+          "libSDL_gfx.so.0",
+          "libSDL_image-1.2.so.0",
+          "libSDL_ttf-2.0.so.0",
+          "libasound.so.2",
+          "libc.so.6",
+          "libdl.so.2",
+          "libfdk-aac.so.2",
+          "libgcc_s.so.1",
+          "libm.so.6",
+          "libmad.so.0",
+          "libpthread.so.0",
+          "libresolv.so.2",
+          "librt.so.1",
+          "libtolua++.so",
+          "libvorbisidec.so.1"
+        ],
+        "symbol_versions": [
+          "GCC_3.5",
+          "GLIBC_2.4",
+          "libvorbisidec.so.1"
+        ],
+        "interpreter": [
+          "/lib/ld-linux.so.3"
+        ],
+        "cpu_arch": [
+          "v5TE"
+        ],
+        "flags": [
+          "0x5000002, has entry point, Version5 EABI"
+        ],
+        "exports": [],
+        "rpath": [
+          "(RPATH)                      Library rpath: [/usr/lib]"
+        ]
+      },
+      "matching_profile_abi": true
+    },
+    "jive_alsa": {
+      "baseline": {
+        "sha256": "f5019abf605fde103d2b399c5a1859909337610e506797964d862137b61c2d92",
+        "size_bytes": 127008,
+        "needed": [
+          "libSDL-1.2.so.0",
+          "libasound.so.2",
+          "libc.so.6",
+          "libgcc_s.so.1",
+          "libm.so.6",
+          "libpthread.so.0",
+          "librt.so.1"
+        ],
+        "symbol_versions": [
+          "ALSA_0.9",
+          "ALSA_0.9.0rc4",
+          "GCC_3.5",
+          "GLIBC_2.4"
+        ],
+        "interpreter": [
+          "/lib/ld-linux.so.3"
+        ],
+        "cpu_arch": [
+          "v5TE"
+        ],
+        "flags": [
+          "0x5000002, has entry point, Version5 EABI"
+        ],
+        "exports": [],
+        "rpath": [
+          "(RPATH)                      Library rpath: [/usr/lib]"
+        ]
+      },
+      "instrumented": {
+        "sha256": "74f29f1214b8b7517900fcce7000ac9d4b4868114a0ffb8fcfc1c986900ef0a9",
+        "size_bytes": 167803,
+        "needed": [
+          "libSDL-1.2.so.0",
+          "libasound.so.2",
+          "libc.so.6",
+          "libgcc_s.so.1",
+          "libm.so.6",
+          "libpthread.so.0",
+          "librt.so.1"
+        ],
+        "symbol_versions": [
+          "ALSA_0.9",
+          "ALSA_0.9.0rc4",
+          "GCC_3.5",
+          "GLIBC_2.4"
+        ],
+        "interpreter": [
+          "/lib/ld-linux.so.3"
+        ],
+        "cpu_arch": [
+          "v5TE"
+        ],
+        "flags": [
+          "0x5000002, has entry point, Version5 EABI"
+        ],
+        "exports": [],
+        "rpath": [
+          "(RPATH)                      Library rpath: [/usr/lib]"
+        ]
+      },
+      "payload": {
+        "sha256": "6e11e4fcc4de76bf3ecccca327d372397673c3aacf5d30fe62a97fdcf6ba43a9",
+        "size_bytes": 61408,
+        "needed": [
+          "libSDL-1.2.so.0",
+          "libasound.so.2",
+          "libc.so.6",
+          "libgcc_s.so.1",
+          "libm.so.6",
+          "libpthread.so.0",
+          "librt.so.1"
+        ],
+        "symbol_versions": [
+          "ALSA_0.9",
+          "ALSA_0.9.0rc4",
+          "GCC_3.5",
+          "GLIBC_2.4"
+        ],
+        "interpreter": [
+          "/lib/ld-linux.so.3"
+        ],
+        "cpu_arch": [
+          "v5TE"
+        ],
+        "flags": [
+          "0x5000002, has entry point, Version5 EABI"
+        ],
+        "exports": [],
+        "rpath": [
+          "(RPATH)                      Library rpath: [/usr/lib]"
+        ]
+      },
+      "matching_profile_abi": true
+    }
+  },
+  "instrumentation_sources": {
+    "prepare-audio-diagnostics.py": "669a99d88aa25cff88652dda4fca5250537d4fb12f3e209a9d42a4657f5f6b3a",
+    "audio_flow_instrumentation.py": "922aef0c2d397efac158fe3e21cc4eafc4d273641a5ad0bd8a9fc71a8b9e54e6"
+  }
+}
