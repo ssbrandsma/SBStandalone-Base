@@ -31,7 +31,7 @@ for item in value["applets"]:
     old = urlsplit(item["url"])
     path = old.path.rsplit("/", 1)[0] + "/" + archive.name
     item["url"] = urlunsplit((old.scheme, old.netloc, path, "", ""))
-    item["changes"] = "UPnP My Music and original playlist, optional renderer, transactional installer, VPN and secure HTTPS management."
+    item["changes"] = item.get("changes") or "Standalone Base production update."
     node = ET.parse(archive.with_suffix(".xml")).find("./applets/applet")
     assert node.attrib["version"] == version and node.findtext("sha") == digest
     node.find("url").text = item["url"]
