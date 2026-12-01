@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare matching Baby/Fab4 release catalogs without repacking ZIPs."""
+"""Prepare matching supported-platform release catalogs without repacking ZIPs."""
 import argparse, copy, hashlib, json, re, zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -68,11 +68,11 @@ def prepare(args):
         artifacts.append(dict(file=archive.name,target=target,sha1=a['sha'],sha256=hashlib.sha256(archive.read_bytes()).hexdigest()))
     base_entries=entries.copy()
     radio_entries=[]
-    for target in ('baby','fab4'):
+    for target in ('baby','fab4','rg35xxh'):
         radio_entries.append(dict(name='StandaloneRadio',title='Standalone Radio',version=match[1],target=target,min_target_version='7.7',
             url=args.radio_url.rstrip('/')+'/'+radio.name,sha=hashlib.sha1(radio.read_bytes()).hexdigest(),
-            desc='Standalone internet radio playback for Squeezebox '+('Radio.' if target=='baby' else 'Touch.'),
-            changes='Managed LMS handoff and local playback-owner fixes, with user stations and exact-name logo fallback.',creator='Sjoerd Brandsma',email=''))
+            desc='Standalone internet radio playback for '+{'baby':'Squeezebox Radio.','fab4':'Squeezebox Touch.','rg35xxh':'RG35XX H.'}[target],
+            changes=args.radio_changes,creator='Sjoerd Brandsma',email=''))
     entries.extend(radio_entries)
     for path in args.config:
         c=json.loads(path.read_text(encoding='utf-8-sig'))
@@ -82,7 +82,7 @@ def prepare(args):
     for path in args.extensions:update_xml(path,entries)
     update_xml(args.output/'extensions.xml',base_entries)
     update_xml(args.output/'radio-extensions.xml',radio_entries)
-    artifacts.append(dict(file=radio.name,target='baby,fab4',sha1=radio_entries[0]['sha'],sha256=hashlib.sha256(radio.read_bytes()).hexdigest()))
+    artifacts.append(dict(file=radio.name,target='baby,fab4,rg35xxh',sha1=radio_entries[0]['sha'],sha256=hashlib.sha256(radio.read_bytes()).hexdigest()))
     manifest=dict(version=version,applets=entries,artifacts=artifacts)
     (args.output/f'release-{version}.json').write_text(json.dumps(manifest,indent=2)+'\n')
     print(json.dumps(manifest,indent=2))
@@ -94,6 +94,7 @@ if __name__=='__main__':
     p.add_argument('--base-url',required=True);p.add_argument('--radio-url',required=True)
     p.add_argument('--radio-zip',type=Path,required=True)
     p.add_argument('--base-changes',default='Standalone Base updates for Baby and Fab4.')
+    p.add_argument('--radio-changes',default='Standalone Radio playback updates.')
     p.add_argument('--config',type=Path,action='append',default=[])
     p.add_argument('--extensions',type=Path,action='append',default=[])
     prepare(p.parse_args())

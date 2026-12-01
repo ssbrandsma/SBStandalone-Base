@@ -1,5 +1,5 @@
 #!/bin/sh
-# Publish an already-built dual-platform release, preserving live catalogs.
+# Publish an already-built release for all supported targets, preserving live catalogs.
 set -eu
 config=${SB_DEPLOY_CONFIG:-/tmp/standalonebase-deployment.env}
 test -r "$config" || { echo "Missing private deployment configuration: $config" >&2; exit 1; }
@@ -22,7 +22,7 @@ stage=Path(sys.argv[1]);version=sys.argv[2]
 assert re.fullmatch(r'\d+\.\d+\.\d+',version)
 m=json.loads((stage/f'release-{version}.json').read_text())
 assert m['version']==version
-assert len(m['artifacts'])==3
+assert len(m['artifacts'])==4
 for a in m['artifacts']:
     assert Path(a['file']).name==a['file']
     b=(stage/a['file']).read_bytes()
@@ -31,7 +31,7 @@ for a in m['artifacts']:
 for path,digest in json.loads((stage/'preconditions.json').read_text()).items():
     assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest, f'Live catalog changed: {path}'
 expected={(a['name'],a['target']):a for a in m['applets']}
-assert set(expected)=={(n,t) for n in ('StandaloneBase','StandaloneRadio') for t in ('baby','fab4')}
+assert set(expected)=={(n,t) for n in ('StandaloneBase','StandaloneRadio') for t in ('baby','fab4','rg35xxh')}
 config=json.loads((stage/'bootstrap-config.json').read_text())
 public=json.loads((stage/'public-config.json').read_text())
 for entries in [config['applets'],public['applets']]:
@@ -66,7 +66,7 @@ fi
 # Same-version refreshes require an explicit, version-scoped opt-in. Preserve
 # the old ZIPs and manifest as well as catalogs so rollback restores matching
 # advertised hashes and bytes. The default immutable-artifact policy remains.
-for target in baby fab4; do
+for target in baby fab4 rg35xxh; do
   file=StandaloneBase-$version-$target.zip
   if test -f "$BASE_ROOT/$file"; then
     if ! cmp -s "$stage/$file" "$BASE_ROOT/$file"; then
@@ -84,7 +84,7 @@ success=0
 rollback() {
   result=$?
   if test "$success" != 1; then
-    for target in baby fab4; do
+    for target in baby fab4 rg35xxh; do
       file=StandaloneBase-$version-$target.zip
       if test -f "$backup/$file"; then cp -p "$backup/$file" "$BASE_ROOT/$file"; else rm -f "$BASE_ROOT/$file"; fi
     done
@@ -110,7 +110,7 @@ radio=$(python3 -c 'import json,sys;print(next(a["file"] for a in json.load(open
 # Install immutable artifacts before advertising them. Existing same-version bytes
 # must match unless the exact version replacement was explicitly authorized
 # and its previous bytes were backed up above.
-for target in baby fab4; do
+for target in baby fab4 rg35xxh; do
   file=StandaloneBase-$version-$target.zip
   if test -f "$BASE_ROOT/$file" && test "$replace_version" != "$version"; then cmp "$stage/$file" "$BASE_ROOT/$file"; fi
   install -o root -g root -m 0644 "$stage/$file" "$BASE_ROOT/$file.new"
@@ -140,5 +140,5 @@ done
 docker restart "$CONTAINER_NAME" >/dev/null
 docker ps --format '{{.Names}} {{.Status}}' | grep -F "$CONTAINER_NAME "
 success=1
-echo "Published Standalone Base $version for baby/fab4 and $radio"
+echo "Published Standalone Base $version for baby/fab4/rg35xxh and $radio"
 echo "Rollback backup: $backup"
