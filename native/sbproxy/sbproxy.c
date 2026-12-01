@@ -234,8 +234,8 @@ static int token_contains(const char *tokens, const char *name)
 {
 	size_t name_length = strlen(name);
 
-	while (*tokens) {
-		const char *end;
+	while (*tokens && *tokens != '\r' && *tokens != '\n') {
+		const char *end, *delimiter;
 
 		while (*tokens == ' ' || *tokens == '\t' || *tokens == ',') {
 			tokens++;
@@ -247,6 +247,7 @@ static int token_contains(const char *tokens, const char *name)
 			end++;
 		}
 
+		delimiter = end;
 		while (end > tokens && (end[-1] == ' ' || end[-1] == '\t')) {
 			end--;
 		}
@@ -256,26 +257,29 @@ static int token_contains(const char *tokens, const char *name)
 			return 1;
 		}
 
-		tokens = *end ? end + 1 : end;
+		/* Connection tokens end at this header's line boundary. */
+		if (*delimiter != ',') break;
+		tokens = delimiter + 1;
 	}
 
 	return 0;
 }
 
 /**
- * @brief Handle connection tokens.
+ * @brief Match nominations from every Connection header field.
  * @param headers Input text for headers.
- * @return Pointer to the requested object, or `NULL` when unavailable.
+ * @return Nonzero when a Connection field nominates the header.
  */
-static const char *connection_tokens(const char *headers)
+static int connection_contains(const char *headers, const char *name)
 {
 	const char *line = headers;
 
 	while (line && *line) {
 		const char *next = strstr(line, "\r\n");
 
-		if (!strncasecmp(line, "Connection:", 11)) {
-			return line + 11;
+		if (!strncasecmp(line, "Connection:", 11) &&
+		    token_contains(line + 11, name)) {
+			return 1;
 		}
 
 		if (!next) {
@@ -285,8 +289,9 @@ static const char *connection_tokens(const char *headers)
 		line = next + 2;
 	}
 
-	return "";
+	return 0;
 }
+
 
 /**
  * @brief Handle reason phrase.
@@ -331,7 +336,6 @@ static const char *reason_phrase(int status)
 static int emit_headers(transfer_ctx *ctx)
 {
 	char status_line[96];
-	const char *tokens = connection_tokens(ctx->headers);
 	const char *line = ctx->headers;
 	int length;
 
@@ -364,7 +368,7 @@ static int emit_headers(transfer_ctx *ctx)
 
 		if (get_header_name(copy, name, sizeof(name)) &&
 		    !is_static_hop_header(name) &&
-		    !token_contains(tokens, name)) {
+		    !connection_contains(ctx->headers, name)) {
 
 			if (send_all(ctx->fd, copy, line_length) != 0 ||
 			    send_all(ctx->fd, "\r\n", 2) != 0) {
@@ -584,13 +588,15 @@ receive_request(int fd, char *request, size_t capacity, size_t *length_out)
  * @param public_only Restrict public fetches to non-credential image headers.
  * @return Pointer to the requested object, or `NULL` when unavailable.
  */
-static struct curl_slist *build_request_headers(char *request, int public_only)
+static struct curl_slist *build_request_headers(char *request,
+                                               const char *original,
+                                               int public_only)
 {
 	struct curl_slist *result = NULL;
 	char *save = NULL;
 	char *line;
 
-	const char *tokens = connection_tokens(request);
+	/* The caller retains the original while strtok_r splits its copy. */
 
 	/*
 	 * Skip the HTTP request line.
@@ -612,7 +618,7 @@ static struct curl_slist *build_request_headers(char *request, int public_only)
 		    strcasecmp(name, "x-sb-public-fetch") &&
             strcasecmp(name, "x-sb-trace-id") &&
 		    !is_static_hop_header(name) &&
-		    !token_contains(tokens, name)) {
+		    !connection_contains(original, name)) {
 
 			struct curl_slist *next =
 				curl_slist_append(result, line);
@@ -998,7 +1004,7 @@ static void *worker_main(void *opaque)
 	 */
 	memcpy(request_copy, request, request_length + 1);
 
-	headers = build_request_headers(request_copy,
+	headers = build_request_headers(request_copy, request,
 					artwork || plain_http || hls);
 
 	/*
