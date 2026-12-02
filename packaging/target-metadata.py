@@ -28,9 +28,9 @@ apps = ET.SubElement(xml, "applets")
 a = ET.SubElement(apps, "applet", name="StandaloneBase", version=version, target=target, minTarget="7.7.2", maxTarget="*")
 ET.SubElement(a, "title", lang="EN").text = "Standalone Base"
 ET.SubElement(a, "desc", lang="EN").text = "Local standalone services for Squeezebox " + ({"fab4": "Touch.", "rg35xxh": "RG35XX H."}.get(target, "Radio."))
-ET.SubElement(a, "changes", lang="EN").text = '0.7.7: fix Connection header parsing to preserve ICY stream metadata and resolve periodic AAC corruption; retain existing playback behavior and unmodified Community Firmware compatibility.'
+ET.SubElement(a, "changes", lang="EN").text = '0.7.8: reload the active standard or network backend after catalog updates; ignore stale unrelated PID files. Includes the 0.7.7 ICY and network profile fixes.'
 if os.environ.get('SB_PACKAGE_UPNP') == '1':
-    a.find('changes').text='0.7.7: fix Connection header parsing to preserve ICY stream metadata and resolve periodic AAC corruption; retain existing playback behavior and unmodified Community Firmware compatibility.'
+    a.find('changes').text='0.7.8: reload the active standard or network backend after catalog updates; ignore stale unrelated PID files. Includes the 0.7.7 ICY and network profile fixes.'
 ET.SubElement(a, "creator").text = "Sjoerd Brandsma"
 ET.SubElement(a, "url").text = url
 ET.SubElement(a, "sha").text = sha

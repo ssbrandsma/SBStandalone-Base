@@ -132,6 +132,10 @@ if(NOT WIN32)
     target_link_libraries(test_catalog_merge PRIVATE Threads::Threads)
     add_test(NAME catalog_merge COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_CURRENT_SOURCE_DIR}/repository/test_catalog_merge.py $<TARGET_FILE:test_catalog_merge>)
+    add_test(NAME catalog_reload_profiles COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/repository/test_catalog_reload.py
+      $<TARGET_FILE:test_catalog_merge> $<TARGET_FILE:sbbase>)
+    set_tests_properties(catalog_reload_profiles PROPERTIES RUN_SERIAL TRUE TIMEOUT 30)
     get_target_property(CATALOG_WEB_SOURCES sbwebserver SOURCES)
     set(CATALOG_TEST_SOURCES)
     foreach(source IN LISTS CATALOG_WEB_SOURCES)

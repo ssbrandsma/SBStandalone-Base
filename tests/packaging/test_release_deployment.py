@@ -23,7 +23,7 @@ class DeploymentTests(unittest.TestCase):
         for directory in (self.base, self.radio, self.stage, self.root / 'bin'):
             directory.mkdir()
         self.entries, self.artifacts = [], []
-        for target in ('baby', 'fab4'):
+        for target in ('baby', 'fab4', 'rg35xxh'):
             name = f'StandaloneBase-0.7.2-{target}.zip'
             (self.base / name).write_bytes(('old-' + target).encode())
             data = ('new-' + target).encode()
@@ -35,7 +35,7 @@ class DeploymentTests(unittest.TestCase):
         (self.radio / name).write_bytes(data)
         (self.stage / name).write_bytes(data)
         self.artifacts.append(dict(file=name, sha1=hashlib.sha1(data).hexdigest(), sha256=hashlib.sha256(data).hexdigest()))
-        for target in ('baby', 'fab4'):
+        for target in ('baby', 'fab4', 'rg35xxh'):
             self.entries.append(dict(name='StandaloneRadio', target=target, version='0.9.20', url='http://example/' + name, sha=hashlib.sha1(data).hexdigest()))
         self.manifest = self.base / 'release-0.7.2.json'
         self.manifest.write_text('{"old":true}')
@@ -105,7 +105,7 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual((self.root / 'docker-trace').read_text().splitlines().count('restart'), 1)
         backup = next((self.root / 'backups').iterdir())
-        for target in ('baby', 'fab4'):
+        for target in ('baby', 'fab4', 'rg35xxh'):
             name = f'StandaloneBase-0.7.2-{target}.zip'
             self.assertEqual((backup / name).read_bytes(), ('old-' + target).encode())
             self.assertEqual((self.base / name).read_bytes(), ('new-' + target).encode())

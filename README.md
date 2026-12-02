@@ -91,6 +91,8 @@ private local configuration. Copy `packaging/deployment.env.example` to
 The public root `config.json` includes Base and the other applet releases.
 See [catalog synchronization](docs/APPLET_CATALOG_SYNC.md) for automatic GitHub
 refresh, local merge rules, and the Applets page's manual update check.
+For older installations showing stale Applet Installer versions, follow the
+[0.7.8 upgrade procedure](docs/RELEASE_0.7.8.md#updating-an-affected-older-installation).
 
 ## Artwork routing
 

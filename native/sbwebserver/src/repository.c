@@ -16,6 +16,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1633,24 +1634,45 @@ name, but recover empty or syntactically invalid form values from the package.
 void repo_notify_catalog(void)
 {
 	const char *e = getenv("SBBASE_PID_FILE");
-	char p[512], fallback[512];
-	FILE *f;
-	long pid;
-	if (!e || !*e) {
-		snprintf(fallback, sizeof fallback, "%s/sbbase.pid", sb_run_dir());
-		e = fallback;
-	}
-	snprintf(p, sizeof p, "%s", e);
-	f = fopen(p, "r");
-	if (!f)
-		return;
-	if (fscanf(f, "%ld", &pid) == 1 && pid > 1)
+	const char *names[] = { "sbbase", "sbbase-network" };
+	int explicit_path = e && *e;
+	for (size_t i = 0; i < (explicit_path ? 1u : 2u); i++) {
+		char path[512], extra;
+		long pid;
+		if (explicit_path)
+			snprintf(path, sizeof path, "%s", e);
+		else
+			snprintf(path, sizeof path, "%s/%s.pid", sb_run_dir(), names[i]);
+		FILE *f = fopen(path, "r");
+		if (!f)
+			continue;
+		int parsed = fscanf(f, "%ld %c", &pid, &extra);
+		fclose(f);
+		if (parsed != 1 || pid <= 1 || pid > INT_MAX)
+			continue;
 #ifndef _WIN32
+		if (!explicit_path) {
+			/* PID files can survive a backend exit. Check the first argv
+			 * entry before signalling, rather than trusting a reused PID.
+			 * The explicit override retains its caller-selected semantics. */
+			char command[1024];
+			snprintf(path, sizeof path, "/proc/%ld/cmdline", pid);
+			f = fopen(path, "rb");
+			if (!f)
+				continue;
+			size_t length = fread(command, 1, sizeof command - 1, f);
+			fclose(f);
+			command[length] = '\0';
+			const char *name = strrchr(command, '/');
+			name = name ? name + 1 : command;
+			if (strcmp(name, names[i]))
+				continue;
+		}
 		kill((pid_t)pid, SIGHUP);
 #else
 		(void)pid;
 #endif
-	fclose(f);
+	}
 }
 
 int repo_read_applets(RepoApplet *items,int *count){size_t length;char *text=read_file(repo_config_path(),&length);if(!text)return -1;int result=parse_items(text,items,count);free(text);return result;}
